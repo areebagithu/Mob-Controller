@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9350c3838fdd39a489222fde5a9db2b0, type: 3}
+  m_Name: Level_1_DryMeadow
+  m_EditorClassIdentifier: Assembly-CSharp::EcoSwarm.LevelData
+  levelIndex: 1
+  levelName: Dry Meadow
+  goalSummary: Teach x2 & optional RESTORE
+  groundColor: {r: 0.76, g: 0.71, b: 0.54, a: 1}
+  skyColor: {r: 0.7, g: 0.86, b: 0.94, a: 1}
+  enemyBaseMaxHP: 35
+  initialEnemyDelay: 1.6
+  enemySpawnInterval: 2.8
+  enemyWaveSize: 3
+  targetTimeSeconds: 60
+  threeStarTimeSeconds: 45
+  winEnergyReward: 45
+  loseParticipationEnergy: 12
+  hasBossShield: 0
+  bossShieldDuration: 8
+  bossShieldCooldown: 10
+  multiplierGates:
+  - labelName: Gate_x2
+    x: -2.3
+    z: -5.2
+    operation: 0
+    value: 2
+    isMoving: 0
+    moveSpeed: 1.6
+    moveRange: 2
+  - labelName: Gate_Add5
+    x: 2.3
+    z: -5.2
+    operation: 1
+    value: 5
+    isMoving: 0
+    moveSpeed: 1.6
+    moveRange: 2
+  - labelName: Gate_x3_Moving
+    x: 0
+    z: 0.8
+    operation: 0
+    value: 3
+    isMoving: 1
+    moveSpeed: 1.5
+    moveRange: 2.2
+  restorationGates:
+  - gateX: 3.2
+    gateZ: 5.2
+    patchX: 3.4
+    patchZ: 6.2
+    opensBridgeBlocker: 0
+  blockers: []

@@ -1,0 +1,504 @@
+using TMPro;
+using UnityEngine;
+
+namespace EcoSwarm
+{
+    /// <summary>
+    /// Dynamically constructs the selected level (Levels 1-5 from Assignment 2) from LevelData ScriptableObjects,
+    /// including framed gate pillars, restoration patches with tree sprouts, and obstacle blockers.
+    /// </summary>
+    public class LevelManager : MonoBehaviour
+    {
+        [Header("Level Assets (1..5)")]
+        [SerializeField] private LevelData[] levels;
+
+        [Header("Scene & Config References")]
+        [SerializeField] private EcoSwarmConfig config;
+        [SerializeField] private UpgradeData restorationUpgrade;
+        [SerializeField] private ObjectPool friendlyPool;
+        [SerializeField] private ObjectPool rockPool;
+        [SerializeField] private ObjectPool waterPool;
+        [SerializeField] private ObjectPool vinePool;
+        [SerializeField] private CrowdFormationManager crowdManager;
+        [SerializeField] private GameManager gameManager;
+        [SerializeField] private FeedbackManager feedbackManager;
+        [SerializeField] private EnemyBase enemyBase;
+        [SerializeField] private Renderer groundRenderer;
+        [SerializeField] private Camera mainCamera;
+
+        [Header("Materials & Font")]
+        [SerializeField] private Material multGateMat;
+        [SerializeField] private Material addGateMat;
+        [SerializeField] private Material restoreGateMat;
+        [SerializeField] private Material patchMat;
+        [SerializeField] private Material trunkMat;
+        [SerializeField] private Material leafMat;
+        [SerializeField] private Material blockerMat;
+        [SerializeField] private Material weakRockMat;
+        [SerializeField] private Material sludgeMat;
+        [SerializeField] private Material gateFrameMat;
+        [SerializeField] private Material stoneWallMat;
+        [SerializeField] private Material riverFordMat;
+        [SerializeField] private Material bannerRedMat;
+        [SerializeField] private TMP_FontAsset labelFont;
+
+        [Header("Dynamic Containers")]
+        [SerializeField] private Transform dynamicLevelRoot;
+
+        public LevelData ActiveLevel { get; private set; }
+        public int TotalLevels => levels != null ? levels.Length : 0;
+
+        private void Awake()
+        {
+            if (levels == null || levels.Length == 0) return;
+
+            GameSession.TotalLevels = levels.Length;
+            SaveSystem.EnsureLevelCapacity(levels.Length);
+
+            int index = Mathf.Clamp(GameSession.SelectedLevelIndex, 1, levels.Length);
+            ActiveLevel = levels[index - 1];
+            BuildLevel(ActiveLevel);
+        }
+
+        private void BuildLevel(LevelData level)
+        {
+            if (level == null) return;
+
+            if (groundRenderer != null) MaterialTintUtility.SetColor(groundRenderer, level.groundColor);
+            if (mainCamera != null) mainCamera.backgroundColor = level.skyColor;
+            if (enemyBase != null) enemyBase.ConfigureFromLevel(level);
+
+            if (dynamicLevelRoot == null)
+            {
+                dynamicLevelRoot = new GameObject("DynamicLevelLayout").transform;
+            }
+
+            for (int i = dynamicLevelRoot.childCount - 1; i >= 0; i--)
+            {
+                Destroy(dynamicLevelRoot.GetChild(i).gameObject);
+            }
+
+            BlockerObstacle bridgeBlocker = null;
+            for (int i = 0; i < level.blockers.Count; i++)
+            {
+                var spec = level.blockers[i];
+                var blocker = CreateBlocker(spec, dynamicLevelRoot);
+                if (spec.openedByRestore) bridgeBlocker = blocker;
+            }
+
+            for (int i = 0; i < level.multiplierGates.Count; i++)
+            {
+                CreateMultiplierGate(level.multiplierGates[i], dynamicLevelRoot);
+            }
+
+            for (int i = 0; i < level.restorationGates.Count; i++)
+            {
+                var rSpec = level.restorationGates[i];
+                CreateRestorationGate(rSpec, i + 1, dynamicLevelRoot, rSpec.opensBridgeBlocker ? bridgeBlocker : null);
+            }
+
+            for (int i = 0; i < level.soldierPickups.Count; i++)
+            {
+                CreateSoldierPickup(level.soldierPickups[i], dynamicLevelRoot);
+            }
+        }
+
+        private BlockerObstacle CreateBlocker(LevelData.BlockerSpec spec, Transform parent)
+        {
+            var root = new GameObject(string.IsNullOrEmpty(spec.blockerName) ? "Blocker" : spec.blockerName);
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(spec.x, 0.7f, spec.z);
+            ApplyLayerIfExists(root, "Obstacle");
+
+            Vector3 colSize = new Vector3(spec.width, 1.4f, Mathf.Max(0.6f, spec.depth));
+            var col = root.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.size = colSize;
+
+            var rb = root.AddComponent<Rigidbody>();
+            rb.useGravity = false;
+            rb.isKinematic = !spec.isMoving;
+
+            Material woodMat = trunkMat != null ? trunkMat : blockerMat;
+            Material stoneMat = stoneWallMat != null ? stoneWallMat : blockerMat;
+            Material waterMat = riverFordMat != null ? riverFordMat : multGateMat;
+            Material spikeMat = gateFrameMat != null ? gateFrameMat : woodMat;
+            Material redMat = bannerRedMat != null ? bannerRedMat : blockerMat;
+
+            GameObject brokenBridgeVis = null;
+            GameObject repairedBridgeVis = null;
+
+            switch (spec.category)
+            {
+                case BlockerObstacle.ObstacleCategory.SmallPollutionObstacle:
+                    var sludge = CreateVisualPrim(PrimitiveType.Cylinder, "SludgeMound", root.transform, new Vector3(0f, -0.35f, 0f), Vector3.zero, new Vector3(spec.width, 0.45f, spec.depth), sludgeMat != null ? sludgeMat : blockerMat);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.WeakRockObstacle:
+                    CreateVisualPrim(PrimitiveType.Cube, "WeakRock", root.transform, Vector3.zero, Vector3.zero, new Vector3(spec.width, 1.25f, spec.depth), weakRockMat != null ? weakRockMat : stoneMat);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.LargeRock:
+                    CreateVisualPrim(PrimitiveType.Sphere, "Boulder_Main", root.transform, new Vector3(0f, 0.05f, 0f), new Vector3(12f, 25f, 0f), new Vector3(spec.width * 0.92f, 1.55f, spec.depth * 1.1f), stoneMat);
+                    CreateVisualPrim(PrimitiveType.Sphere, "Boulder_Side", root.transform, new Vector3(-spec.width * 0.30f, -0.15f, 0.12f), Vector3.zero, new Vector3(spec.width * 0.55f, 1.1f, spec.depth * 0.85f), weakRockMat != null ? weakRockMat : stoneMat);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.WoodenBarricade:
+                    for (int row = 0; row < 3; row++)
+                    {
+                        CreateVisualPrim(PrimitiveType.Cylinder, $"Log_{row}", root.transform, new Vector3(0f, -0.32f + row * 0.42f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.36f, spec.width * 0.48f, 0.36f), woodMat);
+                    }
+                    CreateVisualPrim(PrimitiveType.Cube, "Brace_L", root.transform, new Vector3(-spec.width * 0.32f, 0.1f, -0.15f), new Vector3(20f, 0f, 0f), new Vector3(0.20f, 1.35f, 0.18f), spikeMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "Brace_R", root.transform, new Vector3(spec.width * 0.32f, 0.1f, -0.15f), new Vector3(20f, 0f, 0f), new Vector3(0.20f, 1.35f, 0.18f), spikeMat);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.DestructibleCrateBarricade:
+                    CreateVisualPrim(PrimitiveType.Cube, "Crate_1", root.transform, new Vector3(-0.42f, -0.15f, 0f), new Vector3(0f, 14f, 0f), new Vector3(0.85f, 0.85f, 0.85f), woodMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "Crate_2", root.transform, new Vector3(0.45f, -0.15f, 0.08f), new Vector3(0f, -18f, 0f), new Vector3(0.80f, 0.80f, 0.80f), woodMat);
+                    CreateVisualPrim(PrimitiveType.Cylinder, "Keg_Top", root.transform, new Vector3(0f, 0.55f, 0f), Vector3.zero, new Vector3(0.62f, 0.38f, 0.62f), spikeMat);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.StoneWall:
+                    CreateVisualPrim(PrimitiveType.Cube, "WallBase", root.transform, Vector3.zero, Vector3.zero, new Vector3(spec.width, 1.5f, spec.depth), stoneMat);
+                    for (int m = -1; m <= 1; m++)
+                    {
+                        CreateVisualPrim(PrimitiveType.Cube, $"Merlon_{m}", root.transform, new Vector3(m * (spec.width * 0.32f), 0.92f, 0f), Vector3.zero, new Vector3(spec.width * 0.22f, 0.36f, spec.depth * 0.95f), stoneMat);
+                    }
+                    CreateVisualPrim(PrimitiveType.Cube, "BannerL", root.transform, new Vector3(-spec.width * 0.26f, 0.2f, -spec.depth * 0.54f), Vector3.zero, new Vector3(0.32f, 0.85f, 0.06f), multGateMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "BannerR", root.transform, new Vector3(spec.width * 0.26f, 0.2f, -spec.depth * 0.54f), Vector3.zero, new Vector3(0.32f, 0.85f, 0.06f), multGateMat);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.BrokenBridge:
+                    brokenBridgeVis = new GameObject("BrokenBridgeVisuals");
+                    brokenBridgeVis.transform.SetParent(root.transform, false);
+                    CreateVisualPrim(PrimitiveType.Cube, "RavineWater", brokenBridgeVis.transform, new Vector3(0f, -0.60f, 0f), Vector3.zero, new Vector3(spec.width, 0.14f, spec.depth * 1.15f), waterMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "Stub_S", brokenBridgeVis.transform, new Vector3(0f, -0.40f, -spec.depth * 0.42f), new Vector3(10f, 0f, 0f), new Vector3(spec.width * 0.9f, 0.18f, spec.depth * 0.35f), woodMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "Stub_N", brokenBridgeVis.transform, new Vector3(0f, -0.40f, spec.depth * 0.42f), new Vector3(-10f, 0f, 0f), new Vector3(spec.width * 0.9f, 0.18f, spec.depth * 0.35f), woodMat);
+
+                    repairedBridgeVis = new GameObject("RepairedBridgeVisuals");
+                    repairedBridgeVis.transform.SetParent(root.transform, false);
+                    CreateVisualPrim(PrimitiveType.Cube, "WalkDeck", repairedBridgeVis.transform, new Vector3(0f, -0.46f, 0f), Vector3.zero, new Vector3(spec.width * 0.95f, 0.22f, spec.depth * 1.15f), woodMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "Rail_L", repairedBridgeVis.transform, new Vector3(-spec.width * 0.46f, -0.10f, 0f), Vector3.zero, new Vector3(0.14f, 0.55f, spec.depth * 1.15f), spikeMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "Rail_R", repairedBridgeVis.transform, new Vector3(spec.width * 0.46f, -0.10f, 0f), Vector3.zero, new Vector3(0.14f, 0.55f, spec.depth * 1.15f), spikeMat);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.RiverCrossing:
+                    var stream = CreateVisualPrim(PrimitiveType.Cube, "FordStream", root.transform, new Vector3(0f, -0.60f, 0f), Vector3.zero, new Vector3(spec.width, 0.16f, spec.depth), waterMat);
+                    stream.AddComponent<AmbientPropMotion>().Configure(AmbientPropMotion.MotionType.BobVertical, 2.2f, 0.025f);
+                    for (int s = -1; s <= 1; s++)
+                    {
+                        CreateVisualPrim(PrimitiveType.Cylinder, $"SteppingStone_{s}", root.transform, new Vector3(s * (spec.width * 0.26f), -0.50f, (s % 2) * 0.25f), Vector3.zero, new Vector3(0.58f, 0.14f, 0.52f), stoneMat);
+                    }
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.SpikedBarrier:
+                    CreateVisualPrim(PrimitiveType.Cylinder, "CrossBeam", root.transform, new Vector3(0f, -0.22f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.24f, spec.width * 0.48f, 0.24f), woodMat);
+                    for (int sp = -2; sp <= 2; sp++)
+                    {
+                        CreateVisualPrim(PrimitiveType.Cylinder, $"Spike_{sp}", root.transform, new Vector3(sp * (spec.width * 0.20f), 0.12f, -0.05f), new Vector3(-42f, 0f, 0f), new Vector3(0.16f, 0.85f, 0.16f), spikeMat);
+                    }
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.EnemyDefensiveStructure:
+                    CreateVisualPrim(PrimitiveType.Cube, "TowerLogs", root.transform, new Vector3(0f, 0.35f, 0f), Vector3.zero, new Vector3(spec.width * 0.85f, 2.1f, spec.depth * 0.85f), woodMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "TowerDeck", root.transform, new Vector3(0f, 1.50f, 0f), Vector3.zero, new Vector3(spec.width * 0.96f, 0.25f, spec.depth * 0.96f), spikeMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "WarBanner", root.transform, new Vector3(0f, 0.75f, -spec.depth * 0.46f), Vector3.zero, new Vector3(0.55f, 1.0f, 0.08f), redMat);
+                    break;
+
+                default:
+                    var solid = CreateVisualPrim(PrimitiveType.Cube, "Visual", root.transform, Vector3.zero, Vector3.zero, new Vector3(spec.width, 1.3f, spec.depth), blockerMat);
+                    CreateVisualPrim(PrimitiveType.Cube, "TopCap", root.transform, new Vector3(0f, 0.70f, 0f), Vector3.zero, new Vector3(spec.width * 0.96f, 0.14f, spec.depth * 0.96f), spikeMat);
+                    break;
+            }
+
+            TMP_Text statusTmp = null;
+            if (spec.category != BlockerObstacle.ObstacleCategory.SolidBarrier)
+            {
+                var lblObj = new GameObject("StatusLabel");
+                lblObj.transform.SetParent(root.transform, false);
+                float labelY = spec.category == BlockerObstacle.ObstacleCategory.EnemyDefensiveStructure ? 2.15f : 1.05f;
+                lblObj.transform.localPosition = new Vector3(0f, labelY, -0.15f);
+                lblObj.transform.localRotation = Quaternion.Euler(34f, 0f, 0f);
+                statusTmp = lblObj.AddComponent<TextMeshPro>();
+                if (labelFont != null) statusTmp.font = labelFont;
+                statusTmp.fontSize = 3.2f;
+                statusTmp.fontStyle = FontStyles.Bold;
+                statusTmp.alignment = TextAlignmentOptions.Center;
+                statusTmp.color = spec.category switch
+                {
+                    BlockerObstacle.ObstacleCategory.RiverCrossing => new Color(0.28f, 0.92f, 1f),
+                    BlockerObstacle.ObstacleCategory.BrokenBridge => new Color(1f, 0.78f, 0.25f),
+                    BlockerObstacle.ObstacleCategory.SpikedBarrier => new Color(1f, 0.42f, 0.32f),
+                    BlockerObstacle.ObstacleCategory.EnemyDefensiveStructure => new Color(1f, 0.35f, 0.35f),
+                    BlockerObstacle.ObstacleCategory.StoneWall => new Color(1f, 0.88f, 0.35f),
+                    _ => Color.white
+                };
+                statusTmp.GetComponent<RectTransform>().sizeDelta = new Vector2(3.8f, 1.4f);
+            }
+
+            int defaultHp = spec.category switch
+            {
+                BlockerObstacle.ObstacleCategory.WeakRockObstacle => 3,
+                BlockerObstacle.ObstacleCategory.WoodenBarricade => 5,
+                BlockerObstacle.ObstacleCategory.DestructibleCrateBarricade => 4,
+                BlockerObstacle.ObstacleCategory.LargeRock => 8,
+                BlockerObstacle.ObstacleCategory.StoneWall => 6,
+                BlockerObstacle.ObstacleCategory.BrokenBridge => 4,
+                BlockerObstacle.ObstacleCategory.SpikedBarrier => 6,
+                BlockerObstacle.ObstacleCategory.EnemyDefensiveStructure => 10,
+                _ => 3
+            };
+            int resolvedHp = spec.maxHealth > 0 ? spec.maxHealth : defaultHp;
+
+            var obstacle = root.AddComponent<BlockerObstacle>();
+            if (brokenBridgeVis != null || repairedBridgeVis != null)
+            {
+                obstacle.BindBridgeVisuals(brokenBridgeVis, repairedBridgeVis);
+            }
+            obstacle.Configure(spec.isMoving, spec.moveSpeed, spec.moveRange, gameManager, feedbackManager, spec.category, resolvedHp, statusTmp, spec.requiredCrowdSize, crowdManager);
+            return obstacle;
+        }
+
+        private GameObject CreateVisualPrim(PrimitiveType type, string name, Transform parent, Vector3 localPos, Vector3 localEuler, Vector3 localScale, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(localEuler);
+            go.transform.localScale = localScale;
+            Destroy(go.GetComponent<Collider>());
+            if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
+            return go;
+        }
+
+        private void CreateMultiplierGate(LevelData.GateSpec spec, Transform parent)
+        {
+            var root = new GameObject(string.IsNullOrEmpty(spec.labelName) ? "MultiplierGate" : spec.labelName);
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(spec.x, 0.8f, spec.z);
+            ApplyLayerIfExists(root, "GateTrigger");
+
+            Vector3 boxSize = new Vector3(2.9f, 1.5f, 0.30f);
+            var col = root.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.size = boxSize;
+
+            var rb = root.AddComponent<Rigidbody>();
+            rb.useGravity = false;
+
+            var vis = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            vis.name = "Visual";
+            vis.transform.SetParent(root.transform, false);
+            vis.transform.localScale = boxSize;
+            Destroy(vis.GetComponent<Collider>());
+            Material mat = spec.operation == MultiplierGate.GateOperation.Multiply ? multGateMat : addGateMat;
+            if (mat != null) vis.GetComponent<Renderer>().sharedMaterial = mat;
+
+            CreateNatureGateFrame(root.transform, boxSize.x, boxSize.y, false);
+
+            var labelObj = new GameObject("Label");
+            labelObj.transform.SetParent(root.transform, false);
+            labelObj.transform.localPosition = new Vector3(0f, 0.18f, -0.26f);
+            labelObj.transform.localRotation = Quaternion.Euler(28f, 0f, 0f);
+            var tmp = labelObj.AddComponent<TextMeshPro>();
+            if (labelFont != null) tmp.font = labelFont;
+            tmp.fontSize = 8.2f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = Color.white;
+            tmp.GetComponent<RectTransform>().sizeDelta = new Vector2(4f, 2f);
+
+            var gate = root.AddComponent<MultiplierGate>();
+            SetPrivateField(gate, "labelText", tmp);
+            SetPrivateField(gate, "gateRenderer", vis.GetComponent<Renderer>());
+            gate.Configure(spec.operation, spec.value, spec.isMoving, spec.moveSpeed, spec.moveRange, config, friendlyPool, gameManager, feedbackManager);
+        }
+
+        private void CreateRestorationGate(LevelData.RestoreSpec spec, int idx, Transform parent, BlockerObstacle bridgeBlocker)
+        {
+            var patchObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            patchObj.name = $"PollutedPatch_{idx}";
+            patchObj.transform.SetParent(parent, false);
+            patchObj.transform.position = new Vector3(spec.patchX, 0.04f, spec.patchZ);
+            patchObj.transform.localScale = new Vector3(3.5f, 0.08f, 4.1f);
+            Destroy(patchObj.GetComponent<Collider>());
+            Renderer patchRend = patchObj.GetComponent<Renderer>();
+            if (patchMat != null) patchRend.sharedMaterial = patchMat;
+
+            Transform[] sprouts = new Transform[4];
+            Vector3[] offsets =
+            {
+                new Vector3(-1.05f, 0.04f, 0.9f),
+                new Vector3(1.05f, 0.04f, 0.9f),
+                new Vector3(-0.9f, 0.04f, 1.85f),
+                new Vector3(0.9f, 0.04f, 1.85f)
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                var tree = new GameObject($"Sprout_{idx}_{i + 1}");
+                tree.transform.SetParent(parent, false);
+                tree.transform.position = new Vector3(spec.patchX, 0.04f, spec.patchZ) + offsets[i];
+
+                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                trunk.transform.SetParent(tree.transform, false);
+                trunk.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+                trunk.transform.localScale = new Vector3(0.18f, 0.36f, 0.18f);
+                Destroy(trunk.GetComponent<Collider>());
+                if (trunkMat != null) trunk.GetComponent<Renderer>().sharedMaterial = trunkMat;
+
+                var crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                crown.transform.SetParent(tree.transform, false);
+                crown.transform.localPosition = new Vector3(0f, 0.88f, 0f);
+                crown.transform.localScale = new Vector3(0.82f, 0.82f, 0.82f);
+                Destroy(crown.GetComponent<Collider>());
+                if (leafMat != null) crown.GetComponent<Renderer>().sharedMaterial = leafMat;
+
+                sprouts[i] = tree.transform;
+            }
+
+            var root = new GameObject($"Gate_Restore_{idx}");
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(spec.gateX, 0.8f, spec.gateZ);
+            ApplyLayerIfExists(root, "GateTrigger");
+
+            Vector3 boxSize = new Vector3(2.8f, 1.5f, 0.30f);
+            var col = root.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.size = boxSize;
+
+            var rb = root.AddComponent<Rigidbody>();
+            rb.useGravity = false;
+            rb.isKinematic = true;
+
+            var vis = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            vis.name = "Visual";
+            vis.transform.SetParent(root.transform, false);
+            vis.transform.localScale = boxSize;
+            Destroy(vis.GetComponent<Collider>());
+            if (restoreGateMat != null) vis.GetComponent<Renderer>().sharedMaterial = restoreGateMat;
+
+            CreateNatureGateFrame(root.transform, boxSize.x, boxSize.y, true);
+
+            var labelObj = new GameObject("Label");
+            labelObj.transform.SetParent(root.transform, false);
+            labelObj.transform.localPosition = new Vector3(0f, 0.18f, -0.26f);
+            labelObj.transform.localRotation = Quaternion.Euler(28f, 0f, 0f);
+            var tmp = labelObj.AddComponent<TextMeshPro>();
+            if (labelFont != null) tmp.font = labelFont;
+            tmp.fontSize = 4.6f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = Color.white;
+            tmp.GetComponent<RectTransform>().sizeDelta = new Vector2(4f, 2.2f);
+
+            var gate = root.AddComponent<RestorationGate>();
+            SetPrivateField(gate, "labelText", tmp);
+            SetPrivateField(gate, "gateRenderer", vis.GetComponent<Renderer>());
+            gate.Configure(config, restorationUpgrade, gameManager, feedbackManager, enemyBase, bridgeBlocker, patchRend, sprouts);
+        }
+
+        private void CreateNatureGateFrame(Transform parent, float width, float height, bool isRestoreGate)
+        {
+            float halfW = width * 0.5f + 0.10f;
+            Material woodMat = trunkMat != null ? trunkMat : gateFrameMat;
+            Material canopyMat = leafMat != null ? leafMat : gateFrameMat;
+
+            // Wooden gate posts & timber lintel
+            CreateFramePiece("Post_L", parent, new Vector3(-halfW, 0f, 0f), new Vector3(0.24f, height + 0.22f, 0.44f), woodMat);
+            CreateFramePiece("Post_R", parent, new Vector3(halfW, 0f, 0f), new Vector3(0.24f, height + 0.22f, 0.44f), woodMat);
+            CreateFramePiece("TopBar", parent, new Vector3(0f, height * 0.5f + 0.10f, 0f), new Vector3(width + 0.44f, 0.22f, 0.48f), woodMat);
+
+            // Low-poly leafy foliage clusters on the nature archway
+            float topY = height * 0.5f + 0.26f;
+            CreateFoliageCluster("LeafLeft", parent, new Vector3(-halfW, topY, 0f), isRestoreGate ? 0.58f : 0.44f, canopyMat);
+            CreateFoliageCluster("LeafRight", parent, new Vector3(halfW, topY, 0f), isRestoreGate ? 0.58f : 0.44f, canopyMat);
+            if (isRestoreGate)
+            {
+                CreateFoliageCluster("LeafCenter", parent, new Vector3(0f, topY + 0.08f, 0f), 0.52f, canopyMat);
+            }
+        }
+
+        private void CreateFoliageCluster(string name, Transform parent, Vector3 localPos, float size, Material mat)
+        {
+            var leaf = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            leaf.name = name;
+            leaf.transform.SetParent(parent, false);
+            leaf.transform.localPosition = localPos;
+            leaf.transform.localScale = new Vector3(size * 1.2f, size * 0.85f, size);
+            Destroy(leaf.GetComponent<Collider>());
+            if (mat != null) leaf.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        private void CreateFramePiece(string name, Transform parent, Vector3 localPos, Vector3 localScale, Material mat)
+        {
+            var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            piece.name = name;
+            piece.transform.SetParent(parent, false);
+            piece.transform.localPosition = localPos;
+            piece.transform.localScale = localScale;
+            Destroy(piece.GetComponent<Collider>());
+            if (mat != null) piece.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        private void CreateSoldierPickup(LevelData.PickupSpec spec, Transform parent)
+        {
+            var root = new GameObject(string.IsNullOrEmpty(spec.labelName) ? $"Pickup_{spec.guardianType}" : spec.labelName);
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(spec.x, 0.7f, spec.z);
+            ApplyLayerIfExists(root, "GateTrigger");
+
+            var col = root.AddComponent<SphereCollider>();
+            col.isTrigger = true;
+            col.radius = 0.95f;
+
+            var vis = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            vis.name = "PickupDisc";
+            vis.transform.SetParent(root.transform, false);
+            vis.transform.localScale = new Vector3(1.1f, 0.20f, 1.1f);
+            Destroy(vis.GetComponent<Collider>());
+            Material pickMat = spec.guardianType switch
+            {
+                UnitAgent.GuardianType.Rock => weakRockMat != null ? weakRockMat : multGateMat,
+                UnitAgent.GuardianType.Water => multGateMat,
+                _ => addGateMat
+            };
+            if (pickMat != null) vis.GetComponent<Renderer>().sharedMaterial = pickMat;
+
+            var lblObj = new GameObject("PickupLabel");
+            lblObj.transform.SetParent(root.transform, false);
+            lblObj.transform.localPosition = new Vector3(0f, 0.95f, -0.1f);
+            lblObj.transform.localRotation = Quaternion.Euler(34f, 0f, 0f);
+            var tmp = lblObj.AddComponent<TextMeshPro>();
+            if (labelFont != null) tmp.font = labelFont;
+            tmp.fontSize = 4.2f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = Color.white;
+            tmp.GetComponent<RectTransform>().sizeDelta = new Vector2(3.6f, 1.4f);
+
+            ObjectPool pool = spec.guardianType switch
+            {
+                UnitAgent.GuardianType.Rock => rockPool != null ? rockPool : friendlyPool,
+                UnitAgent.GuardianType.Water => waterPool != null ? waterPool : friendlyPool,
+                UnitAgent.GuardianType.Vine => vinePool != null ? vinePool : friendlyPool,
+                _ => friendlyPool
+            };
+
+            var pickup = root.AddComponent<SoldierPickup>();
+            pickup.Configure(spec.guardianType, spec.count, config, pool, crowdManager, gameManager, feedbackManager, tmp, vis.transform);
+        }
+
+        private static void ApplyLayerIfExists(GameObject target, string layerName)
+        {
+            int layer = LayerMask.NameToLayer(layerName);
+            if (layer >= 0) target.layer = layer;
+        }
+
+        private static void SetPrivateField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(fieldName, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            field?.SetValue(target, value);
+        }
+    }
+}

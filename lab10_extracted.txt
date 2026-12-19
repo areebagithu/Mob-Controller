@@ -1,0 +1,904 @@
+﻿CG223L: Game Programming — Lab
+Fall 2026  ·  BSCGD-V
+LAB 10 — AI-Assisted Game Development: Unity MCP + GitHub Copilot (Free)
+Lab Instructor: Muhammad Saqib Raza
+INSTRUCTIONS
+Duration: 3 hours (180 minutes). Tasks 1 to 6 must be finished inside the lab session. Task 7 is submitted with the report.
+Submission: Submit all your work in a single Word file. Name the file SECTION_ROLL-NUM_10.docx (e.g. A_20123_10.docx). Submit on Google Classroom before the deadline. Wrong format = 10% marks deduction. Email submissions are not accepted.
+Screenshots: Every task needs a screenshot of your own machine — Unity and the VS Code chat must both be visible where the task says so. Screenshots from a friend's PC or from the internet count as plagiarism.
+Prompt log: This lab marks your PROMPTS, not only your game. Copy every prompt you typed into the report as text, in order, exactly as you typed it.
+Cost: Everything in this lab is free. You will use the GitHub Copilot Free plan. Do not enter any card details anywhere.
+Lab Pre-Knowledge
+•  Unity Editor: Hierarchy, Inspector, Project window, Prefabs, Tags, Play mode
+•  C# basics: MonoBehaviour, Update and FixedUpdate, Rigidbody, triggers (Lab 6 and Lab 7)
+•  UI basics: Canvas and text (Lab 2)
+•  Time.deltaTime and Time.timeScale (Week 5 theory)
+Tools / Software Requirements
+•  Unity 6.5 (version 6000.5) — a 3D (URP) project, created through Unity Hub
+•  Visual Studio Code (not Visual Studio 2022 — this lab uses the VS Code chat panel)
+•  A free GitHub account, with the GitHub Copilot Free plan enabled
+•  The AI Game Developer plugin (Unity-MCP) — free and open source, Apache-2.0
+•  A working internet connection for the whole lab
+Objectives
+After completing this lab you will be able to:
+•  Explain in simple words what MCP is, and what an AI agent, an MCP server and an MCP tool each do.
+•  Install and connect the AI Game Developer plugin between Unity 6.5 and GitHub Copilot in VS Code.
+•  Read the tool catalogue and switch off the tools you do not need, and say why that matters.
+•  Write clear, technical prompts that make the AI build scenes, objects and scripts for you.
+•  Build a small, complete, playable game using prompts only — without typing the game code yourself.
+•  Read a Unity error and fix it by writing the next prompt instead of editing the code by hand.
+•  Judge when the AI is wrong, and correct it.
+CLO Mapping
+CLO
+Statement
+Bloom
+GA
+Where it is assessed
+CLO-1
+Describe the AI-agent / MCP-server / MCP-tool pipeline and the Unity tool catalogue.
+C2
+GA-2
+Tasks 1, 2, 3
+CLO-2
+Apply prompt-driven development to build and debug a working Unity game.
+C3
+GA-4
+Tasks 4, 5, 6
+CLO-3
+Analyse your own prompts and the AI's output, and judge what to accept or reject.
+C4
+GA-5
+Task 7 + Bonus
+1.  What is MCP, in plain words
+Until today you typed every line of your game yourself. In this lab the Unity Editor is opened up so that an AI can press its buttons for you. The thing that makes this possible is called MCP — Model Context Protocol.
+MCP is simply an agreed way for a program (here, the Unity Editor) to offer a list of actions, and for an AI to call those actions. Think of it as a universal plug. Four words are enough to understand the whole lab:
+•  AI agent — the chat window you talk to. In this lab it is GitHub Copilot inside VS Code. It does not know Unity. It only knows how to read your sentence and choose a tool.
+•  MCP server — a small program that sits between the AI and Unity and passes messages both ways. The plugin starts it for you.
+•  MCP tool — one single action Unity is willing to do, for example “create a GameObject” or “run the tests”. Each tool is really a C# method inside your project. There are 70+ of them.
+•  Context — everything the AI is currently holding in its memory: your prompt, the chat history, and the description of every switched-on tool. Context is limited — this becomes important in Section 10.
+Figure 1.1 — The path your sentence travels, and the path the answer takes back.
+THE ONE SENTENCE TO REMEMBER
+The AI does not “know” Unity. It reads a list of tools, picks one, and fills in its arguments. Your job is to describe the result clearly enough that the right tool is picked.
+2.  What the AI can and cannot do in this lab
+It can do this well
+It struggles with this
+Create, move, rename and parent GameObjects
+Artistic decisions — “make it look nice”
+Create materials, prefabs and scenes
+Anything you describe vaguely
+Write, read and fix C# scripts in your project
+Remembering things from a chat you closed
+Run a block of C# instantly, without compiling a file
+Very long tasks in one prompt — split them
+Read the Console and find your errors
+Dragging things in the Game view by feel
+Take a screenshot of the Game or Scene view
+Guessing numbers you never gave it
+Run your Unity tests and report what failed
+Knowing which scene you mean, if two are open
+This is why the prompts in this manual contain exact names, exact positions and exact numbers. A vague prompt is the single biggest reason students fail this lab.
+3.  Before you touch anything — the setup plan
+Figure 3.1 — Install in this order. Do not skip ahead.
+3.1  The one rule that breaks most machines
+The MCP server is a small executable that lives inside your Unity project folder. It is launched with its full path. If that path contains a SPACE, the launch fails and you will spend the whole lab debugging it.
+Figure 3.2 — Where to put your project. Make the folder C:\UnityProjects first.
+DO THIS NOW, BEFORE ANYTHING ELSE
+Create the folder C:\UnityProjects on your machine. Every project in this lab goes inside it.
+Your Windows user name must also be free of spaces. If your user folder is C:\Users\Ali Raza, you cannot keep the project on the Desktop — use C:\UnityProjects instead.
+4.  Step 1 — Install Visual Studio Code
+1. Open the official download page and download the Windows installer.
+•  VS Code download   code.visualstudio.com/download
+2. Run the installer. Keep every default option. Tick “Add to PATH” if it is offered.
+3. Open VS Code once so that it finishes its first-run setup.
+Visual Studio 2022 cannot be used for this lab. The chat panel, Agent mode and the MCP support all live in VS Code.
+5.  Step 2 — Turn on GitHub Copilot (the free plan)
+GitHub Copilot has a Free plan. It costs nothing, needs no card, and — this is the part that matters for us — it includes the two features this lab depends on: Agent mode and MCP.
+5.1  What the free plan gives you
+Feature
+Copilot Free
+Why we care
+Agent mode
+Included
+Only Agent mode is allowed to call tools
+Model Context Protocol (MCP)
+Included
+This is how Unity is reached
+Choice of model
+Automatic selection only
+You cannot pick a model. The free model is chosen for you.
+Inline code completions
+2,000 per month
+Not used much in this lab
+Chat messages
+A monthly allowance of AI credits
+Enough for this lab if you do not waste them
+Source: GitHub Docs — Plans for GitHub Copilot. Free plans are only for individual developers who do not already get Copilot through an organisation.
+5.2  Students get more, for free
+If you verify your student status with your university email through the GitHub Student Developer Pack, your account is upgraded to Copilot Student — still free, but with a larger allowance. Do this BEFORE the lab if you can; verification is not instant.
+•  GitHub Student Developer Pack   education.github.com/pack
+•  Copilot plans (official)   docs.github.com/en/copilot/get-started/plans
+5.3  Sign in inside VS Code
+1. Open VS Code. Click the Accounts icon at the bottom-left corner.
+2. Choose “Sign in with GitHub”. Your browser opens; approve the request and come back.
+3. Open the Chat panel (Ctrl + Alt + I). If Copilot is working you will see a text box with a mode selector under it.
+4. If you have never used Copilot before, VS Code will offer to start the Free plan. Accept it. No card is asked for.
+CHECKPOINT 1
+You can type “hello” in the VS Code chat and get a reply. If not, stop here and call the lab instructor — nothing later in this manual will work.
+6.  Step 3 and 4 — Unity 6.5 and the project
+1. Install Unity Hub, and through it Unity 6.5 (6000.5), if it is not already on the machine.
+•  Unity download   unity.com/download
+2. In Unity Hub click New project and choose the Universal 3D template.
+3. Set Project name to  CoinRush
+4. Set Location to C:\UnityProjects  — remember Section 3.1. No spaces.
+5. Click Create project and wait until the Editor finishes opening.
+6. Delete the Readme asset that Unity adds by default. You do not need it.
+7.  Step 5 — Install the AI Game Developer plugin
+This is the free, open-source plugin that turns the Unity Editor into an MCP server. There are two ways to install it. Use Option A in the lab.
+7.1  Option A — the installer package (recommended)
+1. Download the installer file  AI-Game-Dev-Installer.unitypackage
+•  Direct download (latest release)   github.com/IvanMurzak/Unity-MCP — latest release
+2. Leave Unity OPEN. In Unity click  Assets  &gt;  Import Package  &gt;  Custom Package
+3. Choose the file you downloaded, then click Import in the dialog that appears.
+4. Wait. Unity recompiles, the installer runs by itself and pulls in everything else it needs. This takes about 10–30 seconds. Do not click anything while it works.
+5. When it finishes you will have a folder Assets/com.IvanMurzak/AI Game Developer in your Project window.
+7.2  Option B — OpenUPM (if the installer is blocked)
+openupm add com.ivanmurzak.unity.mcp
+Run this inside the project folder. Needs Node.js and the openupm-cli installed.
+7.3  The plugin's own windows
+1. In the Unity menu bar click  Window  &gt;  AI Game Developer
+Three windows matter to you. Dock them where you can see them.
+Figure 7.1 — The AI Game Developer window. Green dots mean everything is alive: Unity connected, MCP server running, AI agent detected. (Image: IvanMurzak/Unity-MCP, Apache-2.0)
+Window
+What it is for
+AI Game Developer
+Connection status, the port, Start/Stop server, and the Configure button for your AI agent
+MCP Tools
+The list of every tool, each with an ON/OFF switch and its token cost
+MCP Prompts
+Ready-made prompt templates shipped with the plugin
+MCP Resources
+Read-only data the AI can look at, such as the current scene
+8.  Connect the plugin to GitHub Copilot
+1. In the AI Game Developer window open the  AI agent  dropdown, and select the VS Code / GitHub Copilot entry.
+2. Click  Configure  (Model Context Protocol)
+The plugin writes a .mcp.json file into your project folder. That file is what tells VS Code how to reach Unity, and it works only for THIS folder.
+3. Check that the server is running: the line  MCP server: Running  must have a green dot next to it. If it says Stopped, click Start.
+4. Now open the SAME folder in VS Code:  File  &gt;  Open Folder  &gt;  C:\UnityProjects\CoinRush
+Opening any other folder, even a parent of it, will not work.
+5. Back in Unity, confirm that the line  Unity: Connected  now shows a green dot.
+8.1  Turn on Agent mode in VS Code
+1. Open the chat panel in VS Code (Ctrl + Alt + I).
+2. In the dropdown under the text box, change the mode from Ask to  Agent
+3. Click the tools icon next to it. You will see a server named  ai-game-developer  with a long list of tools under it. Make sure the server itself is ticked.
+Figure 8.1 — Agent mode, the automatic (free) model, and the tools button showing that the Unity tools are loaded.
+CHECKPOINT 2 — do not go further until this passes
+In the VS Code chat, in Agent mode, type exactly:   What tools do you see?
+The reply must list tools whose names start with gameobject-, scene-, script- and assets-. If it lists nothing, or only VS Code's own tools, your connection is not working — see Section 15.
+9.  The tool catalogue
+Open the MCP Tools window in Unity. Every row is one action the AI is allowed to perform. The tools fall into four families.
+Figure 9.1 — The four families. You will use all four today.
+9.1  The ten tools you will actually see firing today
+Tool
+What it does
+Used in
+gameobject-create
+Creates a new GameObject in the scene or in an open prefab
+Prompts 1, 2, 7
+gameobject-modify
+Changes fields and properties on an object or its components
+Prompts 1, 2
+gameobject-component-add
+Adds a component, for example a Rigidbody
+Prompt 2
+assets-material-create
+Creates a new material asset
+Prompts 2, 4
+assets-prefab-create
+Turns a scene object into a prefab
+Prompt 4
+script-update-or-create
+Writes a .cs file into your project
+Prompts 3, 5, 6, 7, 8
+script-execute
+Compiles and runs a block of C# instantly, with no file
+Prompt 4
+console-get-logs
+Reads the Unity Console so the AI can see your errors
+Prompt 9, Task 6
+screenshot-game-view
+Captures the Game view and shows it in the chat
+Prompt 9
+tests-run
+Runs your EditMode / PlayMode tests
+Bonus
+9.2  The most powerful one: script-execute
+script-execute compiles and runs a small block of C# immediately, without creating a file and without a full project recompile. That is why the AI can place ten coins in under a second. It is also the tool that can do the most damage, so read what it ran before you accept it.
+Figure 9.2 — The MCP Tools window. Note the token cost printed under each tool — that is the price it pays in context. (Image: IvanMurzak/Unity-MCP, Apache-2.0)
+10.  Context hygiene — the habit that decides your marks
+Before the AI reads your prompt, it reads the description of EVERY switched-on tool. With 70 tools switched on, a large part of its memory is used up before you have typed a word. The free model has the smallest memory of all, so this matters most to you.
+Figure 10.1 — Same model, same prompt, very different results.
+10.1  Rule 1 — switch off what you do not need
+In the MCP Tools window, switch OFF everything you are not using today. For this lab keep these ON and turn the rest OFF:
+•  gameobject-create, gameobject-modify, gameobject-component-add, gameobject-find
+•  assets-material-create, assets-prefab-create, assets-prefab-instantiate, assets-refresh
+•  script-update-or-create, script-read, script-execute
+•  scene-create, scene-open, scene-save, scene-get-data
+•  console-get-logs, console-clear-logs, screenshot-game-view, editor-application-set-state
+That is about 19 tools instead of 70.
+A TRAP THAT COSTS MARKS
+VS Code also has its own tools tick-list (the tools icon in the chat). Un-ticking a tool THERE only stops the AI from using it — the description is still loaded and still eats memory.
+To truly remove a tool, switch it off in Unity's MCP Tools window. Do both if you want: Unity first.
+10.2  Rule 2 — one chat per task
+Every message you send stays in memory for the whole chat. When a step is finished and working, press the + (New Chat) button and start the next step clean.
+Figure 10.2 — You will start about six chats in this lab. That is correct, not wasteful.
+10.3  Rule 3 — the prompt recipe
+Every prompt in Section 12 follows the same shape. Copy the shape, not just the words.
+•  Name the exact object — do not say “make it”, say “create a Cube named Player”.
+•  Give the exact numbers — positions, scales, colours, counts, speeds.
+•  Give the exact path — Assets/Scripts/PlayerMove.cs, not “a script”.
+•  State the API rule you know — “use linearVelocity, not velocity”. The AI was trained before Unity 6 renamed it.
+•  Say what the result should look like — so you can check it.
+11.  Warm-up — three prompts before the real thing
+These three prove the whole chain works. Start a NEW chat for this section. Type them one at a time and watch the Unity window, not the chat.
+PROMPT W1  —  can you see Unity?
+What tools do you see? List only the ones whose name starts with gameobject.
+Expected result:  A list of gameobject-create, gameobject-modify, gameobject-find and a few more.
+PROMPT W2  —  make something appear
+Create three Cubes in the open scene, named Cube_A, Cube_B and Cube_C, at positions (-2, 0.5, 0), (0, 0.5, 0) and (2, 0.5, 0).
+Expected result:  Three cubes appear in the Hierarchy and in the Scene view, in a straight line.
+PROMPT W3  —  change something that you can see
+Change the colour of the Directional Light in the open scene to purple.
+Expected result:  The scene lighting turns purple. In the chat, open the tool call and read the JSON it sent.
+WHAT TO LOOK AT IN THE CHAT
+Each time, the chat shows a collapsed line such as “Ran gameobject-create”. Click it open.
+The first block is the INPUT — the JSON the AI wrote. The second block is the OUTPUT — what Unity sent back. Reading these two blocks is how you debug an AI, and it is examinable.
+Figure 11.1 — The loop. You will go round it dozens of times today.
+Delete the three cubes before you continue.
+12.  COIN RUSH — build a complete game with prompts only
+This is the heart of the lab, and it is the part that is marked most heavily. You are going to build a small but COMPLETE game — a start menu, a playable level, a score, a clock, a winning screen, a losing screen, sound, and a real .exe file you can give to a friend — without typing a single line of C# yourself.
+Everything is done by prompt, in GitHub Copilot, in Agent mode. When the AI gets something wrong you fix it with the NEXT prompt. You never open the script and patch it by hand. Learning to write the prompt that fixes it IS the skill being taught.
+Figure 12.1 — The fifteen stages. Each one is a single chat with a single prompt, and each one leaves you with a game that still runs.
+12.1  The game you are building
+Figure 12.2 — The level, seen from above.
+Figure 12.3 — The finished Game view, with the winning screen showing.
+The game in one line
+COIN RUSH — drive a blue cube around a walled floor and collect all 10 gold coins before the 45-second clock runs out.
+Controls
+W A S D
+Win
+collect all 10 coins → YOU WIN
+Lose
+the clock reaches 0 → TIME UP
+Scripts the AI writes
+PlayerMove.cs  ·  Coin.cs  ·  GameManager.cs  ·  Spinner.cs  ·  MainMenu.cs
+Scenes
+MainMenu.unity  ·  CoinRush.unity
+Final deliverable
+a Windows build you can double-click
+12.2  How to work through this section
+THE FOUR RULES
+1.  ONE NEW CHAT PER STAGE. Press the + (New Chat) button before every stage. Fifteen stages = fifteen chats. This is not wasteful — it is the single biggest thing that keeps the free model accurate.
+2.  NEVER SKIP THE CHECK. Every stage ends with a green tick-list. Do not send the next prompt until every box is ticked.
+3.  FIX BY PROMPT, NOT BY HAND. If a check fails, send the peach repair prompt. Editing the script yourself scores zero for that task.
+4.  COPY YOUR OWN PROMPT INTO YOUR REPORT as you go, not at the end. If you changed the wording, copy YOUR wording — that is what is marked.
+Figure 12.4 — Look, Play, Read. Three checks after every single stage.
+12.3  How to write a prompt the AI understands
+Every prompt printed below is built the same way. Learn the shape, because in the exam and in Task 7 you will have to write your own.
+Figure 12.5 — The five parts. The coloured bars on the right show which part each line of the example belongs to.
+The same idea, as a before and after:
+Words that confuse the AI
+Why it fails
+Words that work
+“make a player”
+it does not know the shape, the size, the colour or the name
+“create a Cube named Player at position (0, 0.5, 0)”
+“put some coins around”
+how many? where? how far apart?
+“place 10 copies at random positions, X and Z between −13 and 13, Y = 0.6”
+“make it look nice”
+taste is not a instruction
+“set the Base Map colour to hex 2E6DB4”
+“add a script”
+which file? which folder? on which object?
+“create Assets/Scripts/PlayerMove.cs and attach it to the Player object”
+“make the player move”
+with what keys? how fast? physics or transform?
+“in FixedUpdate set the Rigidbody linearVelocity to input * speed, speed = 8”
+“fix it”
+fix what? the AI cannot see your screen
+paste the exact Console error text, then say “find the cause and fix only that”
+TWO SENTENCES TO PUT IN ALMOST EVERY PROMPT
+“This is Unity 6, so the Rigidbody property is linearVelocity, not velocity.”  — the model learned the old name and will write code that does not compile.
+“This project uses the Universal Render Pipeline, so any new material must use the shader Universal Render Pipeline/Lit.”  — otherwise your objects come out bright pink.
+12.4  Building the game, stage by stage
+STAGE 1  —  The world
+Adds: the floor the game is played on, a light so you can see it, and a camera looking down at the right angle.
+PROMPT 1  —  the empty world
+In the Unity project that is open, create a new scene and save it as Assets/Scenes/CoinRush.unity, then open that scene. In the scene do all of this:
+•  create a Plane named Ground at position (0, 0, 0) with scale (3, 1, 3)
+•  create a Directional Light named Sun with rotation (50, -30, 0)
+•  move the Main Camera to position (0, 14, -11) and set its rotation to (50, 0, 0)
+•  save the scene
+When you are finished, tell me the full path of the scene file you saved.
+Expected result:  A wide grey floor, lit from one side, seen from above at an angle.
+CHECK THIS BEFORE THE NEXT STAGE
+□  The Hierarchy shows Ground, Sun and Main Camera.
+□  The Game view shows a large grey floor filling most of the screen.
+□  Assets/Scenes/CoinRush.unity exists in the Project window.
+□  The Console has no red errors.
+A Unity Plane is 10 × 10 units, so a scale of 3 makes your floor 30 × 30 units. Keep that number — every later prompt depends on it.
+STAGE 2  —  The walls
+Adds: a wall around the floor, so the player can never drive off the edge and fall forever.
+PROMPT 2  —  a fence around the floor
+In the open CoinRush scene, build a wall around the floor. The floor is 30 by 30 units and its centre is (0, 0, 0).
+•  create an empty GameObject named Walls at position (0, 0, 0)
+•  create four Cubes as children of Walls, named Wall_North, Wall_South, Wall_East and Wall_West
+•  Wall_North: position (0, 0.5, 15), scale (30, 1, 0.5)
+•  Wall_South: position (0, 0.5, -15), scale (30, 1, 0.5)
+•  Wall_East: position (15, 0.5, 0), scale (0.5, 1, 30)
+•  Wall_West: position (-15, 0.5, 0), scale (0.5, 1, 30)
+•  save the scene
+Expected result:  Four thin walls forming a square exactly on the edge of the floor.
+CHECK THIS BEFORE THE NEXT STAGE
+□  Looking from above, the four walls sit exactly on the edge of the floor — no gaps at the corners.
+□  All four walls are children of Walls in the Hierarchy.
+□  Each wall still has its Box Collider (Is Trigger must be OFF).
+IF THE CHECK FAILED, SEND THIS NEXT   —   do not edit anything by hand
+The walls do not line up with the edge of the floor. The floor is 30 by 30 units centred on (0, 0, 0). Move the four walls so each one sits exactly on an edge.
+STAGE 3  —  The player
+Adds: the blue cube you will drive, with physics on it.
+PROMPT 3  —  a cube that physics can push
+In the open CoinRush scene:
+•  create a Cube named Player at position (0, 0.5, 0)
+•  create a new material at Assets/Materials/PlayerBlue.mat, set its Base Map colour to hex 2E6DB4, and put that material on the Player
+•  add a Rigidbody to the Player, set Mass to 1, and tick Freeze Rotation for X, Y and Z
+•  create a new tag called Player and set the Player object's tag to Player
+•  save the scene
+This project uses the Universal Render Pipeline, so the material shader must be Universal Render Pipeline/Lit.
+Expected result:  A blue cube resting on the floor. Press Play — it must stay still and must not sink.
+CHECK THIS BEFORE THE NEXT STAGE
+□  The cube is BLUE, not pink. Pink means the shader is wrong — use the repair prompt.
+□  The Inspector shows a Rigidbody with all three Freeze Rotation boxes ticked.
+□  The tag field at the top of the Inspector reads Player, not Untagged.
+□  Press Play: the cube sits still on the floor and does not fall through it.
+IF THE CHECK FAILED, SEND THIS NEXT   —   do not edit anything by hand
+The Player cube is pink in the Game view. The project uses the Universal Render Pipeline. Change the shader on Assets/Materials/PlayerBlue.mat to Universal Render Pipeline/Lit and set the Base Map colour to hex 2E6DB4 again.
+Freeze Rotation is what stops a cube from tumbling over when it is pushed. Without it the player rolls around like a dice and the game is unplayable.
+STAGE 4  —  Movement
+Adds: the first script. After this stage the game is actually playable.
+PROMPT 4  —  the movement script
+Create a C# script at Assets/Scripts/PlayerMove.cs and attach it to the Player object in the open scene. Write it like this:
+•  a public float named speed with the value 8
+•  get the Rigidbody in Awake and keep it in a private field
+•  in Update, read Input.GetAxisRaw("Horizontal") and Input.GetAxisRaw("Vertical"), build a Vector3 of (horizontal, 0, vertical), normalize it, and store it in a private field
+•  in FixedUpdate, set the Rigidbody velocity to that stored direction multiplied by speed, but keep the current Y velocity unchanged so gravity still works
+This is Unity 6, so the Rigidbody property is called linearVelocity, NOT velocity.
+Expected result:  Press Play. W, A, S and D move the cube smoothly, and it stops when you let go.
+CHECK THIS BEFORE THE NEXT STAGE
+□  W, A, S and D all move the cube in the right direction.
+□  Moving diagonally is NOT faster than moving straight.
+□  The cube bumps into the walls and stays inside the floor.
+□  The Console shows no error about velocity or linearVelocity.
+IF THE CHECK FAILED, SEND THIS NEXT   —   do not edit anything by hand
+The player moves faster when I hold W and D together than when I hold W alone. Normalize the input vector in Assets/Scripts/PlayerMove.cs before it is multiplied by speed.
+WHY THE INPUT IS READ IN Update AND THE FORCE APPLIED IN FixedUpdate
+Update runs once per drawn frame, so it never misses a key press. FixedUpdate runs on the physics clock, which may tick zero times or twice in the same frame — a key press read there is sometimes lost. Physics, on the other hand, must only be touched in FixedUpdate. The script therefore reads in one method and acts in the other. This is exactly the Week 6 lifecycle theory, now running in your own game.
+STAGE 5  —  The coin prefab
+Adds: one gold coin, saved as a reusable prefab.
+PROMPT 5  —  one coin, saved as a prefab
+In the open CoinRush scene:
+•  create a Cylinder named Coin
+•  set its scale to (0.4, 0.05, 0.4) and its rotation to (90, 0, 0) so it stands up like a real coin
+•  create a material at Assets/Materials/CoinGold.mat with Base Map colour hex F2C14E and the shader Universal Render Pipeline/Lit, and put it on the Coin
+•  on the Coin's collider, tick Is Trigger
+•  save the Coin as a prefab at Assets/Prefabs/Coin.prefab
+•  delete the Coin that is left over in the scene
+Tell me the full path of the prefab you created.
+Expected result:  A gold coin prefab in the Project window, and an empty scene again.
+CHECK THIS BEFORE THE NEXT STAGE
+□  Assets/Prefabs/Coin.prefab exists and its icon is gold.
+□  Opening the prefab shows Is Trigger ticked on its collider.
+□  There is NO loose Coin object left in the Hierarchy.
+Is Trigger is what makes the coin pass THROUGH the player instead of blocking it. A coin with Is Trigger off would stop the cube like a wall.
+STAGE 6  —  Ten coins
+Adds: an actual level to play. Watch which tool fires here — it is usually script-execute.
+PROMPT 6  —  fill the level
+Place 10 copies of the prefab Assets/Prefabs/Coin.prefab into the open CoinRush scene:
+•  name them Coin_01 to Coin_10
+•  give each one a random position with X between -13 and 13, Y = 0.6, and Z between -13 and 13
+•  no two coins may be closer than 3 units to each other
+•  make all ten children of a new empty GameObject named Coins at position (0, 0, 0)
+•  save the scene
+Then tell me the position of each coin so I can put the list in my report.
+Expected result:  Ten gold coins spread over the floor, none of them overlapping, all under Coins in the Hierarchy.
+CHECK THIS BEFORE THE NEXT STAGE
+□  Exactly 10 coins, named Coin_01 to Coin_10.
+□  No two coins are sitting on top of each other.
+□  No coin is stuck inside a wall.
+□  All ten are children of the Coins object.
+IF THE CHECK FAILED, SEND THIS NEXT   —   do not edit anything by hand
+Two of the coins are overlapping and one is inside a wall. Move those coins to new random positions with X and Z between -13 and 13, keeping at least 3 units between any two coins.
+STAGE 7  —  Picking a coin up
+Adds: the first real game rule. Two scripts at once.
+PROMPT 7  —  collect the coin
+Create two C# scripts in the open project.
+1) Assets/Scripts/GameManager.cs
+•  a public static GameManager named Instance, assigned in Awake
+•  a public int named score, starting at 0
+•  a public void AddScore(int amount) that adds amount to score and then prints the new score with Debug.Log
+2) Assets/Scripts/Coin.cs
+•  a private void OnTriggerEnter(Collider other)
+•  inside it, check other.CompareTag("Player")
+•  if that is true, call GameManager.Instance.AddScore(1) and then Destroy(gameObject)
+Attach Coin.cs to the prefab Assets/Prefabs/Coin.prefab, not to the copies in the scene. Create an empty GameObject named GameManager in the scene and attach GameManager.cs to it. Save the scene.
+Expected result:  Drive over a coin: it disappears and the Console prints the new score.
+CHECK THIS BEFORE THE NEXT STAGE
+□  Driving over a coin makes it disappear.
+□  The Console prints 1, then 2, then 3 as you collect them.
+□  Coin.cs is on the PREFAB — open the prefab and check.
+□  A GameManager object exists in the Hierarchy with GameManager.cs on it.
+IF THE CHECK FAILED, SEND THIS NEXT   —   do not edit anything by hand
+Nothing happens when the player drives over a coin. Check that Coin.cs is on the Coin prefab, that the coin's collider has Is Trigger ticked, that the Player object has a Rigidbody, and that the Player object's tag is exactly Player. Fix whatever is wrong.
+STAGE 8  —  The clock
+Adds: time pressure. Now there is a reason to hurry.
+PROMPT 8  —  a 45 second countdown
+Open Assets/Scripts/GameManager.cs and add a countdown timer. Do not change anything that is already in the file.
+•  a public float named timeLeft with the value 45
+•  a public int named coinsToWin with the value 10
+•  in Update, subtract Time.deltaTime from timeLeft every frame
+•  never let timeLeft go below 0, use Mathf.Max
+•  print the whole number of seconds left with Debug.Log, but only once per second, not every frame
+Expected result:  The Console counts down 45, 44, 43 ... once every second.
+CHECK THIS BEFORE THE NEXT STAGE
+□  The Console counts down once per second, not sixty times per second.
+□  The number stops at 0 and never goes negative.
+□  Collecting coins still works.
+Time.deltaTime is the length of the last frame in seconds. Subtracting it every frame is how a timer counts real seconds on a fast PC and a slow PC alike — the same idea you used in the class activity.
+STAGE 9  —  The screen text
+Adds: the score and the clock on screen, so the player can see them.
+PROMPT 9  —  the on-screen UI
+In the open CoinRush scene:
+•  if TextMeshPro is not imported yet, import the TMP Essentials
+•  create a Canvas with Render Mode set to Screen Space - Overlay, and set its Canvas Scaler to Scale With Screen Size with a reference resolution of 1920 x 1080
+•  add a TextMeshProUGUI named ScoreText anchored to the TOP LEFT, text "Score: 0 / 10", font size 36, colour white
+•  add a TextMeshProUGUI named TimeText anchored to the TOP RIGHT, text "Time: 45", font size 36, colour white
+Then open Assets/Scripts/GameManager.cs and:
+•  add a public TMP_Text named scoreText and a public TMP_Text named timeText
+•  in Update, set scoreText.text to "Score: " + score + " / " + coinsToWin
+•  set timeText.text to "Time: " + Mathf.CeilToInt(timeLeft)
+•  add using TMPro; at the top of the file
+Finally, assign the ScoreText and TimeText objects into those two fields on the GameManager object in the scene, and save the scene.
+Expected result:  Score in the top-left corner and time in the top-right, both changing while you play.
+CHECK THIS BEFORE THE NEXT STAGE
+□  Both texts are visible in the GAME view, not only in the Scene view.
+□  The score goes up when you collect a coin.
+□  The time counts down every second.
+□  No NullReferenceException in the Console.
+IF THE CHECK FAILED, SEND THIS NEXT   —   do not edit anything by hand
+I get a NullReferenceException from GameManager.cs when I press Play. The scoreText and timeText fields are empty. Find the ScoreText and TimeText objects in the scene and assign them to those fields on the GameManager object.
+STAGE 10  —  Winning and losing
+Adds: an ending. After this stage it is a real game, not a toy.
+PROMPT 10  —  the end of the game
+In the open CoinRush scene, add the end-of-game screen inside the Canvas:
+•  a UI Panel named GameOverPanel that covers the whole screen, colour black with alpha 180, and turned OFF when the game starts
+•  inside the panel, a TextMeshProUGUI named ResultText, centred, font size 72, colour white
+•  inside the panel, a Button named RestartButton below the text, with the label "Restart"
+Then open Assets/Scripts/GameManager.cs and add:
+•  a public GameObject named gameOverPanel, a public TMP_Text named resultText, and a public Button named restartButton
+•  a private bool named gameOver so that the ending can only happen once
+•  when score reaches coinsToWin: turn the panel on, set resultText to "YOU WIN", and set Time.timeScale to 0
+•  when timeLeft reaches 0: turn the panel on, set resultText to "TIME UP", and set Time.timeScale to 0
+•  in Start, add a listener to restartButton.onClick that FIRST sets Time.timeScale back to 1 and THEN reloads the active scene with SceneManager.LoadScene
+•  add using UnityEngine.UI; and using UnityEngine.SceneManagement; at the top
+Assign the three new fields on the GameManager object in the scene, and save the scene.
+Expected result:  Collect all 10 coins → YOU WIN. Wait 45 seconds → TIME UP. Restart starts a fresh game.
+CHECK THIS BEFORE THE NEXT STAGE
+□  Collecting all ten coins shows YOU WIN.
+□  Letting the clock run out shows TIME UP.
+□  The Restart button works, AND the restarted game is not frozen.
+□  The panel is invisible when the game starts.
+IF THE CHECK FAILED, SEND THIS NEXT   —   do not edit anything by hand
+After I click Restart the scene reloads but nothing moves and the timer does not count. Time.timeScale is still 0. Set Time.timeScale back to 1 BEFORE SceneManager.LoadScene is called.
+THE BUG ALMOST EVERY STUDENT HITS — AND THE THEORY BEHIND IT
+Time.timeScale = 0 freezes physics and everything that uses Time.deltaTime, but the UI and the mouse keep working — which is exactly why the Restart button is still clickable on a frozen screen.
+timeScale is NOT reset by loading a scene. If you forget to set it back to 1, the new game starts frozen and the student usually thinks the Restart button is broken. It is not.
+STAGE 11  —  Sound
+Adds: a coin sound and a win sound. A silent game feels dead.
+PROMPT 11  —  audio that never crashes
+In the open CoinRush scene:
+•  add an AudioSource component to the GameManager object and untick Play On Awake
+Then open Assets/Scripts/GameManager.cs and:
+•  add a public AudioClip named coinClip and a public AudioClip named winClip
+•  get the AudioSource in Awake and keep it in a private field
+•  in AddScore, play coinClip once using PlayOneShot
+•  when the player wins, play winClip once using PlayOneShot
+I do not have any audio files yet, so both clip fields will stay empty for now. Make sure the game does NOT throw an error when a clip is null — check for null before playing.
+Expected result:  No errors with empty clips, and a sound as soon as you drop a file into the two fields.
+Now get two short free sounds (a coin “ping” and a short win jingle), put them in a new folder Assets/Audio, and drag them into the coinClip and winClip fields on the GameManager object. Good free sources:
+•  Freesound (free, needs an account)   freesound.org
+•  Kenney game assets (free, no account)   kenney.nl/assets/digital-audio
+CHECK THIS BEFORE THE NEXT STAGE
+□  With both fields empty, the game still runs with no errors.
+□  After assigning a clip, collecting a coin plays the sound.
+□  The sound does not stack into noise when you collect two coins quickly.
+STAGE 12  —  Polish
+Adds: spinning coins and a burst of particles on pickup. Two prompts, two chats.
+PROMPT 12a  —  make the coins spin
+Create a C# script at Assets/Scripts/Spinner.cs:
+•  a public float named degreesPerSecond with the value 90
+•  in Update, rotate the object around the WORLD Y axis by degreesPerSecond multiplied by Time.deltaTime
+Add Spinner.cs to the prefab Assets/Prefabs/Coin.prefab so that every coin already in the scene spins as well.
+Expected result:  All ten coins turning at the same steady speed.
+PROMPT 12b  —  a burst when a coin is collected
+In the open CoinRush scene:
+•  create a Particle System named CoinPickupFX
+•  Duration 0.5, Looping OFF, Start Lifetime 0.4, Start Speed 3, Start Size 0.15, Start Colour hex F2C14E
+•  Shape set to Sphere with radius 0.2
+•  Emission: remove the rate over time and add one Burst of 20 particles at time 0
+•  save it as a prefab at Assets/Prefabs/CoinPickupFX.prefab and delete it from the scene
+Then open Assets/Scripts/Coin.cs:
+•  add a public GameObject named pickupEffect
+•  when the coin is collected, Instantiate pickupEffect at the coin's position before the coin is destroyed, and destroy the spawned effect after 1 second
+•  assign CoinPickupFX.prefab to that field on the Coin prefab
+Expected result:  A small gold spark burst every time a coin is picked up.
+CHECK THIS BEFORE THE NEXT STAGE
+□  Every coin spins, including the ten already in the scene.
+□  A burst of gold particles appears where the coin was.
+□  The particle object does not stay in the Hierarchy forever — it destroys itself.
+STAGE 13  —  The main menu
+Adds: a second scene with a PLAY button. This is what turns a level into a game.
+PROMPT 13  —  a start screen
+Create a second scene so the game has a proper start screen:
+•  create and save a new scene at Assets/Scenes/MainMenu.unity and open it
+•  add a Canvas with Render Mode Screen Space - Overlay
+•  add a TextMeshProUGUI named TitleText near the top centre with the text "COIN RUSH", font size 96
+•  add a Button named PlayButton in the centre with the label "PLAY"
+•  add a Button named QuitButton below it with the label "QUIT"
+•  create Assets/Scripts/MainMenu.cs with a public void PlayGame() that loads the scene named CoinRush, and a public void QuitGame() that calls Application.Quit()
+•  in QuitGame, also stop Play mode when the game is running inside the Unity Editor
+•  put MainMenu.cs on a new empty GameObject named MenuManager, and connect PlayButton to PlayGame and QuitButton to QuitGame
+•  add both scenes to the Build Settings in this order: MainMenu first, then CoinRush
+•  save the scene
+Expected result:  Press Play in MainMenu, click PLAY, and the game level loads.
+CHECK THIS BEFORE THE NEXT STAGE
+□  MainMenu.unity opens with a title and two buttons.
+□  Clicking PLAY loads CoinRush and the game starts normally.
+□  File &gt; Build Settings lists MainMenu at index 0 and CoinRush at index 1.
+□  Clicking QUIT stops Play mode in the Editor.
+IF THE CHECK FAILED, SEND THIS NEXT   —   do not edit anything by hand
+Clicking PLAY gives the error “Scene CoinRush couldn't be loaded because it is not added to the build settings”. Add Assets/Scenes/MainMenu.unity and Assets/Scenes/CoinRush.unity to the Build Settings, with MainMenu at index 0.
+STAGE 14  —  Build the real game
+Adds: a .exe file you can copy onto a USB and give to a friend. This part you do by hand — Unity's build window is not an MCP tool.
+PROMPT 14  —  ask the AI to check you are ready
+Check whether my project is ready to be built:
+•  list the scenes that are in the Build Settings, in order
+•  tell me if any scene is missing from that list
+•  read the Unity Console and list every compile error and warning
+•  tell me if any public field on the GameManager object in CoinRush.unity is still empty
+Expected result:  A short report. Fix anything it finds BEFORE you build.
+Now do the build yourself:
+1. In Unity open  File  &gt;  Build Settings
+2. Check that Platform is set to  Windows, Mac, Linux
+3. Check the scene list: MainMenu must be index 0 and CoinRush index 1. Drag them if not.
+4. Click the  Build  button.
+5. Make a new folder called Builds inside your project folder and choose it.
+6. Wait. The first build takes 2 to 5 minutes. Unity is not frozen.
+7. Open the Builds folder and double-click  CoinRush.exe
+8. Play the whole game once from the menu: PLAY, collect coins, win, restart, quit.
+WHAT TO DO IF THE BUILD FAILS
+Read the FIRST red line in the Console, not the last one. Copy that exact text into a new chat with the repair template from Section 13.
+The two most common build errors in this lab: a script that still has a compile error (the game runs in the Editor from an older compiled copy), and a scene that is not in the Build Settings.
+Alt + Tab if the built game opens full screen and you cannot get out of it.
+STAGE 15  —  The final check
+Adds: proof. Let the AI test your game and write part of your report for you.
+PROMPT 15a  —  let the AI test the game
+Open the scene Assets/Scenes/CoinRush.unity. Enter Play mode, wait 5 seconds, take a screenshot of the Game view and show it to me. Then read the Unity Console and list every error and warning with the script name and the line number. Exit Play mode when you are done.
+Expected result:  A picture of your running game inside the chat, and a clean Console — or a to-do list.
+PROMPT 15b  —  let the AI write your script summary
+List every C# script in Assets/Scripts. For each one give me: the file name, the object it is attached to, and one short sentence saying what it does. Put it in a table. I am going to paste this into my lab report.
+Expected result:  A ready-made table for Task 5 of your report.
+CHECK THIS BEFORE THE NEXT STAGE
+□  The screenshot shows your game running, with the score and timer visible.
+□  The Console has zero red errors.
+□  You have the script table saved for your report.
+□  The built CoinRush.exe runs on your machine from start to finish.
+12.5  If you finish early — three extra features
+Each of these is one prompt in one new chat. They are not marked, but they are the best practice you can get before Task 7.
+Feature
+The prompt to try
+An enemy that chases you
+“Create a red Cube named Chaser at (10, 0.5, 10) with a Rigidbody. Create Assets/Scripts/Chaser.cs that moves it towards the object tagged Player at 4 units per second in FixedUpdate. If it touches the Player, end the game with the text CAUGHT.”
+A high score that is remembered
+“In GameManager.cs, save the best score with PlayerPrefs under the key BestScore when the game ends, and show it on the GameOverPanel as ‘Best: N’.”
+A bonus coin worth 5
+“Make a second prefab Assets/Prefabs/BigCoin.prefab, twice the size, colour hex 9B59B6, worth 5 points. Place one of them in the scene.”
+12.6  The six mistakes that cost the most time
+•  One chat for everything — the AI keeps the whole conversation in memory. By stage 8 a single chat is so full that the free model starts forgetting stage 2.
+•  Moving on with a failed check — stage 9 is built on stage 8. If the clock never worked, the UI will not work either, and you will be debugging the wrong thing.
+•  Editing the script by hand — it works, you get no marks, and the next AI prompt overwrites your edit anyway because the AI does not know you changed it.
+•  Not pasting the real error — “it is not working” tells the AI nothing. Paste the exact red line from the Console.
+•  Forgetting to say “the prefab” — the AI then edits a copy in the scene instead of the prefab, and only one coin out of ten changes.
+•  Writing the prompt log last — you will not remember them at the end, and the prompt log is worth 10 marks.
+13.  Fixing errors the AI way
+When something breaks, do NOT open the script and patch it yourself. That is a normal programming lab; this is not. Here you fix it with the next prompt. The shape of a good fix prompt is always the same:
+PROMPT FIX  —  the repair template — keep this one
+The Unity Console shows this error:
+&lt;paste the exact error text, including the script name and the line number&gt;
+Find the cause, explain it to me in one sentence, then fix it. Change nothing else in the project.
+Expected result:  One small, explained edit — not a rewrite of your whole script.
+13.1  Three errors you will probably meet today
+What the Console says
+What it really means
+The prompt that fixes it
+'Rigidbody' does not contain a definition for 'velocity'
+The AI used the old Unity 5–2023 API.
+“Unity 6 renamed velocity to linearVelocity. Fix PlayerMove.cs to use the new name.”
+NullReferenceException in GameManager
+A public field was never assigned in the Inspector, usually scoreText or timeText.
+“scoreText is null at runtime. Find the ScoreText object in the scene and assign it to the field on the GameManager object.”
+The game is frozen after Restart
+Time.timeScale was left at 0 when the scene reloaded.
+“After clicking Restart the game is frozen. Set Time.timeScale back to 1 before SceneManager.LoadScene is called.”
+13.2  When the AI is simply wrong
+It will happen today. Two examples from the original demo of this plugin: asked for “create three cubes”, the AI built an Editor menu button that creates cubes instead of creating the cubes. That is not a bug — it is a vague prompt. Your fix is a sharper prompt, and saying so in your report earns marks.
+•  If the prompt was vague — the AI did something reasonable but not what you meant.
+•  If the prompt was exact — the AI is wrong, and you must say so plainly in the next message.
+•  If it loops on the same mistake — start a new chat and ask again; a clean context often fixes it.
+14.  Writing your own MCP tool  (Bonus)
+Anything you can write in C# can be given to the AI as a tool. You need one attribute on the class and one on the method.
+Figure 14.1 — The two attributes, and what each part is for.
+Save the file inside your project. When Unity finishes recompiling, open the MCP Tools window and search for your tool name — it will be there, with its own ON/OFF switch, with no extra configuration. Then ask the AI: “Spawn 25 coins”.
+WHY THE Description ATTRIBUTE IS NOT OPTIONAL
+The AI reads your Description text exactly like a human reads a manual. A tool with a vague description is never called, or is called at the wrong time. Writing good descriptions is the whole skill of building tools.
+15.  Troubleshooting
+Problem
+Most likely cause
+What to do
+MCP server will not start
+A space in the project path
+Move the project to C:\UnityProjects\CoinRush and reconfigure
+Chat replies but never touches Unity
+The chat is in Ask or Edit mode
+Switch the mode dropdown to Agent
+“What tools do you see?” lists nothing from Unity
+VS Code was opened on the wrong folder
+File &gt; Open Folder on the exact project folder, then reload the window
+Unity: Disconnected keeps coming back
+Unity was recompiling, or two Unity projects are using the same port
+Close every other Unity project, wait for the compile, then click Start
+Two students on one PC, nothing connects
+Two VS Code windows share one server
+One Unity + one VS Code per machine. No exceptions.
+The AI edits the wrong scene
+More than one scene is open
+Name the scene in the prompt: “in Assets/Scenes/CoinRush.unity”
+Changes disappear after restarting Unity
+The scene was never saved
+End every working session with the prompt “Save the open scene”
+“You have reached your limit” in the chat
+The Copilot Free monthly allowance is used up
+Verify your student status for the free Student plan, or continue the lab on a partner's account
+The AI keeps writing rb.velocity
+Its training data is older than Unity 6
+Put the API rule inside the prompt, every time
+16.  Lab Tasks
+Tasks 1 to 7 must be finished inside the 3-hour session and shown to the instructor. Task 8 is written at home and submitted with the report. Every task needs its own screenshot.
+#
+Task — what you must do
+Level
+Time
+CLO
+Marks
+1
+Set up and connect: install the plugin, configure it for VS Code Copilot, and get all three green dots (Unity: Connected, MCP server: Running, AI agent detected). Then run Checkpoint 2. Screenshot the Unity AI Game Developer window AND the VS Code chat reply side by side, with your roll number visible in the Unity Hierarchy.
+Easy
+25 min
+CLO-1
+8
+2
+Tool catalogue: screenshot the MCP Tools window showing the total tool count. Switch off every tool not listed in Section 10.1 and screenshot the new count. In two or three lines, explain in your own words what switching a tool off does to the AI's context, and why un-ticking it in VS Code is not the same thing.
+Easy
+10 min
+CLO-1
+5
+3
+Warm-up prompts: run W1, W2 and W3 from Section 11. For W2, open the tool call in the chat and paste the INPUT JSON into your report. Name the tool that was used and say what each argument in the JSON means.
+Easy
+10 min
+CLO-1
+7
+4
+COIN RUSH, stages 1 to 4 — a playable player: the world, the walls, the blue cube and the movement script. The cube must move with W A S D, must not be faster diagonally, and must stay inside the walls. Paste PlayerMove.cs as TEXT and screenshot the Game view during Play mode. Paste the four prompts you actually used.
+Medium
+30 min
+CLO-2
+15
+5
+COIN RUSH, stages 5 to 10 — the whole gameplay loop: the coin prefab, ten coins, picking them up, the 45-second clock, the on-screen score and time, and both endings with a working Restart. Screenshot YOU WIN and TIME UP. Paste GameManager.cs and Coin.cs as TEXT, plus the six prompts you used.
+Hard
+45 min
+CLO-2
+22
+6
+COIN RUSH, stages 11 to 15 — a finished product: sound, spinning coins, the pickup effect, the MainMenu scene with a working PLAY button, and a Windows build. Screenshot the main menu, and screenshot CoinRush.exe RUNNING OUTSIDE the Unity Editor. Paste the AI's script summary table from prompt 15b.
+Hard
+30 min
+CLO-2
+15
+7
+Debug by prompt: break your own game on purpose — for example remove the Player tag, or ask the AI to use rb.velocity. Screenshot the Console error. Then fix it using the repair template in Section 13, and screenshot the AI's one-sentence explanation. You may not edit the script by hand; doing so scores zero for this task.
+Medium
+10 min
+CLO-2
+8
+8
+Prompt log and reflection (submitted with the report): paste every prompt you typed, in order, exactly as you typed it. Then answer, in half a page: (a) which ONE prompt worked first time, and what made it clear; (b) which ONE prompt failed, what the AI did instead, and how you re-wrote it; (c) one thing the AI produced that you judged to be wrong and rejected.
+Hard
+at home
+CLO-3
+10
+9
+BONUS — your own tool: write a custom MCP tool using [AiToolType] and [AiTool] that spawns N coins on the ground (Section 14). Show it appearing in the MCP Tools window, then make the AI call it with the prompt “Spawn 25 coins”. Explain in 3–4 lines why the Description attribute decides whether the tool is ever used.
+Hard
+30 min
+CLO-3
+10 (bonus)
+16.1  Suggested timing for the 3 hours
+Minutes
+What you are doing
+0 – 15
+Sections 1 and 2 — the instructor explains MCP and the pipeline
+15 – 40
+Sections 4 to 8 — install everything and reach Checkpoint 2  (Task 1)
+40 – 50
+Sections 9 and 10 — tool catalogue and context hygiene  (Task 2)
+50 – 60
+Section 11 — the three warm-up prompts  (Task 3)
+60 – 90
+Section 12, stages 1 to 4 — a player you can drive  (Task 4)
+90 – 135
+Section 12, stages 5 to 10 — the whole gameplay loop  (Task 5)
+135 – 165
+Section 12, stages 11 to 15 — polish, menu and the build  (Task 6)
+165 – 180
+Section 13 — break it and fix it by prompt  (Task 7), then show your work
+If you fall behind, finish the stage you are on properly rather than rushing two. A game that stops at stage 10 and runs perfectly is worth far more than one that reaches stage 15 and crashes.
+17.  Lab Rubrics — How This Lab Is Marked
+Read this before you start, and again before you submit.
+17.1  Marks distribution
+Component
+Task
+Marks
+CLO
+How it is checked
+Setup and connection
+1
+8
+CLO-1
+Three green dots + Checkpoint 2 reply
+Tool catalogue and context
+2
+5
+CLO-1
+Before/after counts + written explanation
+Warm-up prompts and tool call JSON
+3
+7
+CLO-1
+The JSON, explained argument by argument
+Coin Rush — stages 1 to 4
+4
+15
+CLO-2
+Live demo: W A S D movement inside the walls
+Coin Rush — stages 5 to 10
+5
+22
+CLO-2
+Live demo: both endings + a working Restart
+Coin Rush — stages 11 to 15
+6
+15
+CLO-2
+The .exe running outside the Editor
+Debug by prompt
+7
+8
+CLO-2
+Console error, fix prompt, AI explanation
+Prompt log and reflection
+8
+10
+CLO-3
+Quality of prompts and of self-criticism
+Viva (individual)
+all
+10
+CLO-1, 2, 3
+Questions during and after the lab
+TOTAL
+100
+Bonus — your own MCP tool
+9
++10
+CLO-3
+Tool appears, is called, and is explained
+17.2  Detailed rubric
+Criterion
+Excellent (100–85%)
+Good (84–70%)
+Satisfactory (69–50%)
+Needs work (below 50%)
+1. Setup and
+connection
+(CLO-1)
+All three green dots, Checkpoint 2 passes first time, student can explain each dot.
+Connected, needed one or two hints.
+Connected only with the instructor's help.
+Not connected, or used a partner's machine.
+2. Understanding
+of MCP
+(CLO-1)
+Explains agent, server, tool and context correctly and in own words; explains the Unity vs VS Code tool switch difference.
+Explains the pipeline correctly, minor confusion about context.
+Repeats the manual's wording without understanding.
+Cannot say what an MCP tool is.
+3. Prompt quality
+(CLO-2)
+Prompts name exact objects, numbers and paths; API rules stated; almost every prompt works first time.
+Mostly exact prompts; a few needed one retry.
+Vague prompts, many retries, copied from the manual with no changes.
+Prompts are one-liners such as “make a game”.
+4. Working game
+(CLO-2)
+All fifteen stages: movement, 10 coins, score, 45 s clock, both endings, Restart, sound, spin, pickup effect, main menu, and a .exe that runs outside the Editor. No Console errors.
+Reaches stage 13 or 14. Plays fully in the Editor; the build is missing or the menu is incomplete.
+Reaches stage 10. The gameplay loop works but there is no polish, menu or build.
+Stops before stage 10, does not run, or was not built by prompts.
+5. Debugging
+(CLO-2)
+Error reproduced on purpose, fixed by prompt, AI's explanation is correct and the student can confirm it.
+Fixed by prompt, explanation partly understood.
+Fixed, but the script was also edited by hand.
+Fixed entirely by hand, or not attempted.
+6. Reflection and
+judgement
+(CLO-3)
+Identifies a real AI mistake, explains why it was wrong, and shows the improved prompt.
+Identifies a failed prompt and re-writes it.
+Lists prompts with little analysis.
+No prompt log, or copied from another student.
+7. Report and
+honesty
+(CLO-3)
+Neat, all screenshots from own machine, code pasted as text, prompt log complete and in order.
+Complete, small presentation problems.
+Missing screenshots or code pasted as images.
+Incomplete, or screenshots that are not the student's own.
+17.3  Zero-mark rules
+•  Editing a script by hand in Task 7. The whole point is the prompt.
+•  A prompt log that does not match the screenshots.
+•  Screenshots taken on somebody else's machine.
+•  Submitting a project that was downloaded, not built in this lab.
+18.  Submission Checklist
+□   The file is named SECTION_ROLL-NUM_10.docx
+□   Task 1 — Unity window and VS Code reply, with my roll number visible
+□   Task 2 — tool count before and after, plus my explanation
+□   Task 3 — the tool call INPUT JSON, explained argument by argument
+□   Task 4 — PlayerMove.cs as TEXT + a Play-mode screenshot + my four prompts
+□   Task 5 — YOU WIN and TIME UP screenshots + GameManager.cs and Coin.cs as TEXT + my six prompts
+□   Task 6 — main-menu screenshot + CoinRush.exe running OUTSIDE Unity + the AI's script table
+□   Task 7 — Console error, my fix prompt, and the AI's explanation
+□   Task 8 — every prompt I typed, in order, plus the half-page reflection
+□   Bonus (optional) — my custom tool in the MCP Tools window and the AI calling it
+19.  References and Further Reading
+•  AI Game Developer (Unity-MCP) — source, docs and installer   github.com/IvanMurzak/Unity-MCP
+•  The full MCP tool reference   docs/default-mcp-tools.md
+•  Model Context Protocol — what it is   modelcontextprotocol.io/introduction
+•  GitHub Copilot plans (what Free includes)   docs.github.com/en/copilot/get-started/plans
+•  GitHub Student Developer Pack (free upgrade)   education.github.com/pack
+•  Copilot in VS Code — Agent mode and MCP servers   code.visualstudio.com/docs/copilot
+•  Video walkthrough of the same plugin (28 min)   youtube.com/watch?v=ZhP7Ju91mOE
+•  Unity 6 — Rigidbody.linearVelocity   docs.unity3d.com — Rigidbody.linearVelocity
+Plugin screenshots in Figures 7.1 and 9.2 are from the Unity-MCP project by Ivan Murzak, used under the Apache-2.0 licence.
+End of Lab 10

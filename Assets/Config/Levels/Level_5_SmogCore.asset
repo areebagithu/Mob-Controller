@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9350c3838fdd39a489222fde5a9db2b0, type: 3}
+  m_Name: Level_5_SmogCore
+  m_EditorClassIdentifier: Assembly-CSharp::EcoSwarm.LevelData
+  levelIndex: 5
+  levelName: Smog Core (Boss)
+  goalSummary: Use RESTORE to drop the Boss Shield!
+  groundColor: {r: 0.38, g: 0.34, b: 0.36, a: 1}
+  skyColor: {r: 0.42, g: 0.28, b: 0.32, a: 1}
+  enemyBaseMaxHP: 140
+  initialEnemyDelay: 1
+  enemySpawnInterval: 1.85
+  enemyWaveSize: 5
+  targetTimeSeconds: 120
+  threeStarTimeSeconds: 100
+  winEnergyReward: 120
+  loseParticipationEnergy: 28
+  hasBossShield: 1
+  bossShieldDuration: 8
+  bossShieldCooldown: 10
+  multiplierGates:
+  - labelName: Gate_x3_Start
+    x: -2.2
+    z: -6.2
+    operation: 0
+    value: 3
+    isMoving: 0
+    moveSpeed: 1.6
+    moveRange: 2
+  - labelName: Gate_Add10_Start
+    x: 2.2
+    z: -6.2
+    operation: 1
+    value: 10
+    isMoving: 0
+    moveSpeed: 1.6
+    moveRange: 2
+  - labelName: Gate_x3_Move
+    x: 0
+    z: 0.5
+    operation: 0
+    value: 3
+    isMoving: 1
+    moveSpeed: 2.1
+    moveRange: 2.5
+  restorationGates:
+  - gateX: -3.3
+    gateZ: 5.2
+    patchX: -3.5
+    patchZ: 6.2
+    opensBridgeBlocker: 0
+  - gateX: 3.3
+    gateZ: 5.2
+    patchX: 3.5
+    patchZ: 6.2
+    opensBridgeBlocker: 0
+  blockers:
+  - blockerName: WoodenBarricade_S
+    x: 0
+    z: -2.8
+    width: 2.6
+    depth: 0.8
+    isMoving: 0
+    moveSpeed: 0
+    moveRange: 0
+    openedByRestore: 0
+    category: 3
+    maxHealth: 6
+    requiredCrowdSize: 0
+  - blockerName: BossGuardBarrier
+    x: 0
+    z: 3.4
+    width: 2.8
+    depth: 0.9
+    isMoving: 1
+    moveSpeed: 2.2
+    moveRange: 2.4
+    openedByRestore: 0
+    category: 4
+    maxHealth: 8
+    requiredCrowdSize: 18
+  - blockerName: Tower_L
+    x: -3.4
+    z: 7.4
+    width: 1.8
+    depth: 1.4
+    isMoving: 0
+    moveSpeed: 0
+    moveRange: 0
+    openedByRestore: 0
+    category: 9
+    maxHealth: 12
+    requiredCrowdSize: 0
+  - blockerName: Tower_R
+    x: 3.4
+    z: 7.4
+    width: 1.8
+    depth: 1.4
+    isMoving: 0
+    moveSpeed: 0
+    moveRange: 0
+    openedByRestore: 0
+    category: 9
+    maxHealth: 12
+    requiredCrowdSize: 0
+  soldierPickups: []
