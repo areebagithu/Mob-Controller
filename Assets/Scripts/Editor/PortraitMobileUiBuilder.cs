@@ -180,8 +180,8 @@ namespace EcoSwarm.EditorTools
 
             // 1. SPLASH PANEL
             var splash = CreateFullPanel(safeGo.transform, "SplashPanel", new Color(0.05f, 0.14f, 0.16f, 0.98f));
-            CreateTmp(splash.transform, "Title", "ECO SWARM", 92f, new Vector2(0f, 160f), new Vector2(920f, 130f), new Color(0.32f, 0.96f, 0.56f), TextAlignmentOptions.Center);
-            CreateTmp(splash.transform, "Subtitle", "NATURE'S COMEBACK", 36f, new Vector2(0f, 65f), new Vector2(820f, 60f), new Color(1f, 0.88f, 0.42f), TextAlignmentOptions.Center);
+            CreateTmp(splash.transform, "Title", "GOO RUNNERS", 92f, new Vector2(0f, 160f), new Vector2(920f, 130f), new Color(0.32f, 0.96f, 0.56f), TextAlignmentOptions.Center);
+            CreateTmp(splash.transform, "Subtitle", "SPLASH, MULTIPLY & RESTORE!", 36f, new Vector2(0f, 65f), new Vector2(820f, 60f), new Color(1f, 0.88f, 0.42f), TextAlignmentOptions.Center);
             var splashBtnGo = CreatePill(splash.transform, "SplashContinueButton", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -220f), new Vector2(560f, 118f), new Color(0.18f, 0.72f, 0.36f, 1f), Color.white);
             var splashBtn = splashBtnGo.AddComponent<Button>();
             splashBtn.targetGraphic = splashBtnGo.GetComponent<Image>();
@@ -200,7 +200,7 @@ namespace EcoSwarm.EditorTools
             var openSetBtn = mSetGo.GetComponent<Button>();
 
             // Title Header
-            CreateTmp(mainPanel.transform, "HubTitle", "ECO SWARM", 68f, new Vector2(0f, -155f), new Vector2(920f, 88f), new Color(0.35f, 0.96f, 0.56f), TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            CreateTmp(mainPanel.transform, "HubTitle", "GOO RUNNERS", 68f, new Vector2(0f, -155f), new Vector2(920f, 88f), new Color(0.35f, 0.96f, 0.56f), TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
             // Star Chest Milestone Bar
             var chestGo = CreatePill(mainPanel.transform, "StarChestButton", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -242f), new Vector2(760f, 76f), new Color(0.10f, 0.18f, 0.24f, 0.90f), new Color(1f, 0.82f, 0.25f, 0.75f));
             var starChestBtn = chestGo.AddComponent<Button>();

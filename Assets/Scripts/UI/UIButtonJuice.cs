@@ -34,7 +34,8 @@ namespace EcoSwarm
             _selectable = GetComponent<Selectable>();
             _graphic = GetComponent<Image>();
             if (_graphic != null) _baseColor = _graphic.color;
-            _baseScale = transform.localScale;
+            // Guard against parent UIPanelTransition.StaggerEntranceRoutine scaling to 0.78f before Awake runs.
+            _baseScale = Mathf.Approximately(transform.localScale.x, 0.78f) ? Vector3.one : transform.localScale;
         }
 
         private void OnEnable()

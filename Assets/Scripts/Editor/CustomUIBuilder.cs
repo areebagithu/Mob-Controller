@@ -40,6 +40,14 @@ namespace EcoSwarm.EditorTools
             public Sprite MuCoinIcon, MuGemIcon, MuCastleIcon, MuCartIcon, MuRewardsTabIcon, MuUpgradesTabIcon;
             public Sprite MuStarGold, MuStarEmpty, MuCheckGreen, MuLockIcon;
             public Sprite MuIllusCoins, MuIllusGems, MuIllusChestGems, MuIllusShield, MuIllusLockedChest, MuIllusDay7Chest;
+            public Sprite GrLogo, GrBgRoad;
+            public Sprite GrSproutRun1, GrSproutRun2, GrSproutJump, GrSproutWave, GrSproutRun3;
+            public Sprite GrGooIdle, GrGooSlide, GrGooJump, GrGooSquish, GrGooWave;
+            public Sprite GrArchPortal, GrArchStone, GrArchWood, GrArchRuined;
+            public Sprite GrCrystal1, GrCrystal2, GrCrystal3, GrCrystal4;
+            public Sprite GrFenceWide, GrFenceMed, GrFencePost;
+            public Sprite GrRock1, GrFlowerBush1, GrFlowerBush3, GrFlowerBush4;
+            public Sprite GrPuddle1, GrPuddle2, GrPuddle3, GrPuddle4;
             public Sprite DefaultUiSprite;
             public TMP_FontAsset Font;
         }
@@ -47,6 +55,7 @@ namespace EcoSwarm.EditorTools
         [MenuItem("EcoSwarm/UI/Build Full Custom Mobile UI (All Screens)")]
         public static string BuildAllScreens()
         {
+            PlayerSettings.productName = "Goo Runners";
             SpriteKit kit = LoadSpriteKit();
             CreateReusablePrefabs(kit);
             BuildMainMenuUI(kit);
@@ -151,6 +160,37 @@ namespace EcoSwarm.EditorTools
                 MuIllusShield = LoadSprite("MU_Illus_SludgeShield.png"),
                 MuIllusLockedChest = LoadSprite("MU_Illus_LockedChest.png"),
                 MuIllusDay7Chest = LoadSprite("MU_Illus_Day7Chest.png"),
+                GrLogo = LoadSprite("GR_Logo_GooRunners.png"),
+                GrBgRoad = LoadSprite("GR_Bg_LevelMapRoad.png"),
+                GrSproutRun1 = LoadSprite("GR_Sprout_Run1.png"),
+                GrSproutRun2 = LoadSprite("GR_Sprout_Run2.png"),
+                GrSproutJump = LoadSprite("GR_Sprout_Jump.png"),
+                GrSproutWave = LoadSprite("GR_Sprout_Wave.png"),
+                GrSproutRun3 = LoadSprite("GR_Sprout_Run3.png"),
+                GrGooIdle = LoadSprite("GR_Goo_Idle.png"),
+                GrGooSlide = LoadSprite("GR_Goo_Slide.png"),
+                GrGooJump = LoadSprite("GR_Goo_Jump.png"),
+                GrGooSquish = LoadSprite("GR_Goo_Squish.png"),
+                GrGooWave = LoadSprite("GR_Goo_Wave.png"),
+                GrArchPortal = LoadSprite("GR_Arch_Portal.png"),
+                GrArchStone = LoadSprite("GR_Arch_Stone.png"),
+                GrArchWood = LoadSprite("GR_Arch_Wood.png"),
+                GrArchRuined = LoadSprite("GR_Arch_Ruined.png"),
+                GrCrystal1 = LoadSprite("GR_Crystal_1.png"),
+                GrCrystal2 = LoadSprite("GR_Crystal_2.png"),
+                GrCrystal3 = LoadSprite("GR_Crystal_3.png"),
+                GrCrystal4 = LoadSprite("GR_Crystal_4.png"),
+                GrFenceWide = LoadSprite("GR_Fence_Wide.png"),
+                GrFenceMed = LoadSprite("GR_Fence_Med.png"),
+                GrFencePost = LoadSprite("GR_Fence_Post.png"),
+                GrRock1 = LoadSprite("GR_Rock_1.png"),
+                GrFlowerBush1 = LoadSprite("GR_FlowerBush_1.png"),
+                GrFlowerBush3 = LoadSprite("GR_FlowerBush_3.png"),
+                GrFlowerBush4 = LoadSprite("GR_FlowerBush_4.png"),
+                GrPuddle1 = LoadSprite("GR_Puddle_1.png"),
+                GrPuddle2 = LoadSprite("GR_Puddle_2.png"),
+                GrPuddle3 = LoadSprite("GR_Puddle_3.png"),
+                GrPuddle4 = LoadSprite("GR_Puddle_4.png"),
                 DefaultUiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"),
                 Font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset")
             };
@@ -233,18 +273,22 @@ namespace EcoSwarm.EditorTools
             EnsureCuteMainMenuDiorama();
 
             // 1. SPLASH SCREEN
-            var splash = CreateOverlayPanel("SplashPanel", safeRoot.transform, new Color(0.08f, 0.22f, 0.25f, 0.88f), addTransition: true);
-            var splashCard = CreateAnchoredRect("SplashCard", splash.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 340f), new Vector2(620f, 470f));
-            var scImg = splashCard.AddComponent<Image>();
-            scImg.sprite = kit.MuCrestWood ?? kit.CuteCreamPanel ?? kit.CardBevel;
-            scImg.preserveAspect = true;
-            CreateSwarmKingdomLogoText(splashCard.transform, kit.Font, 64f, new Vector2(0f, 22f));
+            var splash = CreateOverlayPanel("SplashPanel", safeRoot.transform, new Color(0.08f, 0.22f, 0.25f, 0.90f), addTransition: true);
+            if (kit.RadialGlow != null)
+            {
+                var spGlow = AddSpriteIcon(splash.transform, "SplashGlow", kit.RadialGlow, new Vector2(0f, 340f), new Vector2(780f, 640f));
+                spGlow.color = new Color(0.45f, 0.96f, 0.64f, 0.42f);
+            }
+            var splashLogo = CreateGooRunnersLogo(splash.transform, "SplashLogo", kit, new Vector2(0f, 345f), new Vector2(720f, 500f));
+            splashLogo.AddComponent<UIFloatPulse>();
+            if (kit.GrSproutJump != null) AddSpriteIcon(splash.transform, "SplashSprout", kit.GrSproutJump, new Vector2(-340f, 155f), new Vector2(180f, 195f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrGooJump != null) AddSpriteIcon(splash.transform, "SplashGoo", kit.GrGooJump, new Vector2(340f, 155f), new Vector2(195f, 175f)).gameObject.AddComponent<UIFloatPulse>();
 
             var splashTagBanner = CreateAnchoredRect("TagBanner", splash.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -45f), new Vector2(720f, 108f));
             var stbImg = splashTagBanner.AddComponent<Image>();
             stbImg.sprite = kit.MuRivetsBar ?? kit.CuteBlueBanner ?? kit.TealBtn;
             stbImg.type = Image.Type.Sliced;
-            CreateTmp(splashTagBanner.transform, "Tagline", "DEFEND & RESTORE THE KINGDOM!", 26f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(620f, 60f));
+            CreateTmp(splashTagBanner.transform, "Tagline", "SPLASH, MULTIPLY & RESTORE!", 26f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(620f, 60f));
 
             var splashBarGo = CreateAnchoredRect("SplashProgressBar", splash.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -165f), new Vector2(620f, 48f));
             var sbFrame = splashBarGo.AddComponent<Image>();
@@ -258,11 +302,30 @@ namespace EcoSwarm.EditorTools
             var splashBtn = CreateSpriteButton("SplashContinueBtn", splash.transform, kit.MuPlayGreen ?? kit.GreenBtn, "TAP TO PLAY   ", 36f, new Vector2(0f, -310f), new Vector2(540f, 150f), kit.Font, AnchorPreset.Center, UISoundKind.NavTab);
             if (kit.IconPlayTriangle != null) AddSpriteIcon(splashBtn.transform, "PlayArrow", kit.IconPlayTriangle, new Vector2(180f, 2f), new Vector2(40f, 46f));
 
-            // 2. MAIN MENU HUB (Matches Assets/Menu Uis/Menu UIs (4).jpeg over Live 3D Cannon & Village Road!)
+            // 2. MAIN MENU HUB (Matches GOO RUNNERS reference — cute Sprouts & Goo Slimes on sunlit lane, zero center cannon pedestal!)
             var hub = CreateStretchObj("MainMenuPanel", safeRoot.transform);
             hub.AddComponent<CanvasGroup>();
             var hubTrans = hub.AddComponent<UIPanelTransition>();
             hubTrans.SetPlayAudio(false);
+
+            // Cute illustrated road characters, arches, fences, crystals & puddles framing the open center path
+            if (kit.GrArchWood != null) AddSpriteIcon(hub.transform, "RoadArchL", kit.GrArchWood, new Vector2(-285f, 165f), new Vector2(128f, 145f));
+            if (kit.GrArchPortal != null) AddSpriteIcon(hub.transform, "RoadArchR", kit.GrArchPortal, new Vector2(285f, 165f), new Vector2(128f, 145f));
+            if (kit.GrCrystal1 != null) AddSpriteIcon(hub.transform, "RoadCrystalL", kit.GrCrystal1, new Vector2(-435f, -55f), new Vector2(145f, 165f));
+            if (kit.GrCrystal4 != null) AddSpriteIcon(hub.transform, "RoadCrystalR", kit.GrCrystal4, new Vector2(435f, -55f), new Vector2(135f, 155f));
+            if (kit.GrFenceMed != null) AddSpriteIcon(hub.transform, "RoadFenceL", kit.GrFenceMed, new Vector2(-415f, -210f), new Vector2(170f, 125f));
+            if (kit.GrFencePost != null) AddSpriteIcon(hub.transform, "RoadFenceR", kit.GrFencePost, new Vector2(445f, -210f), new Vector2(120f, 145f));
+            if (kit.GrPuddle1 != null) AddSpriteIcon(hub.transform, "RoadPuddleL", kit.GrPuddle1, new Vector2(-225f, -155f), new Vector2(175f, 92f));
+            if (kit.GrPuddle3 != null) AddSpriteIcon(hub.transform, "RoadPuddleR", kit.GrPuddle3, new Vector2(235f, -35f), new Vector2(165f, 88f));
+            if (kit.GrPuddle2 != null) AddSpriteIcon(hub.transform, "RoadPuddleBR", kit.GrPuddle2, new Vector2(410f, -430f), new Vector2(220f, 115f));
+            if (kit.GrPuddle4 != null) AddSpriteIcon(hub.transform, "RoadPuddleBL", kit.GrPuddle4, new Vector2(-415f, -830f), new Vector2(190f, 100f));
+
+            if (kit.GrSproutRun2 != null) AddSpriteIcon(hub.transform, "LaneSproutBack", kit.GrSproutRun2, new Vector2(-135f, 175f), new Vector2(88f, 98f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrGooIdle != null) AddSpriteIcon(hub.transform, "LaneGooBack", kit.GrGooIdle, new Vector2(120f, 168f), new Vector2(102f, 82f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrSproutWave != null) AddSpriteIcon(hub.transform, "LaneSproutMid", kit.GrSproutWave, new Vector2(68f, 52f), new Vector2(122f, 136f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrGooSlide != null) AddSpriteIcon(hub.transform, "LaneGooMid", kit.GrGooSlide, new Vector2(-180f, 38f), new Vector2(128f, 104f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrSproutRun1 != null) AddSpriteIcon(hub.transform, "LaneSproutFront", kit.GrSproutRun1, new Vector2(-120f, -125f), new Vector2(154f, 172f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrGooWave != null) AddSpriteIcon(hub.transform, "LaneGooFront", kit.GrGooWave, new Vector2(165f, -135f), new Vector2(156f, 132f)).gameObject.AddComponent<UIFloatPulse>();
 
             var hubCoinGo = CreateCoinBadge(hub.transform, "CurrencyCounter", kit, AnchorPreset.TopLeft, new Vector2(24f, -26f), new Vector2(268f, 78f), out var menuEnergyTxt, out var menuEnergyCounter);
             CreateGemBadge(hub.transform, "GemCounter", kit, AnchorPreset.TopLeft, new Vector2(310f, -26f), new Vector2(226f, 78f), out var menuGemsTxt);
@@ -271,19 +334,27 @@ namespace EcoSwarm.EditorTools
                 kit.MuSettingsOct ?? kit.CircleGearRef ?? kit.CircleSettings,
                 AnchorPreset.TopRight, new Vector2(-24f, -20f), 112f, UISoundKind.NavTab);
 
-            var titleCard = CreateAnchoredRect("GameLogo", hub.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -124f), new Vector2(560f, 415f), AnchorPreset.TopCenter);
-            var tcBg = titleCard.AddComponent<Image>();
-            tcBg.sprite = kit.MuCrestWood ?? kit.WoodFrame ?? kit.CardBevel;
-            tcBg.preserveAspect = true;
-            CreateSwarmKingdomLogoText(titleCard.transform, kit.Font, 58f, new Vector2(0f, 18f));
+            var titleCard = CreateGooRunnersLogo(hub.transform, "GameLogo", kit, new Vector2(0f, -118f), new Vector2(700f, 420f), AnchorPreset.TopCenter);
+            titleCard.AddComponent<UIFloatPulse>();
 
-            var stageBadge = CreateAnchoredRect("StageRibbon", titleCard.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, -24f), new Vector2(520f, 66f));
+            var stageBadge = CreateAnchoredRect("StageRibbon", hub.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -552f), new Vector2(610f, 76f), AnchorPreset.TopCenter);
             var sbImg = stageBadge.AddComponent<Image>();
             sbImg.sprite = kit.MuTealGold ?? kit.TealBtn;
             sbImg.type = Image.Type.Sliced;
-            var curLvlText = CreateTmp(stageBadge.transform, "CurrentStageText", "STAGE 1: GREEN MEADOW", 22f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(460f, 46f));
-            var tierText = CreateTmp(stageBadge.transform, "CannonTierText", "Tier 1: Sprout Launcher", 19f, FontStyles.Bold, new Color(0.98f, 0.90f, 0.56f), kit.Font, new Vector2(0f, -46f), new Vector2(540f, 34f));
-            titleCard.AddComponent<UIFloatPulse>();
+            if (kit.GrFlowerBush4 != null)
+            {
+                AddSpriteIcon(stageBadge.transform, "LeafL", kit.GrFlowerBush4, new Vector2(-264f, 0f), new Vector2(44f, 44f));
+                var rLeaf = AddSpriteIcon(stageBadge.transform, "LeafR", kit.GrFlowerBush4, new Vector2(264f, 0f), new Vector2(44f, 44f));
+                rLeaf.transform.localScale = new Vector3(-1f, 1f, 1f);
+            }
+            var curLvlText = CreateTmp(stageBadge.transform, "CurrentStageText", "STAGE 1: GREEN MEADOW", 24f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(490f, 46f));
+
+            var tierPill = CreateAnchoredRect("TierPill", hub.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -636f), new Vector2(430f, 46f), AnchorPreset.TopCenter);
+            var tpImg = tierPill.AddComponent<Image>();
+            tpImg.sprite = kit.BarTrack ?? kit.DefaultUiSprite;
+            tpImg.type = Image.Type.Sliced;
+            tpImg.color = new Color(0.08f, 0.17f, 0.21f, 0.88f);
+            var tierText = CreateTmp(tierPill.transform, "CannonTierText", "Tier 1: Sprout Launcher", 20f, FontStyles.Bold, new Color(0.95f, 0.94f, 0.82f), kit.Font, Vector2.zero, new Vector2(400f, 36f));
 
             Button starChestBtn = null;
             Slider scSlider = null;
@@ -292,6 +363,12 @@ namespace EcoSwarm.EditorTools
 
             Button quickPlayBtn = CreateSpriteButton("PlayMainBtn", hub.transform, kit.MuPlayGreen ?? kit.GreenBtn, "PLAY   ", 56f, new Vector2(0f, 520f), new Vector2(610f, 196f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.LevelSelect);
             if (kit.IconPlayTriangle != null) AddSpriteIcon(quickPlayBtn.transform, "PlayTri", kit.IconPlayTriangle, new Vector2(142f, 2f), new Vector2(48f, 54f));
+            if (kit.GrFlowerBush4 != null)
+            {
+                AddSpriteIcon(quickPlayBtn.transform, "PlayLeafL", kit.GrFlowerBush4, new Vector2(-240f, -44f), new Vector2(56f, 56f));
+                var prLeaf = AddSpriteIcon(quickPlayBtn.transform, "PlayLeafR", kit.GrFlowerBush4, new Vector2(238f, 36f), new Vector2(46f, 46f));
+                prLeaf.transform.localScale = new Vector3(-1f, 1f, 1f);
+            }
             quickPlayBtn.gameObject.AddComponent<UIFloatPulse>();
 
             Button levelsBtn = CreateSpriteButton("LevelsBtn", hub.transform, kit.MuTealGold ?? kit.TealBtn, "     LEVELS", 30f, new Vector2(-176f, 368f), new Vector2(328f, 128f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.NavTab);
@@ -313,20 +390,47 @@ namespace EcoSwarm.EditorTools
 
             hubTrans.SetStaggerItems(new[] { titleCard.transform, quickPlayBtn.transform, levelsBtn.transform, shopBtn.transform, dailyBtn.transform, titanBtn.transform });
 
-            // 3. LEVEL SELECT PANEL (Matches Assets/Menu Uis/Menu UIs (2).jpeg — Staggered Village Road Stage Plates!)
-            var lvlPanel = CreateOverlayPanel("LevelSelectPanel", safeRoot.transform, new Color(0.06f, 0.14f, 0.15f, 0.30f), addTransition: true);
+            // 3. LEVEL SELECT PANEL (Matches GOO RUNNERS Winding Village Road + Portal + Sprouts & Goo Slimes!)
+            var lvlPanel = CreateOverlayPanel("LevelSelectPanel", safeRoot.transform, new Color(0.50f, 0.80f, 0.94f, 1f), addTransition: true);
             var lvlTrans = lvlPanel.GetComponent<UIPanelTransition>();
 
-            var lvlBackBtn = CreateCircleSpriteButton("LevelSelectBackBtn", lvlPanel.transform, kit.MuBackOct ?? kit.CircleHome, AnchorPreset.TopLeft, new Vector2(26f, -26f), 112f, UISoundKind.Back);
-            var lvlLogoCrest = CreateAnchoredRect("LvlCrest", lvlPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(380f, 285f), AnchorPreset.TopCenter);
-            var llcImg = lvlLogoCrest.AddComponent<Image>();
-            llcImg.sprite = kit.MuCrestWood ?? kit.WoodFrame;
-            llcImg.preserveAspect = true;
-            CreateSwarmKingdomLogoText(lvlLogoCrest.transform, kit.Font, 40f, new Vector2(0f, 12f));
+            if (kit.GrBgRoad != null)
+            {
+                var mapBg = CreateStretchObj("LevelMapRoadBackdrop", lvlPanel.transform, -40f, -60f);
+                var mbgImg = mapBg.AddComponent<Image>();
+                mbgImg.sprite = kit.GrBgRoad;
+                mbgImg.preserveAspect = false;
+                mbgImg.raycastTarget = false;
+            }
 
+            // World decorations extracted from Desihn ele (1).png
+            if (kit.GrArchPortal != null) AddSpriteIcon(lvlPanel.transform, "MapPortalArch", kit.GrArchPortal, new Vector2(-255f, 640f), new Vector2(260f, 295f));
+            if (kit.GrCrystal1 != null) AddSpriteIcon(lvlPanel.transform, "MapCrystal_BL", kit.GrCrystal1, new Vector2(-415f, -790f), new Vector2(180f, 200f));
+            if (kit.GrCrystal4 != null) AddSpriteIcon(lvlPanel.transform, "MapCrystal_R", kit.GrCrystal4, new Vector2(415f, 65f), new Vector2(150f, 170f));
+            if (kit.GrCrystal2 != null) AddSpriteIcon(lvlPanel.transform, "MapCrystal_TL", kit.GrCrystal2, new Vector2(-420f, 560f), new Vector2(100f, 140f));
+            if (kit.GrFenceWide != null) AddSpriteIcon(lvlPanel.transform, "MapFence_BL", kit.GrFenceWide, new Vector2(-245f, -735f), new Vector2(260f, 150f));
+            if (kit.GrFenceMed != null) AddSpriteIcon(lvlPanel.transform, "MapFence_BR", kit.GrFenceMed, new Vector2(360f, -645f), new Vector2(210f, 150f));
+            if (kit.GrFenceWide != null) AddSpriteIcon(lvlPanel.transform, "MapFence_Top", kit.GrFenceWide, new Vector2(-335f, 470f), new Vector2(195f, 108f));
+            if (kit.GrPuddle1 != null) AddSpriteIcon(lvlPanel.transform, "MapPuddle_B", kit.GrPuddle1, new Vector2(10f, -920f), new Vector2(280f, 140f));
+            if (kit.GrPuddle2 != null) AddSpriteIcon(lvlPanel.transform, "MapPuddle_L", kit.GrPuddle2, new Vector2(-425f, -490f), new Vector2(240f, 120f));
+            if (kit.GrPuddle3 != null) AddSpriteIcon(lvlPanel.transform, "MapPuddle_Mid", kit.GrPuddle3, new Vector2(-345f, 45f), new Vector2(210f, 115f));
+            if (kit.GrFlowerBush1 != null) AddSpriteIcon(lvlPanel.transform, "MapFlowers_BR", kit.GrFlowerBush1, new Vector2(230f, -595f), new Vector2(150f, 110f));
+            if (kit.GrSproutRun1 != null) AddSpriteIcon(lvlPanel.transform, "MapSprout_1", kit.GrSproutRun1, new Vector2(130f, -815f), new Vector2(145f, 160f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrSproutWave != null) AddSpriteIcon(lvlPanel.transform, "MapSprout_2", kit.GrSproutWave, new Vector2(-195f, -355f), new Vector2(135f, 150f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrSproutRun2 != null) AddSpriteIcon(lvlPanel.transform, "MapSprout_3", kit.GrSproutRun2, new Vector2(145f, -95f), new Vector2(130f, 145f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrGooIdle != null) AddSpriteIcon(lvlPanel.transform, "MapGoo_1", kit.GrGooIdle, new Vector2(310f, -795f), new Vector2(165f, 130f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrGooSlide != null) AddSpriteIcon(lvlPanel.transform, "MapGoo_2", kit.GrGooSlide, new Vector2(-180f, 155f), new Vector2(145f, 115f)).gameObject.AddComponent<UIFloatPulse>();
+
+            var lvlBackBtn = CreateCircleSpriteButton("LevelSelectBackBtn", lvlPanel.transform, kit.MuBackOct ?? kit.CircleHome, AnchorPreset.TopLeft, new Vector2(26f, -26f), 112f, UISoundKind.Back);
             CreateCoinBadge(lvlPanel.transform, "LevelCurrencyPill", kit, AnchorPreset.TopRight, new Vector2(-24f, -26f), new Vector2(256f, 74f), out var lvlEnergyTxt, out var lvlEnergyCounter);
             CreateGemBadge(lvlPanel.transform, "LevelGemPill", kit, AnchorPreset.TopRight, new Vector2(-24f, -110f), new Vector2(256f, 74f), out var lvlGemsTxt);
-            var lvlTotalStarsTxt = CreateTmp(lvlPanel.transform, "TotalStarsText", "0 / 15 STARS", 22f, FontStyles.Bold, new Color(1f, 0.92f, 0.45f), kit.Font, new Vector2(0f, -326f), new Vector2(320f, 40f), AnchorPreset.TopCenter);
+
+            var starPill = CreateAnchoredRect("TotalStarsPill", lvlPanel.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -196f), new Vector2(196f, 54f), AnchorPreset.TopRight);
+            var spImg = starPill.AddComponent<Image>();
+            spImg.sprite = kit.MuPillTeal ?? kit.TealBtn;
+            spImg.type = Image.Type.Sliced;
+            AddSpriteIcon(starPill.transform, "StarIcon", kit.StarGold, new Vector2(-64f, 0f), new Vector2(34f, 34f));
+            var lvlTotalStarsTxt = CreateTmp(starPill.transform, "TotalStarsText", "0 / 15", 22f, FontStyles.Bold, new Color(1f, 0.92f, 0.45f), kit.Font, new Vector2(18f, 0f), new Vector2(130f, 40f));
 
             var levelButtons = new Button[5];
             var levelLabels = new TMP_Text[5];
@@ -340,11 +444,11 @@ namespace EcoSwarm.EditorTools
 
             Vector2[] roadOffsets =
             {
-                new Vector2(-20f, -595f),
-                new Vector2(185f, -355f),
-                new Vector2(-185f, -115f),
-                new Vector2(185f, 125f),
-                new Vector2(-105f, 365f)
+                new Vector2(0f, -610f),
+                new Vector2(175f, -365f),
+                new Vector2(-175f, -115f),
+                new Vector2(175f, 130f),
+                new Vector2(-55f, 345f)
             };
 
             for (int i = 0; i < 5; i++)
@@ -397,11 +501,7 @@ namespace EcoSwarm.EditorTools
             CreateGemBadge(shopPanel.transform, "ShopGemPill", kit, AnchorPreset.TopLeft, new Vector2(296f, -24f), new Vector2(218f, 74f), out var shopGemsTxt);
             var shopBackBtn = CreateCircleSpriteButton("ShopBackBtn", shopPanel.transform, kit.MuBackOct ?? kit.CircleHome, AnchorPreset.TopRight, new Vector2(-24f, -20f), 104f, UISoundKind.Back);
 
-            var shopCrest = CreateAnchoredRect("ShopLogoCrest", shopPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(310f, 232f), AnchorPreset.TopCenter);
-            var shcImg = shopCrest.AddComponent<Image>();
-            shcImg.sprite = kit.MuCrestWood ?? kit.WoodFrame;
-            shcImg.preserveAspect = true;
-            CreateSwarmKingdomLogoText(shopCrest.transform, kit.Font, 34f, new Vector2(0f, 10f));
+            var shopCrest = CreateGooRunnersLogo(shopPanel.transform, "ShopLogoCrest", kit, new Vector2(0f, -86f), new Vector2(440f, 255f), AnchorPreset.TopCenter);
 
             var shopFrame = CreateAnchoredRect("ShopMainFrame", shopPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -45f), new Vector2(960f, 1220f));
             var sfImg = shopFrame.AddComponent<Image>();
@@ -413,10 +513,12 @@ namespace EcoSwarm.EditorTools
             ahImg.sprite = kit.MuRivetsBar ?? kit.TealBtn;
             ahImg.type = Image.Type.Sliced;
             var shopBannerHeaderTxt = CreateTmp(shopHeaderBar.transform, "ArmoryHeader", "SHOP", 38f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(440f, 64f));
+            if (kit.GrCrystal1 != null) AddSpriteIcon(shopFrame.transform, "ShopCrystalL", kit.GrCrystal1, new Vector2(-395f, 595f), new Vector2(95f, 110f));
+            if (kit.GrSproutWave != null) AddSpriteIcon(shopFrame.transform, "ShopSproutR", kit.GrSproutWave, new Vector2(390f, 602f), new Vector2(105f, 115f));
 
             // 4A. PACKS GRID
             var shopPacksGrid = CreateStretchObj("ShopPacksGrid", shopFrame.transform);
-            string[] packTitles = { "COIN PACKS", "GEM BUNDLES", "STARTER CRATE", "SLUDGE SHIELD" };
+            string[] packTitles = { "COIN PACKS", "GEM BUNDLES", "STARTER CRATE", "GOO SHIELD" };
             Sprite[] packArt = { kit.MuIllusCoins, kit.MuIllusGems, kit.MuIllusChestGems, kit.MuIllusShield };
             var packButtons = new Button[4];
             var packLabels = new TMP_Text[4];
@@ -526,11 +628,7 @@ namespace EcoSwarm.EditorTools
             var surpriseBgCg = surprisePanel.AddComponent<CanvasGroup>();
             var dailyBackBtn = CreateCircleSpriteButton("SurpriseBackBtn", surprisePanel.transform, kit.MuBackOct ?? kit.CircleHome, AnchorPreset.TopLeft, new Vector2(26f, -26f), 110f, UISoundKind.Back);
 
-            var dailyCrest = CreateAnchoredRect("DailyCrest", surprisePanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -38f), new Vector2(400f, 295f), AnchorPreset.TopCenter);
-            var dcCrestImg = dailyCrest.AddComponent<Image>();
-            dcCrestImg.sprite = kit.MuCrestWood ?? kit.WoodFrame;
-            dcCrestImg.preserveAspect = true;
-            CreateSwarmKingdomLogoText(dailyCrest.transform, kit.Font, 42f, new Vector2(0f, 12f));
+            CreateGooRunnersLogo(surprisePanel.transform, "DailyCrest", kit, new Vector2(0f, -42f), new Vector2(490f, 285f), AnchorPreset.TopCenter);
 
             var scBanner = CreateAnchoredRect("SurpriseBanner", surprisePanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -342f), new Vector2(560f, 108f), AnchorPreset.TopCenter);
             var scBanImg = scBanner.AddComponent<Image>();
@@ -541,6 +639,8 @@ namespace EcoSwarm.EditorTools
             var surpriseGlowImg = AddSpriteIcon(surprisePanel.transform, "SurpriseRadialGlow", kit.RadialGlow, new Vector2(0f, 285f), new Vector2(460f, 460f));
             surpriseGlowImg.color = new Color(0.55f, 0.98f, 0.64f, 0.55f);
             surpriseGlowImg.gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrSproutWave != null) AddSpriteIcon(surprisePanel.transform, "DailySprout", kit.GrSproutWave, new Vector2(-285f, 240f), new Vector2(150f, 165f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrGooWave != null) AddSpriteIcon(surprisePanel.transform, "DailyGoo", kit.GrGooWave, new Vector2(285f, 235f), new Vector2(165f, 150f)).gameObject.AddComponent<UIFloatPulse>();
 
             var surpriseGiftIcon = AddSpriteIcon(surprisePanel.transform, "SurpriseGiftIcon", kit.MuIllusLockedChest ?? kit.CuteGiftBox, new Vector2(0f, 295f), new Vector2(360f, 360f));
             surpriseGiftIcon.gameObject.AddComponent<UIFloatPulse>();
@@ -562,7 +662,7 @@ namespace EcoSwarm.EditorTools
             {
                 kit.MuIllusCoins ?? kit.IconCoin,
                 kit.MuIllusGems ?? kit.MuGemIcon,
-                kit.IconLeaf,
+                kit.GrSproutRun1 ?? kit.IconLeaf,
                 kit.CutePowerIcon ?? kit.UpgIconStrength,
                 kit.CuteRateIcon ?? kit.UpgIconRate,
                 kit.CuteRestoreIcon ?? kit.UpgIconRestore,
@@ -708,7 +808,7 @@ namespace EcoSwarm.EditorTools
             if (previewStage != null)
             {
                 previewStage.transform.position = new Vector3(0f, 1.85f, 0f);
-                previewStage.SetActive(true);
+                previewStage.SetActive(false);
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -885,6 +985,8 @@ namespace EcoSwarm.EditorTools
             vbImg.type = Image.Type.Sliced;
             CreateTmp(vicBanner.transform, "VictoryBannerLabel", "VICTORY!", 44f, FontStyles.Bold, new Color(1f, 0.92f, 0.44f), kit.Font, Vector2.zero, new Vector2(500f, 76f));
             AddSpriteIcon(vicBanner.transform, "VictoryCrown", kit.CuteCrown ?? kit.StarGold, new Vector2(0f, 84f), new Vector2(126f, 106f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrSproutJump != null) AddSpriteIcon(victoryCard.transform, "VicSprout", kit.GrSproutJump, new Vector2(-310f, 210f), new Vector2(130f, 145f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrCrystal1 != null) AddSpriteIcon(victoryCard.transform, "VicCrystal", kit.GrCrystal1, new Vector2(315f, 200f), new Vector2(115f, 130f));
 
             var victoryStars = new Image[3];
             for (int i = 0; i < 3; i++)
@@ -941,7 +1043,8 @@ namespace EcoSwarm.EditorTools
             dbImg.type = Image.Type.Sliced;
             CreateTmp(defBanner.transform, "DefeatHeading", "TRY AGAIN!", 40f, FontStyles.Bold, new Color(1f, 0.62f, 0.58f), kit.Font, Vector2.zero, new Vector2(480f, 70f));
 
-            AddSpriteIcon(defeatCard.transform, "BrokenCrown", kit.CuteBandageCrown ?? kit.CrownBroken, new Vector2(0f, 165f), new Vector2(224f, 186f)).gameObject.AddComponent<UIFloatPulse>();
+            AddSpriteIcon(defeatCard.transform, "BrokenCrown", kit.CuteBandageCrown ?? kit.CrownBroken, new Vector2(-75f, 165f), new Vector2(205f, 172f)).gameObject.AddComponent<UIFloatPulse>();
+            if (kit.GrGooSquish != null) AddSpriteIcon(defeatCard.transform, "DefGooSquish", kit.GrGooSquish, new Vector2(135f, 152f), new Vector2(170f, 132f)).gameObject.AddComponent<UIFloatPulse>();
             var defTipBox = CreateAnchoredRect("DefeatTipBox", defeatCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(680f, 132f));
             var dtbImg = defTipBox.AddComponent<Image>();
             dtbImg.sprite = kit.CuteWhiteCard ?? kit.CardBevel ?? kit.DefaultUiSprite;
@@ -1174,15 +1277,33 @@ namespace EcoSwarm.EditorTools
             return go;
         }
 
+        private static GameObject CreateGooRunnersLogo(Transform parent, string name, SpriteKit kit, Vector2 pos, Vector2 size, AnchorPreset anchor = AnchorPreset.Center)
+        {
+            var (min, max) = GetMinMax(anchor);
+            var go = CreateAnchoredRect(name, parent, min, max, pos, size, anchor);
+            if (kit.GrLogo != null)
+            {
+                var img = go.AddComponent<Image>();
+                img.sprite = kit.GrLogo;
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+            }
+            else
+            {
+                CreateSwarmKingdomLogoText(go.transform, kit.Font, size.y * 0.14f, Vector2.zero);
+            }
+            return go;
+        }
+
         private static void CreateSwarmKingdomLogoText(Transform parent, TMP_FontAsset font, float size, Vector2 pos)
         {
-            var topWord = CreateTmp(parent, "LogoLine1", "SWARM", size, FontStyles.Bold, new Color(0.32f, 0.94f, 0.44f), font, pos + new Vector2(0f, size * 0.44f), new Vector2(560f, size * 1.25f));
+            var topWord = CreateTmp(parent, "LogoLine1", "GOO", size, FontStyles.Bold, new Color(0.32f, 0.94f, 0.62f), font, pos + new Vector2(0f, size * 0.44f), new Vector2(560f, size * 1.25f));
             topWord.outlineWidth = 0.28f;
-            topWord.outlineColor = new Color32(18, 42, 16, 255);
+            topWord.outlineColor = new Color32(18, 52, 34, 255);
 
-            var botWord = CreateTmp(parent, "LogoLine2", "KINGDOM", size * 0.92f, FontStyles.Bold, new Color(0.74f, 0.42f, 1.00f), font, pos - new Vector2(0f, size * 0.44f), new Vector2(600f, size * 1.25f));
+            var botWord = CreateTmp(parent, "LogoLine2", "RUNNERS", size * 0.92f, FontStyles.Bold, new Color(0.76f, 0.52f, 1.00f), font, pos - new Vector2(0f, size * 0.44f), new Vector2(600f, size * 1.25f));
             botWord.outlineWidth = 0.28f;
-            botWord.outlineColor = new Color32(34, 14, 58, 255);
+            botWord.outlineColor = new Color32(42, 16, 68, 255);
         }
 
         private static Button CreateArtButton(string name, Transform parent, Sprite sprite, Vector2 pos, Vector2 size, AnchorPreset anchor, UISoundKind soundKind)
@@ -1398,28 +1519,23 @@ namespace EcoSwarm.EditorTools
                 curb.GetComponent<Renderer>().sharedMaterial = wallTrimMat;
             }
 
-            // Distant Factory silhouette at road end (pushed gently into distance so cannon pops)
-            var fac = new GameObject("DistantFactory");
+            // Cute Portal Gate at far road horizon instead of factory chimneys
+            var fac = new GameObject("DistantPortalGate");
             fac.transform.SetParent(root.transform, false);
-            fac.transform.position = new Vector3(0f, 0.18f, 13.5f);
-            var facBody = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            facBody.transform.SetParent(fac.transform, false);
-            facBody.transform.localPosition = new Vector3(0f, 0.72f, 0f);
-            facBody.transform.localScale = new Vector3(2.4f, 1.44f, 1.2f);
-            facBody.GetComponent<Renderer>().sharedMaterial = factoryMat;
-            for (int s = -1; s <= 1; s++)
+            fac.transform.position = new Vector3(0f, 0.18f, 12.2f);
+            for (int side = -1; side <= 1; side += 2)
             {
-                var stk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                stk.transform.SetParent(fac.transform, false);
-                stk.transform.localPosition = new Vector3(s * 0.62f, 1.80f, 0f);
-                stk.transform.localScale = new Vector3(0.24f, 0.6f, 0.24f);
-                stk.GetComponent<Renderer>().sharedMaterial = factoryMat;
-                var rim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                rim.transform.SetParent(fac.transform, false);
-                rim.transform.localPosition = new Vector3(s * 0.62f, 2.38f, 0f);
-                rim.transform.localScale = new Vector3(0.30f, 0.07f, 0.30f);
-                rim.GetComponent<Renderer>().sharedMaterial = goldMat;
+                var p = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                p.transform.SetParent(fac.transform, false);
+                p.transform.localPosition = new Vector3(side * 0.95f, 0.95f, 0f);
+                p.transform.localScale = new Vector3(0.45f, 1.9f, 0.45f);
+                p.GetComponent<Renderer>().sharedMaterial = wallTrimMat;
             }
+            var lintel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            lintel.transform.SetParent(fac.transform, false);
+            lintel.transform.localPosition = new Vector3(0f, 1.95f, 0f);
+            lintel.transform.localScale = new Vector3(2.4f, 0.45f, 0.50f);
+            lintel.GetComponent<Renderer>().sharedMaterial = goldMat;
 
             // Cute flanking cottages along both sides of the road
             float[] towerXs = { -3.8f, 3.8f, -4.6f, 4.6f };
@@ -1494,6 +1610,20 @@ namespace EcoSwarm.EditorTools
                 cloud.transform.position = cloudPos[i];
                 cloud.transform.localScale = new Vector3(2.8f, 1.15f, 1.4f);
                 cloud.GetComponent<Renderer>().sharedMaterial = cloudMat;
+            }
+
+            // Subtle road-edge crystals keeping 3D background bright & clean (characters/arches render cleanly on MainMenuPanel!)
+            Material crystalMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuCrystalEmerald.mat", new Color(0.24f, 0.92f, 0.68f), 0.65f);
+            Vector3[] crystalPos = { new Vector3(-2.5f, 0.16f, 5.2f), new Vector3(2.5f, 0.16f, 5.0f), new Vector3(-2.6f, 0.16f, 7.6f), new Vector3(2.6f, 0.16f, 7.5f) };
+            for (int i = 0; i < crystalPos.Length; i++)
+            {
+                var shard = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                shard.name = $"MenuCrystal_{i + 1}";
+                shard.transform.SetParent(root.transform, false);
+                if (coneMesh != null) shard.GetComponent<MeshFilter>().sharedMesh = coneMesh;
+                shard.transform.position = crystalPos[i] + new Vector3(0f, 0.42f, 0f);
+                shard.transform.localScale = new Vector3(0.45f, 0.95f, 0.45f);
+                shard.GetComponent<Renderer>().sharedMaterial = crystalMat;
             }
         }
 

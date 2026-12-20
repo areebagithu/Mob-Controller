@@ -201,8 +201,7 @@ namespace EcoSwarm
         {
             UIAudioManager.Instance?.PlayNav();
             RefreshAllUI();
-            SetPreviewPosition(new Vector3(0f, 1.85f, 0f));
-            SetActivePanel(mainMenuPanel, true);
+            SetActivePanel(mainMenuPanel, false);
         }
 
         public void ShowLevelSelect()
@@ -228,8 +227,7 @@ namespace EcoSwarm
             UIAudioManager.Instance?.PlayNav();
             ApplyShopTabVisuals();
             RefreshShopUI();
-            SetPreviewPosition(new Vector3(0f, 3.05f, 0f));
-            SetActivePanel(shopPanel, upgradesTab);
+            SetActivePanel(shopPanel, false);
         }
 
         private void ApplyShopTabVisuals()
@@ -285,7 +283,7 @@ namespace EcoSwarm
                     data.totalEnergy += 300;
                     data.gems += 15;
                     break;
-                case 3: // SLUDGE SHIELD: Jump to Defense Upgrade & buy if affordable, or switch to Upgrades tab
+                case 3: // GOO SHIELD: Jump to Defense Upgrade & buy if affordable, or switch to Upgrades tab
                     ShowShopTab(true);
                     return;
             }
@@ -304,7 +302,7 @@ namespace EcoSwarm
         {
             UIAudioManager.Instance?.PlayNav();
             SyncSettingsSliders();
-            SetActivePanel(settingsPanel, true);
+            SetActivePanel(settingsPanel, false);
         }
 
         public void ShowSurpriseReward()
@@ -745,7 +743,7 @@ namespace EcoSwarm
                 if (shopPackLabels[0] != null) shopPackLabels[0].text = data.gems >= 5 ? "COIN PACKS (+250)" : "COIN PACKS";
                 if (shopPackLabels[1] != null) shopPackLabels[1].text = data.totalEnergy >= 150 ? "GEM BUNDLES (+10)" : "GEM BUNDLES (+5)";
                 if (shopPackLabels[2] != null) shopPackLabels[2].text = data.starterCrateClaimed ? "CRATE CLAIMED" : "STARTER CRATE";
-                if (shopPackLabels[3] != null) shopPackLabels[3].text = "SLUDGE SHIELD";
+                if (shopPackLabels[3] != null) shopPackLabels[3].text = "GOO SHIELD";
             }
 
             if (shopBadgeDot != null)
@@ -780,7 +778,7 @@ namespace EcoSwarm
         {
             if (splashContinueButton != null) splashContinueButton.onClick.AddListener(ShowMainMenu);
             if (playLevelsButton != null) playLevelsButton.onClick.AddListener(ShowLevelSelect);
-            if (quickPlayButton != null) quickPlayButton.onClick.AddListener(QuickPlay);
+            if (quickPlayButton != null) quickPlayButton.onClick.AddListener(ShowLevelSelect);
             if (openShopButton != null) openShopButton.onClick.AddListener(ShowShop);
             if (dailyRewardsButton != null) dailyRewardsButton.onClick.AddListener(ShowSurpriseReward);
             if (titanButton != null) titanButton.onClick.AddListener(ShowShopUpgrades);

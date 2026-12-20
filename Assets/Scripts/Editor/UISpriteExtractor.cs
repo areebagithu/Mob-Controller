@@ -157,8 +157,11 @@ namespace EcoSwarm.EditorTools
             // 9. High-res beveled & illustrated assets extracted from Assets/Menu Uis/
             ExtractMenuUisAssets();
 
+            // 10. Goo Runners Logo, Cute Mascots, Portals, Crystals & Level Map Road from Assets/Menu Uis/Desihn ele*
+            string grLog = ExtractGooRunnersAssets();
+
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            return "OK: Extracted all polished UI sprites and Menu Uis assets into Assets/UI/Sprites/";
+            return "OK: Extracted all polished UI sprites, Menu Uis & Goo Runners assets into Assets/UI/Sprites/ | " + grLog;
         }
 
         private static void GenerateCuteArcadeKit()
@@ -1141,9 +1144,9 @@ namespace EcoSwarm.EditorTools
                         float nx = (x - rx) / rx;
                         float ny = (y - ry) / ry;
                         float rNorm = Mathf.Sqrt(nx * nx + ny * ny);
-                        if (rNorm > 0.68f)
+                        if (rNorm > 0.56f)
                         {
-                            float fade = 1f - Mathf.SmoothStep(0.68f, 0.96f, rNorm);
+                            float fade = 1f - Mathf.SmoothStep(0.56f, 0.86f, rNorm);
                             px[idx] = new Color32(c.r, c.g, c.b, (byte)(c.a * fade));
                         }
                     }
@@ -1179,8 +1182,8 @@ namespace EcoSwarm.EditorTools
             {
                 SaveChamferedBlank(t2, "MU_Btn_BackOct.png", 62, 64, 158, 156, 34,
                     null, null, null, null, false, 0, Vector4.zero);
-                ExtractCleanIcon(t2, "MU_Icon_CheckGreen.png", 904, 2472, 68, 66, tol: 72);
-                ExtractCleanIcon(t2, "MU_Icon_Lock.png", 772, 896, 52, 64, tol: 72);
+                ExtractCleanIcon(t2, "MU_Icon_CheckGreen.png", 904, 2472, 68, 66, tol: 112);
+                ExtractCleanIcon(t2, "MU_Icon_Lock.png", 772, 896, 52, 64, tol: 112);
                 Object.DestroyImmediate(t2);
             }
 
@@ -1290,6 +1293,381 @@ namespace EcoSwarm.EditorTools
             }
 
             GenerateWoodenShieldCrest("MU_Crest_WoodenShield.png", 640, 540);
+        }
+
+        private static string ExtractGooRunnersAssets()
+        {
+            const string dir = "Assets/Menu Uis";
+            string logoPath = $"{dir}/Desihn ele (2).png";
+            string sheetPath = $"{dir}/Desihn ele (1).png";
+            var log = new System.Text.StringBuilder();
+
+            // 1. GOO RUNNERS Logo (from Desihn ele (2).png)
+            if (File.Exists(logoPath))
+            {
+                var logoTex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                if (ImageConversion.LoadImage(logoTex, File.ReadAllBytes(logoPath)))
+                {
+                    int sw = logoTex.width, sh = logoTex.height;
+                    Color32[] px = logoTex.GetPixels32();
+                    FloodRemoveBackground(px, sw, sh, tol: 56);
+                    DeFringeStickerEdges(px, sw, sh);
+
+                    int minX = sw, maxX = 0, minY = sh, maxY = 0;
+                    for (int y = 0; y < sh; y++)
+                    {
+                        for (int x = 0; x < sw; x++)
+                        {
+                            if (px[y * sw + x].a > 12)
+                            {
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                            }
+                        }
+                    }
+
+                    if (maxX > minX && maxY > minY)
+                    {
+                        minX = Mathf.Max(0, minX - 10);
+                        maxX = Mathf.Min(sw - 1, maxX + 10);
+                        minY = Mathf.Max(0, minY - 10);
+                        maxY = Mathf.Min(sh - 1, maxY + 10);
+                        int cw = maxX - minX + 1;
+                        int ch = maxY - minY + 1;
+                        Color32[] crop = CopyRegion(px, sw, minX, minY, cw, ch);
+                        SaveSpritePngWithSize($"{SpriteOutDir}/GR_Logo_GooRunners.png", crop, cw, ch, null, 2048);
+                        log.Append($"Logo={cw}x{ch}; ");
+                    }
+                    Object.DestroyImmediate(logoTex);
+                }
+            }
+
+            // 2. Cute Mascots, Arches, Crystals, Fences, Flowers & Goo Puddles (from Desihn ele (1).png)
+            if (File.Exists(sheetPath))
+            {
+                var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                if (ImageConversion.LoadImage(tex, File.ReadAllBytes(sheetPath)))
+                {
+                    int sw = tex.width, sh = tex.height;
+                    Color32[] px = tex.GetPixels32();
+                    Color32 bg = px[0];
+
+                    bool IsInk(int x, int y)
+                    {
+                        Color32 c = px[y * sw + x];
+                        if (c.a < 24) return false;
+                        int d = Mathf.Abs(c.r - bg.r) + Mathf.Abs(c.g - bg.g) + Mathf.Abs(c.b - bg.b);
+                        return d > 42;
+                    }
+
+                    // Find row bands from top to bottom (y from sh-1 down to 0)
+                    var rowHas = new bool[sh];
+                    for (int y = 0; y < sh; y++)
+                    {
+                        for (int x = 0; x < sw; x++)
+                        {
+                            if (IsInk(x, y)) { rowHas[y] = true; break; }
+                        }
+                    }
+
+                    var rowBands = new List<(int yTop, int yBot)>();
+                    int rStart = -1, gap = 0;
+                    for (int yTop = 0; yTop < sh; yTop++)
+                    {
+                        int y = sh - 1 - yTop;
+                        if (rowHas[y])
+                        {
+                            if (rStart < 0) rStart = yTop;
+                            gap = 0;
+                        }
+                        else if (rStart >= 0)
+                        {
+                            gap++;
+                            if (gap > 20)
+                            {
+                                rowBands.Add((rStart, yTop - gap));
+                                rStart = -1;
+                                gap = 0;
+                            }
+                        }
+                    }
+                    if (rStart >= 0) rowBands.Add((rStart, sh - 1 - gap));
+
+                    string[][] namesByRow =
+                    {
+                        new[] { "GR_Sprout_Run1", "GR_Sprout_Run2", "GR_Sprout_Jump", "GR_Sprout_Wave", "GR_Sprout_Run3" },
+                        new[] { "GR_Goo_Idle", "GR_Goo_Slide", "GR_Goo_Jump", "GR_Goo_Squish", "GR_Goo_Wave" },
+                        new[] { "GR_Arch_Portal", "GR_Arch_Stone", "GR_Arch_Wood", "GR_Arch_Ruined" },
+                        new[] { "GR_Crystal_1", "GR_Crystal_2", "GR_Crystal_3", "GR_Crystal_4", "GR_Fence_Wide", "GR_Fence_Med", "GR_Fence_Post" },
+                        new[] { "GR_Rock_1", "GR_Rock_2", "GR_Rock_3", "GR_Rock_4", "GR_FlowerBush_1", "GR_FlowerBush_2", "GR_FlowerBush_3", "GR_FlowerBush_4" },
+                        new[] { "GR_Puddle_1", "GR_Puddle_2", "GR_Puddle_3", "GR_Puddle_4" }
+                    };
+
+                    for (int r = 0; r < rowBands.Count && r < namesByRow.Length; r++)
+                    {
+                        var (yt0, yt1) = rowBands[r];
+                        var colHas = new bool[sw];
+                        for (int x = 0; x < sw; x++)
+                        {
+                            for (int yt = yt0; yt <= yt1; yt++)
+                            {
+                                if (IsInk(x, sh - 1 - yt)) { colHas[x] = true; break; }
+                            }
+                        }
+
+                        var cols = new List<(int x0, int x1)>();
+                        int cStart = -1, cGap = 0;
+                        int maxMergeGap = (r == 3 || r == 4) ? 24 : 34;
+                        for (int x = 0; x < sw; x++)
+                        {
+                            if (colHas[x])
+                            {
+                                if (cStart < 0) cStart = x;
+                                cGap = 0;
+                            }
+                            else if (cStart >= 0)
+                            {
+                                cGap++;
+                                if (cGap > maxMergeGap)
+                                {
+                                    cols.Add((cStart, x - cGap));
+                                    cStart = -1;
+                                    cGap = 0;
+                                }
+                            }
+                        }
+                        if (cStart >= 0) cols.Add((cStart, sw - 1 - cGap));
+                        if (r == 2 && cols.Count == 5)
+                        {
+                            cols[3] = (cols[3].x0, cols[4].x1);
+                            cols.RemoveAt(4);
+                        }
+                        log.Append($"R{r}:{cols.Count} ");
+
+                        for (int c = 0; c < cols.Count && c < namesByRow[r].Length; c++)
+                        {
+                            int x0 = Mathf.Max(0, cols[c].x0 - 8);
+                            int x1 = Mathf.Min(sw - 1, cols[c].x1 + 8);
+
+                            // Tighten vertical bounds strictly around this single cell
+                            int cellYt0 = yt1, cellYt1 = yt0;
+                            for (int yt = yt0; yt <= yt1; yt++)
+                            {
+                                for (int x = x0; x <= x1; x++)
+                                {
+                                    if (IsInk(x, sh - 1 - yt))
+                                    {
+                                        if (yt < cellYt0) cellYt0 = yt;
+                                        if (yt > cellYt1) cellYt1 = yt;
+                                        break;
+                                    }
+                                }
+                            }
+                            cellYt0 = Mathf.Max(0, cellYt0 - 8);
+                            cellYt1 = Mathf.Min(sh - 1, cellYt1 + 8);
+
+                            int cw = x1 - x0 + 1;
+                            int ch = cellYt1 - cellYt0 + 1;
+                            int unityY0 = sh - 1 - cellYt1;
+                            Color32[] sub = CopyRegion(px, sw, x0, unityY0, cw, ch);
+                            FloodRemoveBackground(sub, cw, ch, tol: 58);
+                            ClearLargeWhitePockets(sub, cw, ch, minPocketPixels: 240);
+                            DeFringeStickerEdges(sub, cw, ch);
+                            SaveSpritePngWithSize($"{SpriteOutDir}/{namesByRow[r][c]}.png", sub, cw, ch, null, 1024);
+                        }
+                    }
+                    Object.DestroyImmediate(tex);
+                }
+            }
+
+            // 3. Clean Winding Dirt Road Level Map Backdrop matching Desihn ele (1).jpeg (zero baked level plates)
+            GenerateGooRunnersLevelMapBackdrop($"{SpriteOutDir}/GR_Bg_LevelMapRoad.png", 540, 960);
+            return log.ToString();
+        }
+
+        private static void ClearLargeWhitePockets(Color32[] px, int w, int h, int minPocketPixels)
+        {
+            var visited = new bool[w * h];
+            var q = new Queue<int>();
+            var comp = new List<int>();
+
+            bool IsPureWhite(Color32 c) => c.a > 20 && c.r > 238 && c.g > 238 && c.b > 238 && Mathf.Abs(c.r - c.b) < 12;
+
+            for (int start = 0; start < w * h; start++)
+            {
+                if (visited[start] || !IsPureWhite(px[start])) continue;
+                comp.Clear();
+                visited[start] = true;
+                q.Enqueue(start);
+                while (q.Count > 0)
+                {
+                    int idx = q.Dequeue();
+                    comp.Add(idx);
+                    int x = idx % w, y = idx / w;
+                    if (x > 0 && !visited[idx - 1] && IsPureWhite(px[idx - 1])) { visited[idx - 1] = true; q.Enqueue(idx - 1); }
+                    if (x + 1 < w && !visited[idx + 1] && IsPureWhite(px[idx + 1])) { visited[idx + 1] = true; q.Enqueue(idx + 1); }
+                    if (y > 0 && !visited[idx - w] && IsPureWhite(px[idx - w])) { visited[idx - w] = true; q.Enqueue(idx - w); }
+                    if (y + 1 < h && !visited[idx + w] && IsPureWhite(px[idx + w])) { visited[idx + w] = true; q.Enqueue(idx + w); }
+                }
+                if (comp.Count >= minPocketPixels)
+                {
+                    for (int i = 0; i < comp.Count; i++) px[comp[i]] = new Color32(0, 0, 0, 0);
+                }
+            }
+        }
+
+        private static void DeFringeStickerEdges(Color32[] px, int w, int h)
+        {
+            var clearList = new List<int>();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                clearList.Clear();
+                for (int y = 1; y < h - 1; y++)
+                {
+                    for (int x = 1; x < w - 1; x++)
+                    {
+                        int idx = y * w + x;
+                        Color32 c = px[idx];
+                        if (c.a == 0) continue;
+                        bool touchesTransparent = px[idx - 1].a == 0 || px[idx + 1].a == 0 || px[idx - w].a == 0 || px[idx + w].a == 0;
+                        if (!touchesTransparent) continue;
+
+                        int minC = Mathf.Min(c.r, Mathf.Min(c.g, c.b));
+                        int maxC = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
+                        int chroma = maxC - minC;
+                        // Clear neutral bright-white/grey sticker fringe left from JPEG/PNG anti-aliasing
+                        if (minC > 195 && chroma < 28)
+                        {
+                            clearList.Add(idx);
+                        }
+                        else if (minC > 165 && chroma < 24)
+                        {
+                            px[idx] = new Color32(c.r, c.g, c.b, (byte)(c.a * 0.45f));
+                        }
+                    }
+                }
+                for (int i = 0; i < clearList.Count; i++) px[clearList[i]] = new Color32(0, 0, 0, 0);
+            }
+        }
+
+        private static void SaveSpritePngWithSize(string path, Color32[] pixels, int w, int h, Vector4? border, int maxSize)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            File.WriteAllBytes(path, ImageConversion.EncodeToPNG(tex));
+            Object.DestroyImmediate(tex);
+
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti)
+            {
+                ti.textureType = TextureImporterType.Sprite;
+                ti.spriteImportMode = SpriteImportMode.Single;
+                ti.alphaIsTransparency = true;
+                ti.mipmapEnabled = false;
+                ti.maxTextureSize = maxSize;
+                if (border.HasValue) ti.spriteBorder = border.Value;
+                ti.SaveAndReimport();
+            }
+        }
+
+        private static void GenerateGooRunnersLevelMapBackdrop(string path, int w, int h)
+        {
+            var px = new Color32[w * h];
+            Color skyTop = new Color(0.52f, 0.84f, 0.96f);
+            Color skyBot = new Color(0.84f, 0.95f, 0.97f);
+            Color hillFar = new Color(0.50f, 0.79f, 0.46f);
+            Color hillNear = new Color(0.39f, 0.69f, 0.35f);
+            Color grassBright = new Color(0.51f, 0.76f, 0.36f);
+            Color grassEdge = new Color(0.41f, 0.64f, 0.28f);
+            Color treeLight = new Color(0.34f, 0.67f, 0.31f);
+            Color treeDark = new Color(0.24f, 0.54f, 0.23f);
+            Color roadMain = new Color(0.85f, 0.77f, 0.61f);
+            Color roadCenter = new Color(0.90f, 0.83f, 0.68f);
+            Color curbBrick = new Color(0.76f, 0.42f, 0.28f);
+            Color curbDark = new Color(0.54f, 0.28f, 0.18f);
+
+            bool InCloud(float nx, float ny, float cx, float cy, float s)
+            {
+                if (ny < cy - 0.015f * s) return false;
+                float d1 = Vector2.Distance(new Vector2(nx, ny * 1.6f), new Vector2(cx, cy * 1.6f));
+                float d2 = Vector2.Distance(new Vector2(nx, ny * 1.6f), new Vector2(cx - 0.08f * s, (cy - 0.005f) * 1.6f));
+                float d3 = Vector2.Distance(new Vector2(nx, ny * 1.6f), new Vector2(cx + 0.08f * s, (cy - 0.005f) * 1.6f));
+                return d1 < 0.095f * s || d2 < 0.068f * s || d3 < 0.072f * s;
+            }
+
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / h;
+                for (int x = 0; x < w; x++)
+                {
+                    float nx = (float)x / w;
+                    Color c;
+
+                    float peakFar = 0.76f + 0.09f * Mathf.Sin(nx * 5.0f - 0.4f) + 0.03f * Mathf.Cos(nx * 10.5f);
+                    float peakNear = 0.69f + 0.055f * Mathf.Sin(nx * 4.2f + 1.2f) + 0.02f * Mathf.Sin(nx * 9.0f);
+
+                    if (ny > peakFar)
+                    {
+                        float skyT = Mathf.Clamp01((ny - 0.70f) / 0.30f);
+                        c = Color.Lerp(skyBot, skyTop, skyT);
+                        if (InCloud(nx, ny, 0.16f, 0.89f, 1.0f) || InCloud(nx, ny, 0.84f, 0.87f, 0.92f))
+                        {
+                            c = Color.Lerp(c, new Color(0.96f, 0.99f, 1f), 0.90f);
+                        }
+                    }
+                    else if (ny > peakNear)
+                    {
+                        c = Color.Lerp(hillFar, new Color(0.56f, 0.84f, 0.50f), Mathf.Clamp01((ny - peakNear) * 5f));
+                    }
+                    else
+                    {
+                        float grassPatch = 0.5f + 0.5f * Mathf.Sin(nx * 13f + ny * 8f);
+                        c = Color.Lerp(grassEdge, grassBright, grassPatch * 0.55f + (1f - ny) * 0.35f);
+
+                        // Soft distant hill band
+                        if (ny > 0.63f) c = Color.Lerp(hillNear, c, 0.45f);
+
+                        // Winding S-curve dirt path from bottom center up to portal plateau
+                        float pathT = Mathf.Clamp01(ny / 0.79f);
+                        float pathCenter = 0.50f + 0.13f * Mathf.Sin(pathT * Mathf.PI * 2.1f) - pathT * 0.24f;
+                        float halfRoad = Mathf.Lerp(0.23f, 0.105f, pathT);
+                        float curbW = Mathf.Lerp(0.032f, 0.015f, pathT);
+                        float dx = Mathf.Abs(nx - pathCenter);
+
+                        if (ny < 0.79f && dx < halfRoad + curbW)
+                        {
+                            if (dx < halfRoad)
+                            {
+                                float centerBlend = 1f - Mathf.SmoothStep(0f, halfRoad, dx);
+                                float grain = 0.5f + 0.5f * Mathf.Sin(nx * 41f + Mathf.Cos(ny * 53f) * 3f);
+                                c = Color.Lerp(roadMain, roadCenter, centerBlend * 0.55f + grain * 0.12f);
+                            }
+                            else
+                            {
+                                float brickSeg = Mathf.FloorToInt(ny * 44f) % 2 == 0 ? 1f : 0.88f;
+                                c = Color.Lerp(curbDark, curbBrick, 0.75f) * brickSeg;
+                                c.a = 1f;
+                            }
+                        }
+
+                        // Lush faceted emerald tree canopies framing outer left & right margins
+                        float leftCrown = Mathf.Sin(ny * 22f) * 0.045f + 0.085f;
+                        float rightCrown = Mathf.Cos(ny * 19f + 1.0f) * 0.055f + 0.115f;
+                        if (ny < 0.76f && (nx < leftCrown || nx > 1f - rightCrown))
+                        {
+                            float shade = Mathf.Clamp01(Mathf.Abs(Mathf.Sin((nx + ny) * 28f)));
+                            c = Color.Lerp(treeDark, treeLight, shade);
+                        }
+                    }
+
+                    px[y * w + x] = c;
+                }
+            }
+
+            SaveSpritePngWithSize(path, px, w, h, null, 1024);
         }
 
         private static void GenerateWoodenShieldCrest(string fileName, int w, int h)
