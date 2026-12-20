@@ -107,6 +107,15 @@ MonoBehaviour:
     maxHealth: 8
     requiredCrowdSize: 0
   soldierPickups: []
+  energyPickups:
+  - labelName: EnergyOrb_L
+    x: -3.4
+    z: -0.4
+    energyAmount: 20
+  - labelName: EnergyOrb_R
+    x: 3.4
+    z: -0.4
+    energyAmount: 20
   hazards: []
   pipes:
   - pipeName: WarpPipe_Cross

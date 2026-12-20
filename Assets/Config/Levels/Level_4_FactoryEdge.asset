@@ -68,6 +68,11 @@ MonoBehaviour:
     patchX: 0
     patchZ: 7.6
     opensBridgeBlocker: 0
+  - gateX: -2.6
+    gateZ: -3.9
+    patchX: -3
+    patchZ: -4
+    opensBridgeBlocker: 0
   blockers:
   - blockerName: Block_8_C
     x: 0
@@ -106,6 +111,15 @@ MonoBehaviour:
     maxHealth: 6
     requiredCrowdSize: 0
   soldierPickups: []
+  energyPickups:
+  - labelName: EnergyOrb_L
+    x: -3.4
+    z: 0.8
+    energyAmount: 18
+  - labelName: EnergyOrb_R
+    x: 3.4
+    z: 0.8
+    energyAmount: 18
   hazards:
   - hazardName: Press_Left
     kind: 1

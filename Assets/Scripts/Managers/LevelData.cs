@@ -96,6 +96,15 @@ namespace EcoSwarm
             public float travelTime;
         }
 
+        [Serializable]
+        public struct EnergyPickupSpec
+        {
+            public string labelName;
+            public float x;
+            public float z;
+            public int energyAmount;
+        }
+
         [Header("Identity & Visuals")]
         public int levelIndex = 1;
         public string levelName = "Dry Meadow";
@@ -144,6 +153,7 @@ namespace EcoSwarm
         public List<RestoreSpec> restorationGates = new List<RestoreSpec>();
         public List<BlockerSpec> blockers = new List<BlockerSpec>();
         public List<PickupSpec> soldierPickups = new List<PickupSpec>();
+        public List<EnergyPickupSpec> energyPickups = new List<EnergyPickupSpec>();
         public List<HazardSpec> hazards = new List<HazardSpec>();
         public List<PipeSpec> pipes = new List<PipeSpec>();
     }

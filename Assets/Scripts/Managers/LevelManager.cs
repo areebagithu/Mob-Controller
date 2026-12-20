@@ -107,6 +107,10 @@ namespace EcoSwarm
             {
                 CreateSoldierPickup(level.soldierPickups[i], dynamicLevelRoot);
             }
+            for (int i = 0; i < level.energyPickups.Count; i++)
+            {
+                CreateEnergyPickup(level.energyPickups[i], dynamicLevelRoot);
+            }
 
             var motes = new GameObject("AmbientMotes");
             motes.transform.SetParent(dynamicLevelRoot, false);
@@ -681,6 +685,70 @@ namespace EcoSwarm
             };
             hazard.Setup(gameManager, feedbackManager, spec.width, spec.depth,
                 Mathf.Abs(spec.strength) > 0.001f ? spec.strength : defaultStrength, spec.phase, template);
+        }
+
+        private void CreateEnergyPickup(LevelData.EnergyPickupSpec spec, Transform parent)
+        {
+            var root = new GameObject(string.IsNullOrEmpty(spec.labelName) ? "EnergyPickup" : spec.labelName);
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(spec.x, 0.55f, spec.z);
+            ApplyLayerIfExists(root, "GateTrigger");
+
+            var col = root.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.size = new Vector3(1.15f, 1.2f, 1.15f);
+
+            var rb = root.AddComponent<Rigidbody>();
+            rb.useGravity = false;
+            rb.isKinematic = true;
+
+            Material template = leafMat != null ? leafMat : (trunkMat != null ? trunkMat : blockerMat);
+            Material goldOrbMat = RuntimeMaterials.Get(new Color(1f, 0.84f, 0.14f), template, 0.35f);
+            Material goldRimMat = RuntimeMaterials.Get(new Color(0.95f, 0.62f, 0.08f), template, 0.55f);
+
+            var visGroup = new GameObject("SpinOrb");
+            visGroup.transform.SetParent(root.transform, false);
+
+            var orb = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            orb.name = "CoinDisc";
+            orb.transform.SetParent(visGroup.transform, false);
+            orb.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            orb.transform.localScale = new Vector3(0.74f, 0.11f, 0.74f);
+            Destroy(orb.GetComponent<Collider>());
+            orb.GetComponent<Renderer>().sharedMaterial = goldOrbMat;
+
+            var core = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            core.name = "EnergyCore";
+            core.transform.SetParent(visGroup.transform, false);
+            core.transform.localScale = new Vector3(0.42f, 0.42f, 0.42f);
+            Destroy(core.GetComponent<Collider>());
+            core.GetComponent<Renderer>().sharedMaterial = goldRimMat;
+
+            var baseRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            baseRing.name = "Pad";
+            baseRing.transform.SetParent(root.transform, false);
+            baseRing.transform.localPosition = new Vector3(0f, -0.50f, 0f);
+            baseRing.transform.localScale = new Vector3(0.95f, 0.05f, 0.95f);
+            Destroy(baseRing.GetComponent<Collider>());
+            baseRing.GetComponent<Renderer>().sharedMaterial = goldRimMat;
+
+            var labelObj = new GameObject("Label");
+            labelObj.transform.SetParent(root.transform, false);
+            labelObj.transform.localPosition = new Vector3(0f, 0.82f, -0.1f);
+            labelObj.transform.localRotation = Quaternion.Euler(28f, 0f, 0f);
+            var tmp = labelObj.AddComponent<TextMeshPro>();
+            if (labelFont != null) tmp.font = labelFont;
+            tmp.fontSize = 3.6f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = new Color(1f, 0.92f, 0.35f);
+            tmp.outlineWidth = 0.22f;
+            tmp.outlineColor = new Color32(36, 20, 4, 240);
+            tmp.GetComponent<RectTransform>().sizeDelta = new Vector2(3.4f, 1.2f);
+
+            int amount = spec.energyAmount > 0 ? spec.energyAmount : 10;
+            var pickup = root.AddComponent<EnergyPickup>();
+            pickup.Configure(amount, gameManager, feedbackManager, tmp, visGroup.transform);
         }
 
         private static void ApplyLayerIfExists(GameObject target, string layerName)

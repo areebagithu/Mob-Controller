@@ -75,7 +75,7 @@ MonoBehaviour:
     gateZ: 5.4
     patchX: 2.7
     patchZ: 7
-    opensBridgeBlocker: 0
+    opensBridgeBlocker: 1
   blockers:
   - blockerName: LaneDivider
     x: 0
@@ -113,7 +113,28 @@ MonoBehaviour:
     category: 11
     maxHealth: 6
     requiredCrowdSize: 0
+  - blockerName: BridgeShortcut
+    x: 0
+    z: 5.4
+    width: 2
+    depth: 1.5
+    isMoving: 0
+    moveSpeed: 0
+    moveRange: 0
+    openedByRestore: 1
+    category: 6
+    maxHealth: 6
+    requiredCrowdSize: 0
   soldierPickups: []
+  energyPickups:
+  - labelName: EnergyOrb_L
+    x: -3.4
+    z: 1.2
+    energyAmount: 15
+  - labelName: EnergyOrb_R
+    x: 3.4
+    z: -1.2
+    energyAmount: 15
   hazards:
   - hazardName: RiverCurrent
     kind: 0

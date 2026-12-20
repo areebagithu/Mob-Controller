@@ -518,6 +518,7 @@ namespace EcoSwarm
             _healthBar?.Hide();
             animatorDriver?.TriggerDeath();
             if (team == Team.Enemy) _gameManager?.RegisterEnemyDefeated();
+            else if (team == Team.Friendly) _gameManager?.RegisterFriendlyLost();
         }
 
         public void Consume()

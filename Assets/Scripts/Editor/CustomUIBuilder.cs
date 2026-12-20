@@ -941,17 +941,18 @@ namespace EcoSwarm.EditorTools
             dbImg.type = Image.Type.Sliced;
             CreateTmp(defBanner.transform, "DefeatHeading", "TRY AGAIN!", 40f, FontStyles.Bold, new Color(1f, 0.62f, 0.58f), kit.Font, Vector2.zero, new Vector2(480f, 70f));
 
-            AddSpriteIcon(defeatCard.transform, "BrokenCrown", kit.CuteBandageCrown ?? kit.CrownBroken, new Vector2(0f, 145f), new Vector2(236f, 198f)).gameObject.AddComponent<UIFloatPulse>();
-            var defTipBox = CreateAnchoredRect("DefeatTipBox", defeatCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -45f), new Vector2(680f, 146f));
+            AddSpriteIcon(defeatCard.transform, "BrokenCrown", kit.CuteBandageCrown ?? kit.CrownBroken, new Vector2(0f, 165f), new Vector2(224f, 186f)).gameObject.AddComponent<UIFloatPulse>();
+            var defTipBox = CreateAnchoredRect("DefeatTipBox", defeatCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(680f, 132f));
             var dtbImg = defTipBox.AddComponent<Image>();
             dtbImg.sprite = kit.CuteWhiteCard ?? kit.CardBevel ?? kit.DefaultUiSprite;
             dtbImg.type = Image.Type.Sliced;
-            var defeatStatsTxt = CreateTmp(defTipBox.transform, "DefeatStatsText", "Almost had 'em! Upgrade Cannon or aim for x2 gates!", 24f, FontStyles.Bold, new Color(0.14f, 0.24f, 0.30f), kit.Font, Vector2.zero, new Vector2(620f, 116f));
+            var defeatStatsTxt = CreateTmp(defTipBox.transform, "DefeatStatsText", "Almost had 'em! Upgrade Cannon or aim for x2 gates!", 23f, FontStyles.Bold, new Color(0.14f, 0.24f, 0.30f), kit.Font, Vector2.zero, new Vector2(620f, 108f));
             defeatStatsTxt.outlineWidth = 0f;
 
-            var defRetryBtn = CreateSpriteButton("DefeatRetryBtn", defeatCard.transform, kit.MuPlayGreen ?? kit.GreenBtn, "RESTART", 34f, new Vector2(-158f, -242f), new Vector2(304f, 118f), kit.Font, AnchorPreset.Center, UISoundKind.ButtonClick);
-            var defMenuBtn = CreateSpriteButton("DefeatMenuBtn", defeatCard.transform, kit.MuTealGold ?? kit.TealBtn, "MAIN MENU", 30f, new Vector2(158f, -242f), new Vector2(304f, 114f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
-            dcTrans.SetStaggerItems(new[] { defRetryBtn.transform, defMenuBtn.transform });
+            var defReviveBtn = CreateSpriteButton("DefeatReviveBtn", defeatCard.transform, kit.MuPlayGreen ?? kit.GreenBtn, "REVIVE", 34f, new Vector2(0f, -142f), new Vector2(420f, 108f), kit.Font, AnchorPreset.Center, UISoundKind.LevelSelect);
+            var defRetryBtn = CreateSpriteButton("DefeatRetryBtn", defeatCard.transform, kit.MuTealGold ?? kit.AmberBtn, "RESTART", 30f, new Vector2(-158f, -268f), new Vector2(300f, 108f), kit.Font, AnchorPreset.Center, UISoundKind.ButtonClick);
+            var defMenuBtn = CreateSpriteButton("DefeatMenuBtn", defeatCard.transform, kit.MuTealGold ?? kit.TealBtn, "MAIN MENU", 28f, new Vector2(158f, -268f), new Vector2(300f, 108f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
+            dcTrans.SetStaggerItems(new[] { defReviveBtn.transform, defRetryBtn.transform, defMenuBtn.transform });
 
             // 6. MOCK 3s AD OVERLAY
             var mockAdPanel = CreateOverlayPanel("MockAdPanel", safeRoot.transform, new Color(0.06f, 0.14f, 0.16f, 0.84f), addTransition: true);
@@ -1022,6 +1023,7 @@ namespace EcoSwarm.EditorTools
             so.FindProperty("menuButton").objectReferenceValue = vicMenuBtn;
             so.FindProperty("defeatRetryButton").objectReferenceValue = defRetryBtn;
             so.FindProperty("defeatMenuButton").objectReferenceValue = defMenuBtn;
+            so.FindProperty("defeatReviveButton").objectReferenceValue = defReviveBtn;
 
             so.FindProperty("mockAdPanel").objectReferenceValue = mockAdPanel;
             so.FindProperty("mockAdTimerText").objectReferenceValue = adTxt;

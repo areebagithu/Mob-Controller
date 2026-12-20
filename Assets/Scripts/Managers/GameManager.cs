@@ -92,6 +92,7 @@ namespace EcoSwarm
         [SerializeField] private Button menuButton;
         [SerializeField] private Button defeatRetryButton;
         [SerializeField] private Button defeatMenuButton;
+        [SerializeField] private Button defeatReviveButton;
 
         [Header("Mock 3-Second Rewarded Ad Modal")]
         [SerializeField] private GameObject mockAdPanel;
@@ -110,6 +111,10 @@ namespace EcoSwarm
         private bool _hasSeenInput;
         private bool _adClaimed;
         private bool _adRunning;
+        private int _friendlyUnitsLost;
+        private bool _hasRevivedThisRun;
+        private bool _addedConsolation;
+        private int _energyAlreadyBanked;
         private Coroutine _adCoroutine;
         private Coroutine _victorySurgeCoroutine;
         private float _targetProgress01;
@@ -152,6 +157,10 @@ namespace EcoSwarm
             _enemiesDefeated = 0;
             _lootRushEnergy = 0;
             _adClaimed = false;
+            _friendlyUnitsLost = 0;
+            _hasRevivedThisRun = false;
+            _addedConsolation = false;
+            _energyAlreadyBanked = 0;
             if (bossShieldBanner != null)
             {
                 var bannerTxt = bossShieldBanner.GetComponentInChildren<TMP_Text>(true);
@@ -180,7 +189,14 @@ namespace EcoSwarm
             if (resultPanel != null) resultPanel.SetActive(false);
             if (mockAdPanel != null) mockAdPanel.SetActive(false);
             if (bossShieldBanner != null) bossShieldBanner.SetActive(false);
-            if (hintText != null) hintText.transform.parent.gameObject.SetActive(true);
+            if (hintText != null)
+            {
+                hintText.transform.parent.gameObject.SetActive(true);
+                if (activeLevel == null || activeLevel.levelIndex == 1)
+                {
+                    hintText.text = "HOLD & DRAG TO SHOOT! Aim x2 & stop enemies!";
+                }
+            }
 
             SyncVolumeSliders();
             UpdatePlayerHpUI();
@@ -247,6 +263,8 @@ namespace EcoSwarm
         }
 
         public void RegisterGuardianSpawned() => _guardiansSpawned++;
+
+        public void RegisterFriendlyLost() => _friendlyUnitsLost++;
 
         public void RegisterEnemyDefeated()
         {
@@ -426,9 +444,13 @@ namespace EcoSwarm
             _state = GameState.Lost;
 
             LevelData lvl = levelManager != null ? levelManager.ActiveLevel : null;
-            int consolation = lvl != null ? lvl.loseParticipationEnergy : 10;
-            _runEnergy += consolation;
-            UpdateEnergyUI();
+            if (!_addedConsolation)
+            {
+                int consolation = lvl != null ? lvl.loseParticipationEnergy : 10;
+                _runEnergy += consolation;
+                _addedConsolation = true;
+                UpdateEnergyUI();
+            }
 
             SaveRunProgress(lvl != null ? lvl.levelIndex : GameSession.SelectedLevelIndex, 0, _runEnergy * 5, false);
             EndMatchCleanup();
@@ -441,14 +463,47 @@ namespace EcoSwarm
                 0,
                 "OVERRUN — TRY AGAIN!",
                 $"Run Energy: +{_runEnergy}  |  Total: {SaveSystem.Data.totalEnergy}\nPatches Restored: {_patchesRestored}  |  Time: {_elapsedSeconds:F1}s\nTip: Upgrade Cannon or Route x2/x3!");
+
+            if (defeatReviveButton != null)
+            {
+                defeatReviveButton.gameObject.SetActive(!_hasRevivedThisRun);
+            }
+        }
+
+        public void ReviveMatch()
+        {
+            if (_hasRevivedThisRun || _state != GameState.Lost) return;
+            _hasRevivedThisRun = true;
+            Time.timeScale = 1f;
+            _playerBaseHP = Mathf.Max(3, _playerBaseMaxHP / 2);
+            _state = GameState.Playing;
+            if (resultPanel != null) resultPanel.SetActive(false);
+            if (defeatCardRoot != null) defeatCardRoot.SetActive(false);
+            UpdatePlayerHpUI();
+            UpdateEnergyUI();
+            Vector3 cannonPos = cannonController != null ? cannonController.transform.position + Vector3.up * 1.4f : Vector3.zero;
+            feedbackManager?.OnGateTriggered(cannonPos, "REVIVED! HOLD THE LINE!");
+            feedbackManager?.PlayUiClick();
         }
 
         private int ComputeStars(LevelData lvl)
         {
             if (lvl == null) return 3;
             bool fastEnough = _elapsedSeconds <= lvl.threeStarTimeSeconds;
-            bool restoredRequired = lvl.restorationGates.Count == 0 || _patchesRestored >= 1;
-            if (fastEnough && restoredRequired) return 3;
+            bool extraRuleOk;
+            if (lvl.levelIndex == 2)
+            {
+                extraRuleOk = _friendlyUnitsLost < 35;
+            }
+            else if (lvl.restorationGates.Count >= 2)
+            {
+                extraRuleOk = _patchesRestored >= 2;
+            }
+            else
+            {
+                extraRuleOk = lvl.restorationGates.Count == 0 || _patchesRestored >= 1;
+            }
+            if (fastEnough && extraRuleOk) return 3;
             if (_elapsedSeconds <= lvl.targetTimeSeconds) return 2;
             return 1;
         }
@@ -456,7 +511,9 @@ namespace EcoSwarm
         private void SaveRunProgress(int levelIndex, int stars, int score, bool won)
         {
             SaveData data = SaveSystem.Data;
-            data.totalEnergy += _runEnergy;
+            int deltaEnergy = Mathf.Max(0, _runEnergy - _energyAlreadyBanked);
+            data.totalEnergy += deltaEnergy;
+            _energyAlreadyBanked = _runEnergy;
 
             int arrIdx = Mathf.Clamp(levelIndex - 1, 0, data.levelStars.Length - 1);
             if (stars > data.levelStars[arrIdx]) data.levelStars[arrIdx] = stars;
@@ -673,6 +730,7 @@ namespace EcoSwarm
             if (menuButton != null) menuButton.onClick.AddListener(GoToMainMenu);
             if (defeatRetryButton != null) defeatRetryButton.onClick.AddListener(RestartLevel);
             if (defeatMenuButton != null) defeatMenuButton.onClick.AddListener(GoToMainMenu);
+            if (defeatReviveButton != null) defeatReviveButton.onClick.AddListener(ReviveMatch);
         }
 
         private void EndMatchCleanup()
