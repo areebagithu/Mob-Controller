@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: Level_5_SmogCore
   m_EditorClassIdentifier: Assembly-CSharp::EcoSwarm.LevelData
   levelIndex: 5
-  levelName: Smog Core (Boss)
-  goalSummary: Use RESTORE to drop the Boss Shield!
-  groundColor: {r: 0.36, g: 0.32, b: 0.38, a: 1}
-  skyColor: {r: 0.42, g: 0.24, b: 0.34, a: 1}
-  curbBorderColor: {r: 0.28, g: 0.22, b: 0.32, a: 1}
-  enemyBaseTint: {r: 0.58, g: 0.14, b: 0.28, a: 1}
-  sunColor: {r: 1, g: 0.62, b: 0.7, a: 1}
-  sunIntensity: 1.4
-  ambientTint: {r: 0.48, g: 0.32, b: 0.44, a: 1}
-  fogColor: {r: 0.46, g: 0.24, b: 0.36, a: 1}
-  fogDensity: 0.016
-  enemyBaseMaxHP: 140
-  initialEnemyDelay: 1
-  enemySpawnInterval: 1.85
-  enemyWaveSize: 5
+  levelName: Royal Citadel (Boss)
+  goalSummary: Break Boss Shield, defeat Mega Bosses!
+  groundColor: {r: 0.44, g: 0.36, b: 0.56, a: 1}
+  skyColor: {r: 0.72, g: 0.62, b: 0.92, a: 1}
+  curbBorderColor: {r: 0.96, g: 0.8, b: 0.32, a: 1}
+  enemyBaseTint: {r: 0.88, g: 0.16, b: 0.42, a: 1}
+  sunColor: {r: 1, g: 0.92, b: 0.96, a: 1}
+  sunIntensity: 1.62
+  ambientTint: {r: 0.74, g: 0.68, b: 0.82, a: 1}
+  fogColor: {r: 0.74, g: 0.66, b: 0.92, a: 1}
+  fogDensity: 0.0035
+  enemyBaseMaxHP: 165
+  initialEnemyDelay: 0.8
+  enemySpawnInterval: 1.55
+  enemyWaveSize: 9
   targetTimeSeconds: 120
   threeStarTimeSeconds: 100
   winEnergyReward: 120
@@ -36,12 +36,17 @@ MonoBehaviour:
   bossShieldDuration: 8
   bossShieldCooldown: 10
   enableTwinOutposts: 1
-  outpostMaxHP: 24
-  outpostZ: 10.1
-  outpostSpawnInterval: 4.2
-  outpostWaveSize: 2
+  outpostMaxHP: 32
+  outpostZ: 9.9
+  outpostSpawnInterval: 2.9
+  outpostWaveSize: 3
+  archerShare: 0.25
+  heavyShare: 0.28
+  bossWaveInterval: 2
+  bossAtHalfHealth: 1
+  bossHP: 42
   multiplierGates:
-  - labelName: Gate_x3
+  - labelName: Gate_x3_L
     x: -2.3
     z: -5.6
     operation: 0
@@ -59,34 +64,55 @@ MonoBehaviour:
     moveRange: 1.6
   - labelName: Gate_x3_Mid
     x: 0
-    z: 0.4
+    z: 0.2
     operation: 0
     value: 3
-    isMoving: 0
-    moveSpeed: 1.6
-    moveRange: 1.6
+    isMoving: 1
+    moveSpeed: 1.8
+    moveRange: 1.9
   restorationGates:
-  - gateX: -2.7
-    gateZ: 5
-    patchX: -2.9
-    patchZ: 6.7
+  - gateX: -2.6
+    gateZ: 5.8
+    patchX: -2.8
+    patchZ: 7.3
     opensBridgeBlocker: 0
-  - gateX: 2.7
-    gateZ: 5
-    patchX: 2.9
-    patchZ: 6.7
+  - gateX: 2.6
+    gateZ: 5.8
+    patchX: 2.8
+    patchZ: 7.3
     opensBridgeBlocker: 0
   blockers:
-  - blockerName: BossBarricade
-    x: 0
-    z: -2.6
-    width: 2.5
-    depth: 0.9
+  - blockerName: Block_8_L
+    x: -2.3
+    z: 3.2
+    width: 1.9
+    depth: 1.2
     isMoving: 0
     moveSpeed: 1.5
     moveRange: 1.8
     openedByRestore: 0
-    category: 3
-    maxHealth: 6
+    category: 11
+    maxHealth: 8
+    requiredCrowdSize: 0
+  - blockerName: Block_8_R
+    x: 2.3
+    z: 3.2
+    width: 1.9
+    depth: 1.2
+    isMoving: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
+    openedByRestore: 0
+    category: 11
+    maxHealth: 8
     requiredCrowdSize: 0
   soldierPickups: []
+  hazards: []
+  pipes:
+  - pipeName: WarpPipe_Cross
+    entryX: -2.5
+    entryZ: -2.4
+    exitX: 2.3
+    exitZ: 4.4
+    multiplier: 3
+    travelTime: 0.7

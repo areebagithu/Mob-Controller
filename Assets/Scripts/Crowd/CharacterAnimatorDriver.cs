@@ -20,6 +20,7 @@ namespace EcoSwarm
         private static readonly int HitHash = Animator.StringToHash("Hit");
         private static readonly int DieHash = Animator.StringToHash("Die");
 
+        private const float ReferenceRunSpeed = 6.5f;
         private int _nextAttackVariant;
 
         public bool IsControllerReady => animator != null && animator.runtimeAnimatorController != null;
@@ -54,6 +55,12 @@ namespace EcoSwarm
             animator.SetFloat(SpeedHash, worldSpeed);
             animator.SetBool(IsMovingHash, worldSpeed > 0.15f);
             animator.SetBool(CombatModeHash, inCombatRange);
+
+            // Feet match the ground: slowed / heavy units visibly run slower, boosted units faster
+            float targetPlayback = (!inCombatRange && worldSpeed > 0.15f)
+                ? Mathf.Clamp(worldSpeed / ReferenceRunSpeed, 0.65f, 1.5f)
+                : 1f;
+            animator.speed = Mathf.MoveTowards(animator.speed, targetPlayback, Time.deltaTime * 4f);
         }
 
         public void TriggerJump()
@@ -66,7 +73,7 @@ namespace EcoSwarm
         {
             if (!IsControllerReady) return;
             animator.SetInteger(AttackIndexHash, _nextAttackVariant);
-            _nextAttackVariant = 1 - _nextAttackVariant; // Alternate Punch (0) and Jab (1)
+            _nextAttackVariant = Random.value < 0.5f ? 0 : 1; // Mix Punch (0) and Jab (1) so a crowd never swings in sync
             animator.SetTrigger(AttackHash);
         }
 
@@ -88,6 +95,7 @@ namespace EcoSwarm
         {
             if (!IsControllerReady) return;
             _nextAttackVariant = 0;
+            animator.speed = 1f;
             animator.Rebind();
             animator.Update(0f);
         }

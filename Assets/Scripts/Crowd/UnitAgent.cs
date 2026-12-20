@@ -98,6 +98,11 @@ namespace EcoSwarm
         private Vector3 _defaultScale;
         private Vector3 _defaultVisualLocalPos;
         private Vector3 _defaultVisualLocalScale = Vector3.one;
+        private Vector3 _pushVelocity;
+        private float _pushTimer;
+        private bool _hasTintOverride;
+        private Color _tintOverride = Color.white;
+        private bool _knockbackOnHit;
         private Material _defaultSharedMaterial;
         private bool _cachedDefaults;
 
@@ -146,6 +151,8 @@ namespace EcoSwarm
             _pendingMeleeTarget = null;
             _pendingAttackFallbackTimer = 0f;
             _triggeredGateIds.Clear();
+            _pushVelocity = Vector3.zero;
+            _pushTimer = 0f;
             if (_collider != null) _collider.enabled = true;
         }
 
@@ -240,6 +247,10 @@ namespace EcoSwarm
             _targetedByCount = 0;
             ClearTarget();
             _triggeredGateIds.Clear();
+            _pushVelocity = Vector3.zero;
+            _pushTimer = 0f;
+            _hasTintOverride = false;
+            _knockbackOnHit = isChampion;
             _spawnBaseHP = Mathf.Max(1, hp);
             _spawnBaseDamage = Mathf.Max(1, baseDamage);
             _attackTimer = defaultAttackCooldown * 0.75f;
@@ -279,7 +290,7 @@ namespace EcoSwarm
             transform.rotation = team == Team.Friendly ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
             float roleScale = archetype != null ? archetype.unitScale : 1f;
             float varietyScale = team == Team.Friendly ? _visualScaleVariance : 1f;
-            transform.localScale = (isChampion ? _defaultScale * 1.38f : _defaultScale) * (roleScale * varietyScale);
+            transform.localScale = (isChampion ? _defaultScale * 1.68f : _defaultScale) * (roleScale * varietyScale);
 
             if (team == Team.Enemy)
             {
@@ -293,7 +304,7 @@ namespace EcoSwarm
                 if (_healthBar == null) _healthBar = gameObject.AddComponent<UnitHealthBar>();
             }
             bool isLeader = (archetype != null && archetype.isBoss) || (_enemyAI != null && _enemyAI.IsCommander);
-            _healthBar.Configure(team == Team.Friendly, isLeader || isChampion, (archetype != null && archetype.isBoss) ? 2.4f : 1.65f);
+            _healthBar.Configure(team == Team.Friendly, isLeader || isChampion, (archetype != null && archetype.isBoss) || isChampion ? 2.35f : 1.65f);
             _healthBar.UpdateHealth(_hp, _maxHP);
 
             CombatCoordinator.Instance?.Register(this);
@@ -316,7 +327,7 @@ namespace EcoSwarm
                 bodyRenderer.sharedMaterial = (isChampion && championMaterial != null)
                     ? championMaterial
                     : _defaultSharedMaterial;
-                MaterialTintUtility.SetColor(bodyRenderer, MaterialTintUtility.GetSharedColor(bodyRenderer, Color.white));
+                MaterialTintUtility.SetColor(bodyRenderer, RestBodyColor());
             }
 
             if (visualRoot != null)
@@ -384,6 +395,19 @@ namespace EcoSwarm
             }
         }
 
+        public void CopyTriggeredGatesTo(List<int> destination)
+        {
+            if (destination == null) return;
+            foreach (int id in _triggeredGateIds) destination.Add(id);
+        }
+
+        public void MarkGatesTriggered(List<int> gateIds, int start, int count)
+        {
+            if (gateIds == null) return;
+            int end = Mathf.Min(gateIds.Count, start + count);
+            for (int i = start; i < end; i++) _triggeredGateIds.Add(gateIds[i]);
+        }
+
         public void ConfigureAsEnemyRole(int hp, int damage, float speed, bool isCommander, Vector3 scaleMult)
         {
             _hp = Mathf.Max(1, hp);
@@ -395,6 +419,45 @@ namespace EcoSwarm
             _enemyAI?.ConfigureAsCommander(isCommander);
             _healthBar?.Configure(false, isCommander, isCommander ? 2.0f : 1.65f);
             _healthBar?.UpdateHealth(_hp, _maxHP);
+        }
+
+        /// <summary>
+        /// Gives a pooled enemy a combat role (archer range, heavy knockback). Call after Initialize / ConfigureAsEnemyRole.
+        /// </summary>
+        public void ConfigureEnemyCombatProfile(float attackRange, float attackCooldown, float detectionRange, bool knockbackOnHit)
+        {
+            _attackRange = Mathf.Max(1.1f, attackRange);
+            _attackCooldown = Mathf.Max(0.25f, attackCooldown);
+            _detectionRange = Mathf.Max(_attackRange + 1.5f, detectionRange);
+            _knockbackOnHit = knockbackOnHit;
+        }
+
+        /// <summary>
+        /// Tints the body until the unit returns to its pool (hit flashes return to this colour).
+        /// </summary>
+        public void SetBodyTint(Color tint)
+        {
+            _hasTintOverride = true;
+            _tintOverride = tint;
+            if (bodyRenderer != null) MaterialTintUtility.SetColor(bodyRenderer, tint);
+        }
+
+        /// <summary>
+        /// Adds an outside velocity (river current, knockback) for a short time without teleporting the unit.
+        /// Call every physics step to keep a constant push (holdTime ~0.1s).
+        /// </summary>
+        public void ApplyExternalPush(Vector3 velocity, float holdTime)
+        {
+            if (_isConsumed || _isDying) return;
+            velocity.y = 0f;
+            _pushVelocity = velocity;
+            _pushTimer = Mathf.Max(_pushTimer, holdTime);
+        }
+
+        private Color RestBodyColor()
+        {
+            if (_hasTintOverride) return _tintOverride;
+            return MaterialTintUtility.GetSharedColor(bodyRenderer, Color.white);
         }
 
         public bool TakeClashDamage(int dmg)
@@ -514,7 +577,7 @@ namespace EcoSwarm
                 _hitReactTimer -= Time.deltaTime;
                 if (_hitReactTimer <= 0f && bodyRenderer != null)
                 {
-                    MaterialTintUtility.SetColor(bodyRenderer, MaterialTintUtility.GetSharedColor(bodyRenderer, Color.white));
+                    MaterialTintUtility.SetColor(bodyRenderer, RestBodyColor());
                 }
             }
 
@@ -671,6 +734,12 @@ namespace EcoSwarm
             }
 
             target.TakeClashDamage(_baseDamage);
+            if (_knockbackOnHit && !target.IsConsumed && !target.IsDying)
+            {
+                Vector3 shove = target.CachedPosition - CachedPosition;
+                shove.y = 0f;
+                if (shove.sqrMagnitude > 0.0001f) target.ApplyExternalPush(shove.normalized * 7f, 0.16f);
+            }
             _feedbackManager?.OnUnitClash(midpoint);
         }
 
@@ -746,6 +815,13 @@ namespace EcoSwarm
                 if (_rb.position.x > limit) xCorrection = -laneCorrectionStrength;
                 else if (_rb.position.x < -limit) xCorrection = laneCorrectionStrength;
                 velocity = new Vector3(xCorrection, 0f, zDir * effectiveSpeed);
+            }
+
+            if (_pushTimer > 0f)
+            {
+                _pushTimer -= Time.fixedDeltaTime;
+                velocity += _pushVelocity;
+                if (_pushTimer <= 0f) _pushVelocity = Vector3.zero;
             }
 
             _rb.linearVelocity = velocity;

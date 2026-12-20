@@ -34,6 +34,7 @@ namespace EcoSwarm
         private static SaveData _cached;
         private static int _minUpgradeCount = DefaultUpgradeCount;
         private static int _minLevelCount = DefaultLevelCount;
+        private const string WebSaveKey = "ecoswarm_save_json";
         private static string SavePath => Path.Combine(Application.persistentDataPath, "ecoswarm_save.json");
 
         public static SaveData Data
@@ -52,11 +53,20 @@ namespace EcoSwarm
         {
             try
             {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // Browser builds: PlayerPrefs is stored in IndexedDB and survives page reloads reliably
+                string webJson = PlayerPrefs.GetString(WebSaveKey, string.Empty);
+                if (!string.IsNullOrEmpty(webJson))
+                {
+                    _cached = JsonUtility.FromJson<SaveData>(webJson);
+                }
+#else
                 if (File.Exists(SavePath))
                 {
                     string json = File.ReadAllText(SavePath);
                     _cached = JsonUtility.FromJson<SaveData>(json);
                 }
+#endif
             }
             catch (Exception ex)
             {
@@ -96,7 +106,12 @@ namespace EcoSwarm
             try
             {
                 string json = JsonUtility.ToJson(_cached, true);
+#if UNITY_WEBGL && !UNITY_EDITOR
+                PlayerPrefs.SetString(WebSaveKey, json);
+                PlayerPrefs.Save();
+#else
                 File.WriteAllText(SavePath, json);
+#endif
             }
             catch (Exception ex)
             {

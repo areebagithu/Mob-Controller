@@ -165,7 +165,7 @@ namespace EcoSwarm
 
             if (enemyBase != null)
             {
-                enemyBase.WeakenBossShield();
+                enemyBase.BreakShieldLayer();
             }
 
             gameManager.HealPlayerBase(1);

@@ -364,6 +364,42 @@ namespace EcoSwarm
             TriggerShake(0.28f, 0.25f);
         }
 
+        /// <summary>
+        /// Generic world-space callout (wave warnings, boss alerts, hazard tips).
+        /// </summary>
+        public void ShowWorldPopup(Vector3 pos, string text, Color color)
+        {
+            SpawnPopup(pos, text, color);
+        }
+
+        public void OnPipeEntered(Vector3 pos)
+        {
+            EmitBurst(pos + Vector3.up * 0.6f, new Color(0.45f, 1f, 0.55f), 3);
+            if (Time.unscaledTime - _lastGateSfxTime >= MinGateSfxInterval)
+            {
+                _lastGateSfxTime = Time.unscaledTime;
+                PlayClip(_spawnClip, 0.28f);
+            }
+        }
+
+        public void OnPipeExited(Vector3 pos, int multiplier)
+        {
+            EmitBurst(pos + Vector3.up * 0.6f, new Color(0.45f, 1f, 0.55f), 6);
+            EmitBurst(pos + Vector3.up * 0.6f, Color.white, 3);
+            if (Time.unscaledTime - _lastSpawnSfxTime >= MinSpawnSfxInterval)
+            {
+                _lastSpawnSfxTime = Time.unscaledTime;
+                PlayClip(_gateClip, 0.36f);
+            }
+        }
+
+        public void OnHazardSlam(Vector3 pos)
+        {
+            EmitBurst(pos + Vector3.up * 0.3f, new Color(0.55f, 0.55f, 0.6f), 16);
+            PlayClip(_stoneBreakClip, 0.6f);
+            TriggerShake(0.12f, 0.12f);
+        }
+
         private void EmitBurst(Vector3 pos, Color color, int count)
         {
             if (burstParticles == null) return;

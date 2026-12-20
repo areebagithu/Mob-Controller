@@ -26,7 +26,8 @@ namespace EcoSwarm
             RiverCrossing = 7,
             SpikedBarrier = 8,
             EnemyDefensiveStructure = 9,
-            DestructibleCrateBarricade = 10
+            DestructibleCrateBarricade = 10,
+            EnemyBlock = 11
         }
 
         [SerializeField] private ObstacleCategory category = ObstacleCategory.SolidBarrier;
@@ -52,6 +53,7 @@ namespace EcoSwarm
         private CrowdFormationManager _crowdManager;
         private ObjectPool _arrowPool;
 
+        private bool _lockedUntilRestored;
         private GameObject _brokenVisualRoot;
         private GameObject _repairedVisualRoot;
 
@@ -59,6 +61,7 @@ namespace EcoSwarm
         public bool IsSolidBlocking =>
             !_isClearedOrOpen &&
             (category == ObstacleCategory.SolidBarrier ||
+             (category == ObstacleCategory.BrokenBridge && _lockedUntilRestored) ||
              (category == ObstacleCategory.StoneWall && !MeetsCrowdRequirement()));
 
         public void Configure(
@@ -101,6 +104,15 @@ namespace EcoSwarm
                                 | RigidbodyConstraints.FreezeRotation;
             }
 
+            RefreshStatusLabel();
+        }
+
+        /// <summary>
+        /// The obstacle can only be opened by its linked RESTORE gate (guardians slide around it until then).
+        /// </summary>
+        public void LockUntilRestored()
+        {
+            _lockedUntilRestored = true;
             RefreshStatusLabel();
         }
 
@@ -289,6 +301,15 @@ namespace EcoSwarm
                         return;
                     }
 
+                    case ObstacleCategory.EnemyBlock:
+                    {
+                        int dmg = Mathf.Max(1, unit.BaseDamage);
+                        if (unit.IsChampion) unit.TakeClashDamage(1);
+                        else unit.Consume();
+                        ApplyObstacleDamage(dmg, hitPos, true);
+                        return;
+                    }
+
                     case ObstacleCategory.SpikedBarrier:
                     {
                         _feedbackManager?.OnSpikeTrap(hitPos);
@@ -325,6 +346,16 @@ namespace EcoSwarm
 
                     case ObstacleCategory.BrokenBridge:
                     {
+                        if (_lockedUntilRestored)
+                        {
+                            EdgeSlideUnit(unit);
+                            if (Time.time - _lastNeedFeedbackTime > 1.4f)
+                            {
+                                _lastNeedFeedbackTime = Time.time;
+                                _feedbackManager?.ShowWorldPopup(transform.position + Vector3.up * 1.2f, "RESTORE TO REPAIR!", new Color(1f, 0.85f, 0.3f));
+                            }
+                            return;
+                        }
                         if (_repairProgress < maxHealth)
                         {
                             unit.Consume();
@@ -434,6 +465,48 @@ namespace EcoSwarm
 
         private IEnumerator BridgePopAnimation()
         {
+            // Planks drop in one after another with a small bounce
+            if (_repairedVisualRoot != null && _repairedVisualRoot.transform.childCount > 0)
+            {
+                Transform deck = _repairedVisualRoot.transform.Find("WalkDeck");
+                if (deck != null)
+                {
+                    Renderer deckRend = deck.GetComponent<Renderer>();
+                    int plankCount = 7;
+                    Vector3 ds = deck.localScale;
+                    float plankDepth = ds.z / plankCount;
+                    deck.gameObject.SetActive(false);
+                    var planks = new Transform[plankCount];
+                    for (int i = 0; i < plankCount; i++)
+                    {
+                        var plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        Destroy(plank.GetComponent<Collider>());
+                        plank.name = $"Plank_{i}";
+                        plank.transform.SetParent(_repairedVisualRoot.transform, false);
+                        plank.transform.localScale = new Vector3(ds.x, ds.y, plankDepth * 0.9f);
+                        plank.transform.localPosition = deck.localPosition + new Vector3(0f, 2f, -ds.z * 0.5f + plankDepth * (i + 0.5f));
+                        if (deckRend != null) plank.GetComponent<Renderer>().sharedMaterial = deckRend.sharedMaterial;
+                        planks[i] = plank.transform;
+                    }
+                    float total = plankCount * 0.08f + 0.25f;
+                    float el = 0f;
+                    while (el < total)
+                    {
+                        el += Time.deltaTime;
+                        for (int i = 0; i < plankCount; i++)
+                        {
+                            float t = Mathf.Clamp01((el - i * 0.08f) / 0.25f);
+                            float bounce = t < 1f ? Mathf.Sin(t * Mathf.PI) * 0.18f * (1f - t) : 0f;
+                            float y = Mathf.Lerp(2f, 0f, t * t) + bounce;
+                            Vector3 lp = planks[i].localPosition;
+                            planks[i].localPosition = new Vector3(lp.x, deck.localPosition.y + y, lp.z);
+                        }
+                        yield return null;
+                    }
+                    yield break;
+                }
+            }
+
             Transform animT = _repairedVisualRoot != null ? _repairedVisualRoot.transform : transform;
             Vector3 targetScale = animT.localScale;
             float elapsed = 0f;
@@ -458,10 +531,11 @@ namespace EcoSwarm
                 ObstacleCategory.DestructibleCrateBarricade => $"CRATES\n{_currentHP}/{maxHealth}",
                 ObstacleCategory.LargeRock => $"BOULDER\n{_currentHP}/{maxHealth}",
                 ObstacleCategory.StoneWall => requiredCrowdSize > 0 ? $"STONE GATE\nNEED {requiredCrowdSize}+ ({_currentHP})" : $"WALL\n{_currentHP}/{maxHealth}",
-                ObstacleCategory.BrokenBridge => _isClearedOrOpen ? "BRIDGE OPEN!" : $"BROKEN BRIDGE\nREPAIR {_repairProgress}/{maxHealth}",
+                ObstacleCategory.BrokenBridge => _isClearedOrOpen ? "BRIDGE OPEN!" : (_lockedUntilRestored ? "BROKEN BRIDGE\nRESTORE TO REPAIR" : $"BROKEN BRIDGE\nREPAIR {_repairProgress}/{maxHealth}"),
                 ObstacleCategory.RiverCrossing => "RIVER FORD\n(WATER BOOST)",
                 ObstacleCategory.SpikedBarrier => $"SPIKES\n{_currentHP}/{maxHealth}",
                 ObstacleCategory.EnemyDefensiveStructure => $"WAR TOWER\n{_currentHP}/{maxHealth}",
+                ObstacleCategory.EnemyBlock => _currentHP.ToString(),
                 _ => string.Empty
             };
         }

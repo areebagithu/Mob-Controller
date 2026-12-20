@@ -60,6 +60,42 @@ namespace EcoSwarm
             public int count;
         }
 
+        public enum HazardKind
+        {
+            RiverCurrent = 0,
+            FactoryPress = 1,
+            ToxicPool = 2
+        }
+
+        [Serializable]
+        public struct HazardSpec
+        {
+            public string hazardName;
+            public HazardKind kind;
+            public float x;
+            public float z;
+            public float width;
+            public float depth;
+            [Tooltip("RiverCurrent: sideways push speed (negative = push left). FactoryPress: seconds between slams. ToxicPool: damage ticks per second.")]
+            public float strength;
+            [Tooltip("FactoryPress: start offset in seconds, so two presses can slam in turn.")]
+            public float phase;
+        }
+
+        [Serializable]
+        public struct PipeSpec
+        {
+            public string pipeName;
+            public float entryX;
+            public float entryZ;
+            public float exitX;
+            public float exitZ;
+            [Tooltip("How many guardians come out for each one that goes in (2 = doubles).")]
+            public int multiplier;
+            [Tooltip("Seconds a guardian spends inside the pipe.")]
+            public float travelTime;
+        }
+
         [Header("Identity & Visuals")]
         public int levelIndex = 1;
         public string levelName = "Dry Meadow";
@@ -94,10 +130,21 @@ namespace EcoSwarm
         public float outpostSpawnInterval = 4.6f;
         public int outpostWaveSize = 1;
 
+        [Header("Enemy Mix (share of each wave that is not a basic swordsman)")]
+        [Range(0f, 1f)] public float archerShare = 0f;
+        [Range(0f, 1f)] public float heavyShare = 0f;
+        [Tooltip("Spawns an Enemy Boss Mob every N waves (0 disables periodic boss spawns).")]
+        public int bossWaveInterval = 0;
+        [Tooltip("Spawns the Smog Titan boss unit once when the enemy base drops to 50% HP.")]
+        public bool bossAtHalfHealth = false;
+        public int bossHP = 40;
+
         [Header("Level Layout")]
         public List<GateSpec> multiplierGates = new List<GateSpec>();
         public List<RestoreSpec> restorationGates = new List<RestoreSpec>();
         public List<BlockerSpec> blockers = new List<BlockerSpec>();
         public List<PickupSpec> soldierPickups = new List<PickupSpec>();
+        public List<HazardSpec> hazards = new List<HazardSpec>();
+        public List<PipeSpec> pipes = new List<PipeSpec>();
     }
 }

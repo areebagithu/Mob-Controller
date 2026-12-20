@@ -64,6 +64,28 @@ namespace EcoSwarm
             }
         }
 
+        /// <summary>
+        /// Average position of the living friendly crowd (used by the floating crowd counter).
+        /// </summary>
+        public bool TryGetCrowdCenter(out Vector3 center, out float frontZ)
+        {
+            center = Vector3.zero;
+            frontZ = float.MinValue;
+            int n = 0;
+            for (int i = 0; i < _friendlyUnits.Count; i++)
+            {
+                UnitAgent u = _friendlyUnits[i];
+                if (u == null || u.IsConsumed || u.IsDying) continue;
+                Vector3 p = u.CachedPosition;
+                center += p;
+                if (p.z > frontZ) frontZ = p.z;
+                n++;
+            }
+            if (n == 0) return false;
+            center /= n;
+            return true;
+        }
+
         public bool CanSpawnFriendly() => _friendlyUnits.Count < MaxCrowdSize;
 
         public int ReserveAvailableSlots(int desiredCount)

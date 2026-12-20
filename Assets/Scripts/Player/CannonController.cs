@@ -62,6 +62,16 @@ namespace EcoSwarm
         private Vector3 _baseBarrelLocalPos = Vector3.zero;
         private Vector3 _baseMuzzleFlashScale = Vector3.one;
 
+        // Player-chosen special guardians (index 0 = Rock, 1 = Water, 2 = Vine)
+        private readonly float[] _specialCharge = { 0.5f, 0.5f, 0.5f };
+        private UnitAgent.GuardianType _activeSpecial = UnitAgent.GuardianType.Leaf;
+        private int _specialShotsLeft;
+
+        public UnitAgent.GuardianType ActiveGuardianType => _activeSpecial;
+        public int ActiveSpecialShotsLeft => _specialShotsLeft;
+        public bool PlayerChoosesGuardians => config == null || config.playerChoosesGuardianType;
+        public event System.Action OnGuardianSelectionChanged;
+
         public float ChampionCharge01 => Mathf.Clamp01(_championCharge);
         public bool IsChampionReady => _championCharge >= 0.999f;
         public event System.Action<float> OnChampionChargeChanged;
@@ -104,6 +114,14 @@ namespace EcoSwarm
 
         private void Start()
         {
+            if (PlayerChoosesGuardians && GetComponent<GuardianHandUI>() == null)
+            {
+                gameObject.AddComponent<GuardianHandUI>().Bind(this, gameManager);
+            }
+            if (crowdManager != null && GetComponent<CrowdCountBubble>() == null)
+            {
+                gameObject.AddComponent<CrowdCountBubble>().Bind(crowdManager, gameManager);
+            }
             ApplyUpgradesAndEvolution();
             _championCharge = 0f;
             OnChampionChargeChanged?.Invoke(_championCharge);
@@ -155,8 +173,8 @@ namespace EcoSwarm
             _championCharge = 0f;
             OnChampionChargeChanged?.Invoke(0f);
 
-            int champHp = Mathf.Max(5, _guardianHP + 5);
-            int champDmg = Mathf.Max(3, _guardianDamage + 3);
+            int champHp = Mathf.Max(8, _guardianHP + 7);
+            int champDmg = Mathf.Max(4, _guardianDamage + 3);
             Vector3 spawnPos = muzzlePoint.position;
             GameObject unitObj = friendlyPool.Get(spawnPos, Quaternion.identity);
             if (unitObj != null && unitObj.TryGetComponent<UnitAgent>(out var unit))
@@ -184,11 +202,104 @@ namespace EcoSwarm
 
             HandleAimInput();
             HandleFireInput();
+            TickSpecialCharges();
+            HandleGuardianHotkeys();
 
             if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.Q))
             {
                 crowdManager?.CycleFormation();
             }
+        }
+
+        private static int SpecialIndex(UnitAgent.GuardianType type)
+        {
+            return type switch
+            {
+                UnitAgent.GuardianType.Rock => 0,
+                UnitAgent.GuardianType.Water => 1,
+                UnitAgent.GuardianType.Vine => 2,
+                _ => -1
+            };
+        }
+
+        private float RechargeSeconds(int index)
+        {
+            if (config == null) return 5f;
+            return index switch
+            {
+                0 => Mathf.Max(0.5f, config.rockRechargeSeconds),
+                1 => Mathf.Max(0.5f, config.waterRechargeSeconds),
+                _ => Mathf.Max(0.5f, config.vineRechargeSeconds)
+            };
+        }
+
+        /// <summary>
+        /// 0..1 charge of a special guardian button (Leaf is always 1).
+        /// </summary>
+        public float GetSpecialCharge01(UnitAgent.GuardianType type)
+        {
+            int idx = SpecialIndex(type);
+            return idx < 0 ? 1f : Mathf.Clamp01(_specialCharge[idx]);
+        }
+
+        /// <summary>
+        /// Called by the guardian buttons / keys 1-4. Leaf cancels back to the default stream.
+        /// </summary>
+        public bool TrySelectGuardianType(UnitAgent.GuardianType type)
+        {
+            if (gameManager == null || !gameManager.IsPlaying) return false;
+            int idx = SpecialIndex(type);
+            if (idx < 0)
+            {
+                if (_activeSpecial == UnitAgent.GuardianType.Leaf) return false;
+                _activeSpecial = UnitAgent.GuardianType.Leaf;
+                _specialShotsLeft = 0;
+                OnGuardianSelectionChanged?.Invoke();
+                return true;
+            }
+            if (_specialCharge[idx] < 0.999f || _activeSpecial == type) return false;
+
+            // Switching away from an unfinished special forfeits its remaining shots
+            _specialCharge[idx] = 0f;
+            _activeSpecial = type;
+            _specialShotsLeft = config != null ? Mathf.Max(1, config.specialShotsPerCharge) : 5;
+            gameManager.NotifyFirstInput();
+            if (muzzlePoint != null)
+            {
+                Color c = type switch
+                {
+                    UnitAgent.GuardianType.Rock => new Color(0.85f, 0.75f, 0.6f),
+                    UnitAgent.GuardianType.Water => new Color(0.4f, 0.85f, 1f),
+                    _ => new Color(0.45f, 1f, 0.45f)
+                };
+                feedbackManager?.ShowWorldPopup(muzzlePoint.position + Vector3.up * 1.2f, $"{type.ToString().ToUpper()} x{_specialShotsLeft}", c);
+            }
+            _barrelKickZ = -barrelKickDistance * 0.6f;
+            _pitchKickDeg = 6f;
+            OnGuardianSelectionChanged?.Invoke();
+            return true;
+        }
+
+        private void TickSpecialCharges()
+        {
+            if (!PlayerChoosesGuardians) return;
+            for (int i = 0; i < _specialCharge.Length; i++)
+            {
+                if (SpecialIndex(_activeSpecial) == i) continue; // meter refills after its shots are used
+                if (_specialCharge[i] < 1f)
+                {
+                    _specialCharge[i] = Mathf.Min(1f, _specialCharge[i] + Time.deltaTime / RechargeSeconds(i));
+                }
+            }
+        }
+
+        private void HandleGuardianHotkeys()
+        {
+            if (!PlayerChoosesGuardians) return;
+            if (Input.GetKeyDown(KeyCode.Alpha1)) TrySelectGuardianType(UnitAgent.GuardianType.Leaf);
+            else if (Input.GetKeyDown(KeyCode.Alpha2)) TrySelectGuardianType(UnitAgent.GuardianType.Rock);
+            else if (Input.GetKeyDown(KeyCode.Alpha3)) TrySelectGuardianType(UnitAgent.GuardianType.Water);
+            else if (Input.GetKeyDown(KeyCode.Alpha4)) TrySelectGuardianType(UnitAgent.GuardianType.Vine);
         }
 
         private void HandleAimInput()
@@ -246,7 +357,14 @@ namespace EcoSwarm
             if (_fireTimer >= interval)
             {
                 _fireTimer -= interval;
-                SpawnGuardian();
+                if (IsChampionReady)
+                {
+                    TryReleaseChampionShot();
+                }
+                else
+                {
+                    SpawnGuardian();
+                }
             }
         }
 
@@ -294,7 +412,7 @@ namespace EcoSwarm
             ApplyRecoilVisual(isChamp);
             gameManager.RegisterGuardianSpawned();
             feedbackManager?.OnGuardianSpawned(muzzlePoint.position, isChamp);
-            AddChampionCharge(0.08f);
+            AddChampionCharge(0.085f);
         }
 
         /// <summary>
@@ -302,6 +420,24 @@ namespace EcoSwarm
         /// </summary>
         private ObjectPool SelectGuardianPool()
         {
+            if (PlayerChoosesGuardians)
+            {
+                if (_activeSpecial == UnitAgent.GuardianType.Leaf || _specialShotsLeft <= 0) return friendlyPool;
+                ObjectPool chosenPool = _activeSpecial switch
+                {
+                    UnitAgent.GuardianType.Rock => rockPool,
+                    UnitAgent.GuardianType.Water => waterPool,
+                    _ => vinePool
+                };
+                _specialShotsLeft--;
+                if (_specialShotsLeft <= 0)
+                {
+                    _activeSpecial = UnitAgent.GuardianType.Leaf;
+                }
+                OnGuardianSelectionChanged?.Invoke();
+                return chosenPool != null ? chosenPool : friendlyPool;
+            }
+
             int startShot = config != null ? Mathf.Max(1, config.specialGuardianStartShot) : 5;
             int cadence = config != null ? Mathf.Max(2, config.specialGuardianCadence) : 4;
 

@@ -67,6 +67,18 @@ namespace EcoSwarm
         [Tooltip("Radius in meters of Vine Guardian slow pulse on collision.")]
         public float vineSlowRadius = 2.4f;
 
+        [Header("Player-Chosen Guardian Types")]
+        [Tooltip("When true, the player picks Rock/Water/Vine with the guardian buttons (keys 1-4). When false, the old automatic cycle is used.")]
+        public bool playerChoosesGuardianType = true;
+
+        [Tooltip("Seconds for each special guardian button to recharge.")]
+        public float rockRechargeSeconds = 6f;
+        public float waterRechargeSeconds = 4f;
+        public float vineRechargeSeconds = 5f;
+
+        [Tooltip("How many shots of the chosen special type one charge gives.")]
+        public int specialShotsPerCharge = 5;
+
         [Header("Enemy Wave Spawner")]
         [Tooltip("Seconds before the first enemy wave spawns.")]
         public float initialEnemyDelay = 1.2f;

@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: Level_3_Riverbank
   m_EditorClassIdentifier: Assembly-CSharp::EcoSwarm.LevelData
   levelIndex: 3
-  levelName: Riverbank
-  goalSummary: RESTORE opens blocked center bridge!
-  groundColor: {r: 0.56, g: 0.68, b: 0.64, a: 1}
-  skyColor: {r: 0.6, g: 0.82, b: 0.9, a: 1}
-  curbBorderColor: {r: 0.48, g: 0.58, b: 0.62, a: 1}
-  enemyBaseTint: {r: 0.32, g: 0.36, b: 0.48, a: 1}
-  sunColor: {r: 0.84, g: 0.94, b: 1, a: 1}
-  sunIntensity: 1.48
-  ambientTint: {r: 0.52, g: 0.66, b: 0.72, a: 1}
-  fogColor: {r: 0.64, g: 0.82, b: 0.88, a: 1}
-  fogDensity: 0.01
-  enemyBaseMaxHP: 75
-  initialEnemyDelay: 1.3
-  enemySpawnInterval: 2.2
-  enemyWaveSize: 4
+  levelName: Jade Portal Lane
+  goalSummary: Use Warp Portal to flank Boss Mobs!
+  groundColor: {r: 0.36, g: 0.42, b: 0.48, a: 1}
+  skyColor: {r: 0.58, g: 0.86, b: 0.96, a: 1}
+  curbBorderColor: {r: 0.24, g: 0.68, b: 0.52, a: 1}
+  enemyBaseTint: {r: 0.84, g: 0.16, b: 0.3, a: 1}
+  sunColor: {r: 1, g: 0.96, b: 0.92, a: 1}
+  sunIntensity: 1.62
+  ambientTint: {r: 0.68, g: 0.76, b: 0.78, a: 1}
+  fogColor: {r: 0.66, g: 0.86, b: 0.94, a: 1}
+  fogDensity: 0.003
+  enemyBaseMaxHP: 95
+  initialEnemyDelay: 0.85
+  enemySpawnInterval: 1.8
+  enemyWaveSize: 7
   targetTimeSeconds: 90
   threeStarTimeSeconds: 70
   winEnergyReward: 75
@@ -35,53 +35,99 @@ MonoBehaviour:
   hasBossShield: 0
   bossShieldDuration: 8
   bossShieldCooldown: 10
-  enableTwinOutposts: 0
-  outpostMaxHP: 18
-  outpostZ: 9.9
-  outpostSpawnInterval: 4.6
-  outpostWaveSize: 1
+  enableTwinOutposts: 1
+  outpostMaxHP: 24
+  outpostZ: 9.8
+  outpostSpawnInterval: 3.3
+  outpostWaveSize: 2
+  archerShare: 0.22
+  heavyShare: 0.2
+  bossWaveInterval: 3
+  bossAtHalfHealth: 1
+  bossHP: 24
   multiplierGates:
-  - labelName: Gate_x2
+  - labelName: Gate_x2_L
     x: -2.4
-    z: -5.2
+    z: -5.4
     operation: 0
     value: 2
     isMoving: 0
     moveSpeed: 1.6
     moveRange: 1.6
-  - labelName: Gate_Add6
+  - labelName: Gate_x3_R
     x: 2.4
-    z: -5.2
-    operation: 1
-    value: 6
+    z: -5.4
+    operation: 0
+    value: 3
     isMoving: 0
     moveSpeed: 1.6
     moveRange: 1.6
-  - labelName: Gate_x3_Moving
-    x: 0
-    z: 4.8
+  - labelName: Gate_x3_Top
+    x: 2.2
+    z: 0.2
     operation: 0
     value: 3
-    isMoving: 1
+    isMoving: 0
     moveSpeed: 1.6
-    moveRange: 1.9
+    moveRange: 1.6
   restorationGates:
-  - gateX: -2.7
-    gateZ: 0.2
-    patchX: -2.9
-    patchZ: 1.9
+  - gateX: 2.6
+    gateZ: 5.4
+    patchX: 2.7
+    patchZ: 7
     opensBridgeBlocker: 0
   blockers:
-  - blockerName: RiverBarricade
-    x: 2.4
-    z: 0.2
-    width: 2.3
-    depth: 0.9
+  - blockerName: LaneDivider
+    x: 0
+    z: 0.6
+    width: 0.85
+    depth: 5.8
     isMoving: 0
     moveSpeed: 1.5
     moveRange: 1.8
     openedByRestore: 0
-    category: 3
-    maxHealth: 5
+    category: 0
+    maxHealth: 99
+    requiredCrowdSize: 0
+  - blockerName: Block_6_L
+    x: -2.4
+    z: 6.2
+    width: 1.8
+    depth: 1.2
+    isMoving: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
+    openedByRestore: 0
+    category: 11
+    maxHealth: 6
+    requiredCrowdSize: 0
+  - blockerName: Block_6_R
+    x: 2.4
+    z: 3.2
+    width: 1.8
+    depth: 1.2
+    isMoving: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
+    openedByRestore: 0
+    category: 11
+    maxHealth: 6
     requiredCrowdSize: 0
   soldierPickups: []
+  hazards:
+  - hazardName: RiverCurrent
+    kind: 0
+    x: 0
+    z: -2.5
+    width: 10.4
+    depth: 1.4
+    strength: 2.6
+    phase: 0
+  pipes:
+  - pipeName: WarpPipe_Left
+    entryX: -2.5
+    entryZ: -2.5
+    exitX: -2.3
+    exitZ: 4.3
+    multiplier: 2
+    travelTime: 0.65

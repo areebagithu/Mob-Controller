@@ -47,6 +47,7 @@ namespace EcoSwarm
         [Header("Dynamic Containers & Stage Backdrops")]
         [SerializeField] private Transform dynamicLevelRoot;
         [SerializeField] private GameObject backdropGreenValley;
+        [SerializeField] private GameObject backdropPastelCourtyard;
         [SerializeField] private GameObject backdropRiverbank;
         [SerializeField] private GameObject backdropIndustrial;
         [SerializeField] private GameObject backdropCitadel;
@@ -107,10 +108,31 @@ namespace EcoSwarm
                 CreateSoldierPickup(level.soldierPickups[i], dynamicLevelRoot);
             }
 
+            var motes = new GameObject("AmbientMotes");
+            motes.transform.SetParent(dynamicLevelRoot, false);
+            motes.transform.position = new Vector3(0f, 2.2f, 1f);
+            motes.AddComponent<AmbientMotes>().Build(level.levelIndex, leafMat);
+
+            if (level.pipes != null)
+            {
+                for (int i = 0; i < level.pipes.Count; i++)
+                {
+                    CreatePipe(level.pipes[i], dynamicLevelRoot);
+                }
+            }
+
+            if (level.hazards != null)
+            {
+                for (int i = 0; i < level.hazards.Count; i++)
+                {
+                    CreateHazard(level.hazards[i], dynamicLevelRoot);
+                }
+            }
+
             if (level.enableTwinOutposts)
             {
-                CreateTwinOutpost(-3.85f, level, dynamicLevelRoot, "EnemyOutpost_Left");
-                CreateTwinOutpost(3.85f, level, dynamicLevelRoot, "EnemyOutpost_Right");
+                CreateTwinOutpost(-2.75f, level, dynamicLevelRoot, "EnemyOutpost_Left");
+                CreateTwinOutpost(2.75f, level, dynamicLevelRoot, "EnemyOutpost_Right");
             }
         }
 
@@ -185,7 +207,8 @@ namespace EcoSwarm
 
         private void SwitchStageBackdrop(int levelIndex)
         {
-            if (backdropGreenValley != null) backdropGreenValley.SetActive(levelIndex <= 2);
+            if (backdropGreenValley != null) backdropGreenValley.SetActive(levelIndex <= 1 || (levelIndex == 2 && backdropPastelCourtyard == null));
+            if (backdropPastelCourtyard != null) backdropPastelCourtyard.SetActive(levelIndex == 2);
             if (backdropRiverbank != null) backdropRiverbank.SetActive(levelIndex == 3);
             if (backdropIndustrial != null) backdropIndustrial.SetActive(levelIndex == 4);
             if (backdropCitadel != null) backdropCitadel.SetActive(levelIndex >= 5);
@@ -302,6 +325,13 @@ namespace EcoSwarm
                     CreateVisualPrim(PrimitiveType.Cube, "WarBanner", root.transform, new Vector3(0f, 0.75f, -spec.depth * 0.46f), Vector3.zero, new Vector3(0.55f, 1.0f, 0.08f), redMat);
                     break;
 
+                case BlockerObstacle.ObstacleCategory.EnemyBlock:
+                    Material crimsonBlock = RuntimeMaterials.Get(new Color(0.86f, 0.14f, 0.20f), redMat, 0.22f);
+                    Material darkTrim = RuntimeMaterials.Get(new Color(0.45f, 0.06f, 0.10f), redMat, 0.15f);
+                    CreateVisualPrim(PrimitiveType.Cube, "EnemyBlockBody", root.transform, new Vector3(0f, 0.05f, 0f), Vector3.zero, new Vector3(spec.width, 1.38f, spec.depth), crimsonBlock);
+                    CreateVisualPrim(PrimitiveType.Cube, "EnemyBlockBase", root.transform, new Vector3(0f, -0.58f, 0f), Vector3.zero, new Vector3(spec.width * 1.05f, 0.16f, spec.depth * 1.05f), darkTrim);
+                    break;
+
                 default:
                     var solid = CreateVisualPrim(PrimitiveType.Cube, "Visual", root.transform, Vector3.zero, Vector3.zero, new Vector3(spec.width, 1.3f, spec.depth), blockerMat);
                     CreateVisualPrim(PrimitiveType.Cube, "TopCap", root.transform, new Vector3(0f, 0.70f, 0f), Vector3.zero, new Vector3(spec.width * 0.96f, 0.14f, spec.depth * 0.96f), spikeMat);
@@ -313,14 +343,20 @@ namespace EcoSwarm
             {
                 var lblObj = new GameObject("StatusLabel");
                 lblObj.transform.SetParent(root.transform, false);
-                float labelY = spec.category == BlockerObstacle.ObstacleCategory.EnemyDefensiveStructure ? 2.15f : 1.05f;
-                lblObj.transform.localPosition = new Vector3(0f, labelY, -0.15f);
-                lblObj.transform.localRotation = Quaternion.Euler(34f, 0f, 0f);
+                float labelY = spec.category == BlockerObstacle.ObstacleCategory.EnemyDefensiveStructure ? 2.15f : (spec.category == BlockerObstacle.ObstacleCategory.EnemyBlock ? 0.35f : 1.05f);
+                float labelZ = spec.category == BlockerObstacle.ObstacleCategory.EnemyBlock ? -(spec.depth * 0.54f) : -0.15f;
+                lblObj.transform.localPosition = new Vector3(0f, labelY, labelZ);
+                lblObj.transform.localRotation = Quaternion.Euler(spec.category == BlockerObstacle.ObstacleCategory.EnemyBlock ? 18f : 34f, 0f, 0f);
                 statusTmp = lblObj.AddComponent<TextMeshPro>();
                 if (labelFont != null) statusTmp.font = labelFont;
-                statusTmp.fontSize = 3.2f;
+                statusTmp.fontSize = spec.category == BlockerObstacle.ObstacleCategory.EnemyBlock ? 6.8f : 3.2f;
                 statusTmp.fontStyle = FontStyles.Bold;
                 statusTmp.alignment = TextAlignmentOptions.Center;
+                if (spec.category == BlockerObstacle.ObstacleCategory.EnemyBlock)
+                {
+                    statusTmp.outlineWidth = 0.22f;
+                    statusTmp.outlineColor = new Color32(36, 4, 8, 245);
+                }
                 statusTmp.color = spec.category switch
                 {
                     BlockerObstacle.ObstacleCategory.RiverCrossing => new Color(0.28f, 0.92f, 1f),
@@ -353,6 +389,7 @@ namespace EcoSwarm
                 obstacle.BindBridgeVisuals(brokenBridgeVis, repairedBridgeVis);
             }
             obstacle.Configure(spec.isMoving, spec.moveSpeed, spec.moveRange, gameManager, feedbackManager, spec.category, resolvedHp, statusTmp, spec.requiredCrowdSize, crowdManager);
+            if (spec.openedByRestore) obstacle.LockUntilRestored();
             return obstacle;
         }
 
@@ -598,6 +635,52 @@ namespace EcoSwarm
 
             var pickup = root.AddComponent<SoldierPickup>();
             pickup.Configure(spec.guardianType, spec.count, config, pool, crowdManager, gameManager, feedbackManager, tmp, vis.transform);
+        }
+
+        private void CreatePipe(LevelData.PipeSpec spec, Transform parent)
+        {
+            var root = new GameObject(string.IsNullOrEmpty(spec.pipeName) ? "RootPipe" : spec.pipeName);
+            root.transform.SetParent(parent, false);
+            Material template = leafMat != null ? leafMat : (trunkMat != null ? trunkMat : blockerMat);
+            Material body = RuntimeMaterials.Get(new Color(0.24f, 0.62f, 0.34f), template);
+            Material band = RuntimeMaterials.Get(new Color(0.98f, 0.78f, 0.25f), template, 0.25f);
+            var pipe = root.AddComponent<MobPipe>();
+            pipe.Configure(
+                new Vector3(spec.entryX, 0f, spec.entryZ),
+                new Vector3(spec.exitX, 0f, spec.exitZ),
+                spec.multiplier > 0 ? spec.multiplier : 2,
+                spec.travelTime > 0f ? spec.travelTime : 0.9f,
+                config,
+                gameManager,
+                feedbackManager,
+                crowdManager,
+                friendlyPool,
+                body,
+                band,
+                labelFont);
+        }
+
+        private void CreateHazard(LevelData.HazardSpec spec, Transform parent)
+        {
+            var root = new GameObject(string.IsNullOrEmpty(spec.hazardName) ? spec.kind.ToString() : spec.hazardName);
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(spec.x, 0f, spec.z);
+            Material template = blockerMat != null ? blockerMat : gateFrameMat;
+
+            LaneHazard hazard = spec.kind switch
+            {
+                LevelData.HazardKind.RiverCurrent => root.AddComponent<RiverCurrentHazard>(),
+                LevelData.HazardKind.FactoryPress => root.AddComponent<FactoryPressHazard>(),
+                _ => root.AddComponent<ToxicPoolHazard>()
+            };
+            float defaultStrength = spec.kind switch
+            {
+                LevelData.HazardKind.RiverCurrent => 3f,
+                LevelData.HazardKind.FactoryPress => 3.2f,
+                _ => 1f
+            };
+            hazard.Setup(gameManager, feedbackManager, spec.width, spec.depth,
+                Mathf.Abs(spec.strength) > 0.001f ? spec.strength : defaultStrength, spec.phase, template);
         }
 
         private static void ApplyLayerIfExists(GameObject target, string layerName)

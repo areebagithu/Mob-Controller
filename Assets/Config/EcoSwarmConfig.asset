@@ -22,6 +22,20 @@ MonoBehaviour:
   guardianDamageToBase: 1
   enemyDamageToPlayer: 1
   laneBoundaryX: 5.2
+  specialGuardianStartShot: 5
+  specialGuardianCadence: 4
+  rockSpeedMultiplier: 0.78
+  rockBonusHP: 2
+  rockBonusDamage: 1
+  waterSpeedMultiplier: 1.08
+  vineSlowMultiplier: 0.42
+  vineSlowDuration: 3
+  vineSlowRadius: 2.4
+  playerChoosesGuardianType: 1
+  rockRechargeSeconds: 6
+  waterRechargeSeconds: 4
+  vineRechargeSeconds: 5
+  specialShotsPerCharge: 5
   initialEnemyDelay: 1.2
   enemySpawnInterval: 2.6
   enemyWaveSize: 3
@@ -32,7 +46,13 @@ MonoBehaviour:
   restoreBonusEnergy: 20
   energyPerEnemyDefeated: 2
   energyPerWin: 60
-  initialPoolSizePerTeam: 80
+  initialPoolSizePerTeam: 120
+  maxCrowdSize: 120
+  crowdFollowStrength: 3.8
+  separationRadius: 0.78
+  separationStrength: 5.2
+  obstacleAvoidDistance: 2.1
+  obstacleAvoidStrength: 9
   cameraShakeDuration: 0.14
   cameraShakeIntensity: 0.16
   hitFlashDuration: 0.08

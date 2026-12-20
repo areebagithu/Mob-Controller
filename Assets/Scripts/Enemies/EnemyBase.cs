@@ -53,6 +53,30 @@ namespace EcoSwarm
         private Vector3 _baseScale;
         private bool _defaultsCached;
 
+        // Lasting shield break: each completed RESTORE gate removes one layer
+        private int _shieldLayersTotal;
+        private int _shieldLayersBroken;
+
+        // Enemy mix & boss (from LevelData)
+        private float _archerShare;
+        private float _heavyShare;
+        private int _bossWaveInterval;
+        private bool _bossAtHalfHealth;
+        private int _bossHP = 40;
+        private bool _bossSpawned;
+        private readonly System.Collections.Generic.List<UnitAgent> _activeBosses = new System.Collections.Generic.List<UnitAgent>(4);
+        private float _bossSlamTimer;
+        private float _bossSlamWindup = -1f;
+        private Vector3 _bossSlamCenter;
+        private GameObject _slamTelegraph;
+        private bool _waveWarningShown;
+        private static readonly Collider[] _slamBuffer = new Collider[96];
+
+        private const float WaveWarningLead = 0.7f;
+        private const float BossSlamInterval = 4f;
+        private const float BossSlamWindupTime = 0.8f;
+        private const float BossSlamRadius = 2.3f;
+
         public int CurrentHP => _currentHP;
         public int MaxHP => _maxHP;
         public bool IsShieldActive => _shieldActive;
@@ -72,6 +96,16 @@ namespace EcoSwarm
             _shieldCooldown = level.bossShieldCooldown;
             _shieldActive = _hasBossShield;
             _shieldTimer = 0f;
+            _shieldLayersTotal = _hasBossShield ? Mathf.Max(1, level.restorationGates != null ? level.restorationGates.Count : 1) : 0;
+            _shieldLayersBroken = 0;
+            _archerShare = Mathf.Clamp01(level.archerShare);
+            _heavyShare = Mathf.Clamp01(level.heavyShare);
+            _bossWaveInterval = Mathf.Max(0, level.bossWaveInterval);
+            _bossAtHalfHealth = level.bossAtHalfHealth;
+            _bossHP = Mathf.Max(8, level.bossHP);
+            _bossSpawned = false;
+            _activeBosses.Clear();
+            _bossSlamWindup = -1f;
             _isCollapsing = false;
             transform.position = _basePosition;
             transform.localScale = _baseScale;
@@ -102,6 +136,35 @@ namespace EcoSwarm
         {
             _isCollapsing = false;
         }
+
+        /// <summary>
+        /// Called by a completed RESTORE gate. Each call permanently removes one shield layer:
+        /// with 2 layers, the first halves the shield-on time and the second destroys the shield for good.
+        /// </summary>
+        public void BreakShieldLayer()
+        {
+            if (!_hasBossShield) return;
+            _shieldLayersBroken = Mathf.Min(_shieldLayersTotal, _shieldLayersBroken + 1);
+
+            if (_shieldLayersBroken >= _shieldLayersTotal)
+            {
+                _hasBossShield = false;
+                _shieldActive = false;
+                feedbackManager?.ShowWorldPopup(transform.position + Vector3.up * 2.6f, "SHIELD DESTROYED!", new Color(0.55f, 1f, 0.6f));
+            }
+            else
+            {
+                _shieldDuration = Mathf.Max(1.5f, _shieldDuration * 0.5f);
+                _shieldActive = false;
+                feedbackManager?.ShowWorldPopup(transform.position + Vector3.up * 2.6f, $"SHIELD {_shieldLayersTotal - _shieldLayersBroken}/{_shieldLayersTotal}", new Color(0.86f, 0.56f, 1f));
+            }
+            _shieldTimer = 0f;
+            UpdateShieldVisual();
+            UpdateWorldHpUI();
+            gameManager?.NotifyBossShieldChanged(false);
+        }
+
+        public int ShieldLayersLeft => _hasBossShield ? _shieldLayersTotal - _shieldLayersBroken : 0;
 
         public void WeakenBossShield()
         {
@@ -179,6 +242,7 @@ namespace EcoSwarm
             _waveTimer = 0f;
             _waveCounter = 0;
             _initialDelayElapsed = false;
+            _waveWarningShown = false;
             UpdateShieldVisual();
             UpdateWorldHpUI();
             SpawnOutpostPatrolSquad();
@@ -192,11 +256,13 @@ namespace EcoSwarm
 
             if (gameManager == null || !gameManager.IsPlaying || config == null || enemyPool == null)
             {
+                if (_slamTelegraph != null && _slamTelegraph.activeSelf) _slamTelegraph.SetActive(false);
                 return;
             }
 
             UpdateWaves();
             UpdateBossShield();
+            UpdateBoss();
         }
 
         private void UpdateBaseVisualPulse()
@@ -269,11 +335,28 @@ namespace EcoSwarm
                 return;
             }
 
+            if (!_waveWarningShown && _waveTimer >= _spawnInterval - WaveWarningLead)
+            {
+                _waveWarningShown = true;
+                ShowWaveWarning();
+            }
+
             if (_waveTimer >= _spawnInterval)
             {
                 _waveTimer -= _spawnInterval;
+                _waveWarningShown = false;
                 SpawnEnemyWave();
             }
+        }
+
+        private void ShowWaveWarning()
+        {
+            // Telegraph: the factory "breathes in" and a WAVE! callout appears over the spawn line
+            _hitFlashTimer = 0.10f;
+            Vector3 origin = spawnLine != null ? spawnLine.position : transform.position + Vector3.back * 1.8f;
+            int nextWave = _waveCounter + 1;
+            string label = nextWave % 3 == 2 ? "SQUAD INCOMING!" : "WAVE!";
+            feedbackManager?.ShowWorldPopup(origin + Vector3.up * 1.6f, label, new Color(1f, 0.45f, 0.35f));
         }
 
         private void UpdateBossShield()
@@ -343,9 +426,16 @@ namespace EcoSwarm
                     else
                     {
                         unit.Initialize(UnitAgent.Team.Enemy, enemyPool, config, gameManager, feedbackManager, 2, 1);
+                        ApplyEnemyKind(unit);
                     }
                     if (spawnedUnits != null) spawnedUnits[i] = unit;
                 }
+            }
+
+            if (_bossWaveInterval > 0 && _waveCounter % _bossWaveInterval == 0 && _activeBosses.Count < 2)
+            {
+                int periodicHp = Mathf.Max(8, Mathf.RoundToInt(_bossHP * 0.65f));
+                SpawnBoss(periodicHp, "BOSS ENEMY!");
             }
 
             if (spawnCommanderSquad && squadCommander != null && spawnedUnits != null)
@@ -360,6 +450,132 @@ namespace EcoSwarm
                     }
                 }
             }
+        }
+
+        private void ApplyEnemyKind(UnitAgent unit)
+        {
+            if (unit == null || config == null) return;
+            float roll = Random.value;
+            if (roll < _heavyShare)
+            {
+                // Heavy Polluter: slow, tough, shoves guardians back
+                unit.ConfigureAsEnemyRole(6, 2, config.enemySpeed * 0.62f, false, new Vector3(1.35f, 1.3f, 1.35f));
+                unit.ConfigureEnemyCombatProfile(1.6f, 1.05f, 5.8f, true);
+                unit.SetBodyTint(new Color(0.42f, 0.36f, 0.40f));
+            }
+            else if (roll < _heavyShare + _archerShare)
+            {
+                // Smog Archer: stops at range and shoots arrows, weak up close
+                unit.ConfigureAsEnemyRole(1, 1, config.enemySpeed * 0.9f, false, new Vector3(0.9f, 1.05f, 0.9f));
+                unit.ConfigureEnemyCombatProfile(5.2f, 1.25f, 7.5f, false);
+                unit.SetBodyTint(new Color(0.95f, 0.62f, 0.22f));
+            }
+        }
+
+        private void UpdateBoss()
+        {
+            if (_bossAtHalfHealth && !_bossSpawned && _maxHP > 0 && _currentHP <= _maxHP / 2)
+            {
+                SpawnBoss(_bossHP, "MEGA BOSS!");
+            }
+
+            for (int i = _activeBosses.Count - 1; i >= 0; i--)
+            {
+                UnitAgent b = _activeBosses[i];
+                if (b == null || b.IsConsumed || b.IsDying || !b.gameObject.activeInHierarchy)
+                {
+                    _activeBosses.RemoveAt(i);
+                    feedbackManager?.ShowWorldPopup(transform.position + Vector3.up * 2.4f, "BOSS DEFEATED!", new Color(0.55f, 1f, 0.6f));
+                }
+            }
+
+            if (_activeBosses.Count == 0)
+            {
+                _bossSlamWindup = -1f;
+                if (_slamTelegraph != null && _slamTelegraph.activeSelf) _slamTelegraph.SetActive(false);
+                return;
+            }
+
+            UnitAgent leadBoss = _activeBosses[0];
+
+            if (_bossSlamWindup >= 0f)
+            {
+                _bossSlamWindup += Time.deltaTime;
+                float t = Mathf.Clamp01(_bossSlamWindup / BossSlamWindupTime);
+                if (_slamTelegraph != null)
+                {
+                    _slamTelegraph.transform.position = _bossSlamCenter + Vector3.up * 0.06f;
+                    float d = BossSlamRadius * 2f * Mathf.Lerp(0.35f, 1f, t);
+                    _slamTelegraph.transform.localScale = new Vector3(d, 0.02f, d);
+                }
+                if (_bossSlamWindup >= BossSlamWindupTime)
+                {
+                    _bossSlamWindup = -1f;
+                    DoBossSlam();
+                }
+                return;
+            }
+
+            _bossSlamTimer += Time.deltaTime;
+            if (_bossSlamTimer >= BossSlamInterval)
+            {
+                _bossSlamTimer = 0f;
+                _bossSlamWindup = 0f;
+                _bossSlamCenter = leadBoss.CachedPosition + Vector3.back * 1.2f;
+                _bossSlamCenter.y = 0f;
+                EnsureSlamTelegraph();
+                _slamTelegraph.SetActive(true);
+            }
+        }
+
+        private void SpawnBoss(int customHp = -1, string callout = "BOSS MOB!")
+        {
+            if (customHp < 0 || customHp == _bossHP) _bossSpawned = true;
+            if (enemyPool == null || config == null) return;
+            int hp = Mathf.Max(8, customHp > 0 ? customHp : _bossHP);
+            Vector3 origin = spawnLine != null ? spawnLine.position : transform.position + Vector3.back * 1.8f;
+            float xOff = Random.Range(-1.4f, 1.4f);
+            GameObject obj = enemyPool.Get(new Vector3(xOff, origin.y, origin.z), Quaternion.Euler(0f, 180f, 0f));
+            if (obj == null || !obj.TryGetComponent<UnitAgent>(out var boss)) return;
+
+            boss.Initialize(UnitAgent.Team.Enemy, enemyPool, config, gameManager, feedbackManager, hp, 3);
+            boss.ConfigureAsEnemyRole(hp, 3, config.enemySpeed * 0.56f, true, new Vector3(2.05f, 2.05f, 2.05f));
+            boss.ConfigureEnemyCombatProfile(2.1f, 1.2f, 6.8f, true);
+            boss.SetBodyTint(new Color(0.88f, 0.14f, 0.36f));
+            _activeBosses.Add(boss);
+            _bossSlamTimer = 1.6f;
+            feedbackManager?.ShowWorldPopup(origin + Vector3.up * 2.2f, callout, new Color(1f, 0.35f, 0.55f));
+            feedbackManager?.OnPlayerDefenseHit(origin, 0);
+        }
+
+        private void EnsureSlamTelegraph()
+        {
+            if (_slamTelegraph != null) return;
+            _slamTelegraph = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            _slamTelegraph.name = "BossSlamTelegraph";
+            Destroy(_slamTelegraph.GetComponent<Collider>());
+            var rend = _slamTelegraph.GetComponent<Renderer>();
+            Material template = baseRenderer != null ? baseRenderer.sharedMaterial : null;
+            Material mat = RuntimeMaterials.Get(new Color(1f, 0.18f, 0.15f), template, 1.2f);
+            if (mat != null) rend.sharedMaterial = mat;
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _slamTelegraph.SetActive(false);
+        }
+
+        private void DoBossSlam()
+        {
+            if (_slamTelegraph != null) _slamTelegraph.SetActive(false);
+            int count = Physics.OverlapSphereNonAlloc(_bossSlamCenter + Vector3.up * 0.5f, BossSlamRadius, _slamBuffer, ~0, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                if (_slamBuffer[i] == null || !_slamBuffer[i].TryGetComponent<UnitAgent>(out var u)) continue;
+                if (u.UnitTeam != UnitAgent.Team.Friendly || u.IsConsumed || u.IsDying) continue;
+                u.TakeClashDamage(u.IsChampion ? 3 : 2);
+                Vector3 away = u.CachedPosition - _bossSlamCenter;
+                away.y = 0f;
+                if (!u.IsDying && away.sqrMagnitude > 0.0001f) u.ApplyExternalPush(away.normalized * 6f, 0.2f);
+            }
+            feedbackManager?.OnRockSmash(_bossSlamCenter);
         }
 
         public bool ApplyDamage(int amount, Vector3 hitPoint, GameObject source)
@@ -440,7 +656,8 @@ namespace EcoSwarm
 
             if (worldHpText != null)
             {
-                worldHpText.text = _isCollapsing ? "LOOTING!" : (_shieldActive ? $"SHIELD! {_currentHP}/{_maxHP}" : $"{_currentHP} / {_maxHP}");
+                string shieldTag = _shieldLayersTotal > 1 ? $"SHIELD {_shieldLayersTotal - _shieldLayersBroken}/{_shieldLayersTotal}! " : "SHIELD! ";
+                worldHpText.text = _isCollapsing ? "LOOTING!" : (_shieldActive ? $"{shieldTag}{_currentHP}/{_maxHP}" : $"{_currentHP} / {_maxHP}");
             }
 
             if (frontHpText != null)

@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: Level_4_FactoryEdge
   m_EditorClassIdentifier: Assembly-CSharp::EcoSwarm.LevelData
   levelIndex: 4
-  levelName: Factory Edge
-  goalSummary: Dodge moving barriers & restore 2 zones
-  groundColor: {r: 0.5, g: 0.52, b: 0.55, a: 1}
-  skyColor: {r: 0.52, g: 0.56, b: 0.64, a: 1}
-  curbBorderColor: {r: 0.36, g: 0.38, b: 0.42, a: 1}
-  enemyBaseTint: {r: 0.42, g: 0.22, b: 0.32, a: 1}
-  sunColor: {r: 0.82, g: 0.86, b: 0.95, a: 1}
-  sunIntensity: 1.35
-  ambientTint: {r: 0.46, g: 0.48, b: 0.56, a: 1}
-  fogColor: {r: 0.54, g: 0.56, b: 0.62, a: 1}
-  fogDensity: 0.013
-  enemyBaseMaxHP: 100
-  initialEnemyDelay: 1.1
-  enemySpawnInterval: 2
-  enemyWaveSize: 4
+  levelName: Coral Bastion
+  goalSummary: Warp around blocks & crush Boss Mobs!
+  groundColor: {r: 0.38, g: 0.44, b: 0.54, a: 1}
+  skyColor: {r: 0.64, g: 0.84, b: 0.98, a: 1}
+  curbBorderColor: {r: 0.94, g: 0.54, b: 0.42, a: 1}
+  enemyBaseTint: {r: 0.86, g: 0.2, b: 0.36, a: 1}
+  sunColor: {r: 1, g: 0.95, b: 0.9, a: 1}
+  sunIntensity: 1.58
+  ambientTint: {r: 0.68, g: 0.72, b: 0.8, a: 1}
+  fogColor: {r: 0.7, g: 0.84, b: 0.96, a: 1}
+  fogDensity: 0.003
+  enemyBaseMaxHP: 128
+  initialEnemyDelay: 0.8
+  enemySpawnInterval: 1.7
+  enemyWaveSize: 8
   targetTimeSeconds: 105
   threeStarTimeSeconds: 80
   winEnergyReward: 90
@@ -36,44 +36,113 @@ MonoBehaviour:
   bossShieldDuration: 8
   bossShieldCooldown: 10
   enableTwinOutposts: 1
-  outpostMaxHP: 18
+  outpostMaxHP: 28
   outpostZ: 9.8
-  outpostSpawnInterval: 4.6
-  outpostWaveSize: 1
+  outpostSpawnInterval: 3.1
+  outpostWaveSize: 2
+  archerShare: 0.25
+  heavyShare: 0.25
+  bossWaveInterval: 3
+  bossAtHalfHealth: 1
+  bossHP: 32
   multiplierGates:
   - labelName: Gate_Add8
     x: 0
-    z: -5.2
+    z: -5.6
     operation: 1
     value: 8
     isMoving: 0
     moveSpeed: 1.6
     moveRange: 1.6
-  - labelName: Gate_x3
-    x: 2.3
-    z: 0.2
+  - labelName: Gate_x3_Mov
+    x: 0
+    z: 1
     operation: 0
     value: 3
-    isMoving: 0
-    moveSpeed: 1.6
-    moveRange: 1.6
+    isMoving: 1
+    moveSpeed: 1.8
+    moveRange: 2
   restorationGates:
-  - gateX: -2.6
-    gateZ: 0.2
-    patchX: -2.8
-    patchZ: 1.9
+  - gateX: 0
+    gateZ: 6.2
+    patchX: 0
+    patchZ: 7.6
     opensBridgeBlocker: 0
   blockers:
-  - blockerName: FactoryBarricade
+  - blockerName: Block_8_C
     x: 0
-    z: 4.8
-    width: 2.6
-    depth: 0.9
-    isMoving: 1
-    moveSpeed: 1.6
-    moveRange: 2
+    z: 3.8
+    width: 2.2
+    depth: 1.2
+    isMoving: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
     openedByRestore: 0
-    category: 3
+    category: 11
+    maxHealth: 8
+    requiredCrowdSize: 0
+  - blockerName: Block_6_L
+    x: -2.8
+    z: 6
+    width: 1.6
+    depth: 1.1
+    isMoving: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
+    openedByRestore: 0
+    category: 11
+    maxHealth: 6
+    requiredCrowdSize: 0
+  - blockerName: Block_6_R
+    x: 2.8
+    z: 6
+    width: 1.6
+    depth: 1.1
+    isMoving: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
+    openedByRestore: 0
+    category: 11
     maxHealth: 6
     requiredCrowdSize: 0
   soldierPickups: []
+  hazards:
+  - hazardName: Press_Left
+    kind: 1
+    x: -1.4
+    z: 6.9
+    width: 2.4
+    depth: 1.3
+    strength: 3
+    phase: 0
+  - hazardName: Press_Right
+    kind: 1
+    x: 1.4
+    z: 6.9
+    width: 2.4
+    depth: 1.3
+    strength: 3
+    phase: 1.5
+  - hazardName: ToxicPool
+    kind: 2
+    x: 0
+    z: -1.8
+    width: 2.2
+    depth: 1.4
+    strength: 1
+    phase: 0
+  pipes:
+  - pipeName: WarpPipe_L
+    entryX: -2.7
+    entryZ: -2.2
+    exitX: -2.5
+    exitZ: 3.6
+    multiplier: 2
+    travelTime: 0.65
+  - pipeName: WarpPipe_R
+    entryX: 2.7
+    entryZ: -2.2
+    exitX: 2.5
+    exitZ: 3.6
+    multiplier: 2
+    travelTime: 0.65

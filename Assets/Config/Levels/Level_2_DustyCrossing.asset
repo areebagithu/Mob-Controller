@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: Level_2_DustyCrossing
   m_EditorClassIdentifier: Assembly-CSharp::EcoSwarm.LevelData
   levelIndex: 2
-  levelName: Dusty Crossing
-  goalSummary: Route around central divider (x2 vs +10)
-  groundColor: {r: 0.8, g: 0.62, b: 0.43, a: 1}
-  skyColor: {r: 0.92, g: 0.76, b: 0.58, a: 1}
-  curbBorderColor: {r: 0.66, g: 0.5, b: 0.36, a: 1}
-  enemyBaseTint: {r: 0.56, g: 0.28, b: 0.2, a: 1}
-  sunColor: {r: 1, g: 0.8, b: 0.52, a: 1}
+  levelName: Pastel Courtyard
+  goalSummary: Smash numbered blocks & Twin Keeps!
+  groundColor: {r: 0.6, g: 0.43, b: 0.35, a: 1}
+  skyColor: {r: 0.64, g: 0.88, b: 0.98, a: 1}
+  curbBorderColor: {r: 0.84, g: 0.78, b: 0.84, a: 1}
+  enemyBaseTint: {r: 0.82, g: 0.16, b: 0.24, a: 1}
+  sunColor: {r: 1, g: 0.96, b: 0.9, a: 1}
   sunIntensity: 1.65
-  ambientTint: {r: 0.68, g: 0.56, b: 0.44, a: 1}
-  fogColor: {r: 0.88, g: 0.72, b: 0.54, a: 1}
-  fogDensity: 0.009
-  enemyBaseMaxHP: 55
-  initialEnemyDelay: 1.4
-  enemySpawnInterval: 2.4
-  enemyWaveSize: 3
+  ambientTint: {r: 0.72, g: 0.76, b: 0.78, a: 1}
+  fogColor: {r: 0.76, g: 0.9, b: 0.98, a: 1}
+  fogDensity: 0.0025
+  enemyBaseMaxHP: 72
+  initialEnemyDelay: 0.9
+  enemySpawnInterval: 1.9
+  enemyWaveSize: 6
   targetTimeSeconds: 75
   threeStarTimeSeconds: 55
   winEnergyReward: 60
@@ -35,53 +35,84 @@ MonoBehaviour:
   hasBossShield: 0
   bossShieldDuration: 8
   bossShieldCooldown: 10
-  enableTwinOutposts: 0
-  outpostMaxHP: 18
-  outpostZ: 9.9
-  outpostSpawnInterval: 4.6
-  outpostWaveSize: 1
+  enableTwinOutposts: 1
+  outpostMaxHP: 24
+  outpostZ: 9.7
+  outpostSpawnInterval: 3.5
+  outpostWaveSize: 2
+  archerShare: 0.15
+  heavyShare: 0.16
+  bossWaveInterval: 4
+  bossAtHalfHealth: 0
+  bossHP: 18
   multiplierGates:
-  - labelName: Gate_x2
-    x: -2.4
-    z: -5
+  - labelName: Gate_x2_L
+    x: -2.3
+    z: -5.6
     operation: 0
     value: 2
     isMoving: 0
     moveSpeed: 1.6
     moveRange: 1.6
-  - labelName: Gate_Add10
-    x: 2.4
-    z: -5
-    operation: 1
-    value: 10
+  - labelName: Gate_x2_R
+    x: 2.3
+    z: -5.6
+    operation: 0
+    value: 2
     isMoving: 0
     moveSpeed: 1.6
     moveRange: 1.6
-  - labelName: Gate_x2_Top
-    x: -1.6
-    z: 4.4
+  - labelName: Gate_x2_Mid
+    x: 0
+    z: -0.6
     operation: 0
     value: 2
     isMoving: 1
-    moveSpeed: 1.4
-    moveRange: 1.4
+    moveSpeed: 1.7
+    moveRange: 2
   restorationGates:
-  - gateX: 2.7
-    gateZ: 4.4
-    patchX: 2.9
-    patchZ: 6.2
+  - gateX: 2.6
+    gateZ: 6.2
+    patchX: 2.7
+    patchZ: 7.6
     opensBridgeBlocker: 0
   blockers:
-  - blockerName: CentralDivider
-    x: 0
-    z: -0.6
-    width: 1.4
-    depth: 1.8
+  - blockerName: Block_6_L
+    x: -2.7
+    z: 3.8
+    width: 1.7
+    depth: 1.2
     isMoving: 0
     moveSpeed: 1.5
     moveRange: 1.8
     openedByRestore: 0
-    category: 0
-    maxHealth: 3
+    category: 11
+    maxHealth: 6
+    requiredCrowdSize: 0
+  - blockerName: Block_4_C
+    x: 0
+    z: 3.8
+    width: 1.7
+    depth: 1.2
+    isMoving: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
+    openedByRestore: 0
+    category: 11
+    maxHealth: 4
+    requiredCrowdSize: 0
+  - blockerName: Block_6_R
+    x: 2.7
+    z: 3.8
+    width: 1.7
+    depth: 1.2
+    isMoving: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
+    openedByRestore: 0
+    category: 11
+    maxHealth: 6
     requiredCrowdSize: 0
   soldierPickups: []
+  hazards: []
+  pipes: []
