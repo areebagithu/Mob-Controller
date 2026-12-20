@@ -148,11 +148,14 @@ namespace EcoSwarm
             {
                 _state = AIState.FollowCommander;
                 Vector3 desiredSlot = cmd.CachedPosition + _commanderOffset;
-                desiredSlot.x = Mathf.Clamp(desiredSlot.x, -laneLimit + 0.35f, laneLimit - 0.35f);
+                if (!_commander.HasPatrolZone && Mathf.Abs(cmd.CachedPosition.x) <= laneLimit + 0.5f)
+                {
+                    desiredSlot.x = Mathf.Clamp(desiredSlot.x, -laneLimit + 0.35f, laneLimit - 0.35f);
+                }
                 Vector3 toSlot = desiredSlot - pos;
                 toSlot.y = 0f;
                 float slotDist = toSlot.magnitude;
-                if (slotDist < 0.25f) return Vector3.back * (effectiveSpeed * 0.85f);
+                if (slotDist < 0.28f) return _commander.HasPatrolZone ? Vector3.zero : Vector3.back * (effectiveSpeed * 0.85f);
                 return toSlot.normalized * effectiveSpeed;
             }
 

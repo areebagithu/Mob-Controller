@@ -84,6 +84,8 @@ namespace EcoSwarm
         private bool _isConsumed;
         private bool _isDying;
         private UnitAgent _currentTarget;
+        private UnitAgent _pendingMeleeTarget;
+        private float _pendingAttackFallbackTimer;
         private int _targetedByCount;
         internal int CombatIndex = -1;
         internal Team CombatListTeam = Team.Friendly;
@@ -141,6 +143,8 @@ namespace EcoSwarm
             _slowMultiplier = 1f;
             _hitReactTimer = 0f;
             _attackLungeTimer = 0f;
+            _pendingMeleeTarget = null;
+            _pendingAttackFallbackTimer = 0f;
             _triggeredGateIds.Clear();
             if (_collider != null) _collider.enabled = true;
         }
@@ -179,9 +183,10 @@ namespace EcoSwarm
                 _obstacleLayerMask = obsLayer >= 0 ? (1 << obsLayer) : 0;
             }
             if (unitIdentity == null) unitIdentity = GetComponent<UnitIdentity>();
-            if (animatorDriver == null) animatorDriver = GetComponent<CharacterAnimatorDriver>();
+            if (animatorDriver == null) animatorDriver = GetComponentInChildren<CharacterAnimatorDriver>(true);
             _enemyAI = GetComponent<EnemyAIController>();
-            _healthBar = GetComponent<UnitHealthBar>() ?? gameObject.AddComponent<UnitHealthBar>();
+            _healthBar = GetComponent<UnitHealthBar>();
+            if (_healthBar == null) _healthBar = gameObject.AddComponent<UnitHealthBar>();
             if (archetype != null && unitIdentity != null) unitIdentity.Configure(archetype);
             CacheVisualDefaults();
         }
@@ -230,6 +235,8 @@ namespace EcoSwarm
             _slowMultiplier = 1f;
             _hitReactTimer = 0f;
             _attackLungeTimer = 0f;
+            _pendingMeleeTarget = null;
+            _pendingAttackFallbackTimer = 0f;
             _targetedByCount = 0;
             ClearTarget();
             _triggeredGateIds.Clear();
@@ -280,7 +287,11 @@ namespace EcoSwarm
                 _enemyAI?.ResetAI();
             }
 
-            if (_healthBar == null) _healthBar = GetComponent<UnitHealthBar>() ?? gameObject.AddComponent<UnitHealthBar>();
+            if (_healthBar == null)
+            {
+                _healthBar = GetComponent<UnitHealthBar>();
+                if (_healthBar == null) _healthBar = gameObject.AddComponent<UnitHealthBar>();
+            }
             bool isLeader = (archetype != null && archetype.isBoss) || (_enemyAI != null && _enemyAI.IsCommander);
             _healthBar.Configure(team == Team.Friendly, isLeader || isChampion, (archetype != null && archetype.isBoss) ? 2.4f : 1.65f);
             _healthBar.UpdateHealth(_hp, _maxHP);
@@ -407,11 +418,35 @@ namespace EcoSwarm
             return false;
         }
 
+        public void TriggerVaultJump()
+        {
+            animatorDriver?.TriggerJump();
+        }
+
+        public void HandleAnimationAttackImpact()
+        {
+            if (_isConsumed || _isDying || _pendingMeleeTarget == null) return;
+            UnitAgent target = _pendingMeleeTarget;
+            _pendingMeleeTarget = null;
+            _pendingAttackFallbackTimer = 0f;
+            DeliverMeleeHit(target);
+        }
+
+        public void HandleAnimationDefeatComplete()
+        {
+            if (_isDying && !_isConsumed)
+            {
+                Consume();
+            }
+        }
+
         private void BeginDeath()
         {
             if (_isDying || _isConsumed) return;
             _isDying = true;
             _deathTimer = 0f;
+            _pendingMeleeTarget = null;
+            _pendingAttackFallbackTimer = 0f;
             if (_collider != null) _collider.enabled = false;
             if (_rb != null) _rb.linearVelocity = Vector3.zero;
             ClearTarget();
@@ -449,16 +484,19 @@ namespace EcoSwarm
 
         private void Update()
         {
+            bool hasAnimCtrl = animatorDriver != null && animatorDriver.IsControllerReady;
+
             if (_isDying)
             {
                 _deathTimer += Time.deltaTime;
-                float t = Mathf.Clamp01(_deathTimer / 0.24f);
-                if (visualRoot != null)
+                if (!hasAnimCtrl && visualRoot != null)
                 {
+                    float t = Mathf.Clamp01(_deathTimer / 0.24f);
                     visualRoot.localRotation = Quaternion.Euler(-84f * t, 0f, 0f);
                     visualRoot.localScale = _defaultVisualLocalScale * Mathf.Lerp(1f, 0.35f, t);
                 }
-                if (_deathTimer >= 0.24f) Consume();
+                float maxDeathWait = hasAnimCtrl ? 0.34f : 0.24f;
+                if (_deathTimer >= maxDeathWait) Consume();
                 return;
             }
 
@@ -485,13 +523,23 @@ namespace EcoSwarm
                 _attackLungeTimer -= Time.deltaTime;
             }
 
-            if (_isConsumed || _gameManager == null || !_gameManager.IsPlaying)
+            bool surgeActive = team == Team.Friendly && _gameManager != null && _gameManager.IsVictorySurge;
+            if (_isConsumed || _gameManager == null || (!_gameManager.IsPlaying && !surgeActive))
             {
                 animatorDriver?.UpdateLocomotion(0f, false);
                 return;
             }
 
-            TickCombat();
+            if (_pendingAttackFallbackTimer > 0f)
+            {
+                _pendingAttackFallbackTimer -= Time.deltaTime;
+                if (_pendingAttackFallbackTimer <= 0f && _pendingMeleeTarget != null)
+                {
+                    HandleAnimationAttackImpact();
+                }
+            }
+
+            if (!surgeActive) TickCombat();
 
             float currentSpeed = _rb != null ? _rb.linearVelocity.magnitude : _moveSpeed * _slowMultiplier;
             bool inCombat = _currentTarget != null;
@@ -507,16 +555,29 @@ namespace EcoSwarm
             if (_animTime < spawnPopDuration)
             {
                 float t = Mathf.Clamp01(_animTime / spawnPopDuration);
-                float pop = Mathf.Lerp(0.35f, 1.06f, t);
+                float overshoot = Mathf.Sin(t * Mathf.PI) * 0.20f;
+                float pop = Mathf.Lerp(0.28f, 1.0f, t) + overshoot;
                 visualRoot.localScale = _defaultVisualLocalScale * pop;
             }
             else if (_hitReactTimer > 0f)
             {
                 visualRoot.localScale = new Vector3(_defaultVisualLocalScale.x * 1.14f, _defaultVisualLocalScale.y * 0.86f, _defaultVisualLocalScale.z * 1.14f);
             }
+            else if (_isChampion)
+            {
+                float auraPulse = 1f + Mathf.Sin(_animTime * 6.5f) * 0.045f;
+                visualRoot.localScale = _defaultVisualLocalScale * auraPulse;
+            }
             else
             {
                 visualRoot.localScale = _defaultVisualLocalScale;
+            }
+
+            if (hasAnimCtrl)
+            {
+                visualRoot.localPosition = _defaultVisualLocalPos;
+                visualRoot.localRotation = Quaternion.identity;
+                return;
             }
 
             float phase = (_animTime * walkCycleSpeed * _slowMultiplier) + _animPhaseOffset;
@@ -587,6 +648,21 @@ namespace EcoSwarm
                 return;
             }
 
+            if (animatorDriver != null && animatorDriver.IsControllerReady)
+            {
+                // Damage lands cleanly at the Punch / Jab AnimationEvent impact frame
+                _pendingMeleeTarget = target;
+                _pendingAttackFallbackTimer = 0.20f;
+            }
+            else
+            {
+                DeliverMeleeHit(target);
+            }
+        }
+
+        private void DeliverMeleeHit(UnitAgent target)
+        {
+            if (target == null || target.IsConsumed || target.IsDying) return;
             Vector3 midpoint = (CachedPosition + target.CachedPosition) * 0.5f;
             if (team == Team.Friendly)
             {
@@ -611,9 +687,19 @@ namespace EcoSwarm
 
         private void FixedUpdate()
         {
-            if (_isConsumed || _isDying || _gameManager == null || !_gameManager.IsPlaying)
+            bool surgeActive = team == Team.Friendly && _gameManager != null && _gameManager.IsVictorySurge;
+            if (_isConsumed || _isDying || _gameManager == null || (!_gameManager.IsPlaying && !surgeActive))
             {
                 _rb.linearVelocity = Vector3.zero;
+                return;
+            }
+
+            if (surgeActive)
+            {
+                Vector3 toBase = new Vector3(0f, _rb.position.y, 12.2f) - _rb.position;
+                toBase.y = 0f;
+                Vector3 dir = toBase.sqrMagnitude > 0.01f ? toBase.normalized : Vector3.forward;
+                _rb.linearVelocity = dir * (_moveSpeed * 1.85f);
                 return;
             }
 

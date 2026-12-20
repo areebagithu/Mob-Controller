@@ -66,6 +66,13 @@ namespace EcoSwarm
         public string goalSummary = "Capture the pollution outpost";
         public Color groundColor = new Color(0.76f, 0.71f, 0.54f);
         public Color skyColor = new Color(0.70f, 0.86f, 0.94f);
+        public Color curbBorderColor = new Color(0.68f, 0.67f, 0.63f);
+        public Color enemyBaseTint = new Color(0f, 0f, 0f, 0f);
+        public Color sunColor = new Color(1.0f, 0.95f, 0.84f);
+        public float sunIntensity = 1.55f;
+        public Color ambientTint = new Color(0.62f, 0.68f, 0.72f);
+        public Color fogColor = new Color(0.72f, 0.86f, 0.92f);
+        public float fogDensity = 0.008f;
 
         [Header("Difficulty & Rewards")]
         public int enemyBaseMaxHP = 35;
@@ -77,10 +84,15 @@ namespace EcoSwarm
         public int winEnergyReward = 45;
         public int loseParticipationEnergy = 10;
 
-        [Header("Boss Shield (Level 5 Twist)")]
+        [Header("Boss Shield & Twin Outposts (Levels 4-5)")]
         public bool hasBossShield = false;
         public float bossShieldDuration = 8f;
         public float bossShieldCooldown = 10f;
+        public bool enableTwinOutposts = false;
+        public int outpostMaxHP = 18;
+        public float outpostZ = 9.9f;
+        public float outpostSpawnInterval = 4.6f;
+        public int outpostWaveSize = 1;
 
         [Header("Level Layout")]
         public List<GateSpec> multiplierGates = new List<GateSpec>();

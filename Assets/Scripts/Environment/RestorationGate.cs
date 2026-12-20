@@ -34,6 +34,8 @@ namespace EcoSwarm
         private int _requiredUnits = 10;
         private int _bonusEnergy = 20;
         private bool _isRestored;
+        private float _pulseTimer;
+        private Vector3 _baseScale = Vector3.one;
         private Vector3[] _sproutTargetScales;
 
         public void Configure(
@@ -62,9 +64,25 @@ namespace EcoSwarm
 
         private void Awake()
         {
+            _baseScale = transform.localScale;
             ApplyUpgradeValues();
             InitVisuals();
             RefreshLabel();
+        }
+
+        private void Update()
+        {
+            if (_pulseTimer > 0f)
+            {
+                _pulseTimer = Mathf.Max(0f, _pulseTimer - Time.deltaTime);
+                float t = _pulseTimer / 0.14f;
+                float swell = Mathf.Sin(t * Mathf.PI) * 0.09f;
+                transform.localScale = _baseScale * (1f + swell);
+            }
+            else if (transform.localScale != _baseScale)
+            {
+                transform.localScale = _baseScale;
+            }
         }
 
         private void ApplyUpgradeValues()
@@ -116,6 +134,12 @@ namespace EcoSwarm
 
             unit.Consume();
             _absorbedCount++;
+            _pulseTimer = 0.14f;
+            if (gateRenderer != null)
+            {
+                float progress = Mathf.Clamp01((float)_absorbedCount / Mathf.Max(1, _requiredUnits));
+                MaterialTintUtility.SetColor(gateRenderer, Color.Lerp(gatePendingColor, gateRestoredColor, progress * 0.85f));
+            }
             RefreshLabel();
 
             feedbackManager?.OnRestoreProgress(transform.position + Vector3.up * 0.8f, _absorbedCount, _requiredUnits);

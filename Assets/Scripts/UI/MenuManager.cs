@@ -31,33 +31,65 @@ namespace EcoSwarm
 
         [Header("Splash UI")]
         [SerializeField] private Button splashContinueButton;
+        [SerializeField] private Slider splashProgressSlider;
 
-        [Header("Main Menu UI")]
+        [Header("Main Menu & Star Chest UI")]
         [SerializeField] private TMP_Text menuEnergyText;
+        [SerializeField] private UIAnimatedCounter menuEnergyCounter;
+        [SerializeField] private TMP_Text menuStarsText;
         [SerializeField] private TMP_Text menuTierText;
+        [SerializeField] private TMP_Text currentLevelBadgeText;
         [SerializeField] private Button playLevelsButton;
         [SerializeField] private Button quickPlayButton;
         [SerializeField] private Button openShopButton;
+        [SerializeField] private Button dailyRewardsButton;
+        [SerializeField] private Button titanButton;
+        [SerializeField] private GameObject shopBadgeDot;
         [SerializeField] private Button openSettingsButton;
+        [SerializeField] private Button starChestButton;
+        [SerializeField] private Slider starChestSlider;
+        [SerializeField] private TMP_Text starChestText;
 
         [Header("Level Select UI (5 Slots)")]
+        [SerializeField] private TMP_Text levelSelectEnergyText;
+        [SerializeField] private UIAnimatedCounter levelSelectEnergyCounter;
+        [SerializeField] private TMP_Text levelSelectTotalStarsText;
         [SerializeField] private Button[] levelButtons;
         [SerializeField] private TMP_Text[] levelButtonLabels;
+        [SerializeField] private TMP_Text[] levelBadgeTexts;
+        [SerializeField] private TMP_Text[] levelSubTexts;
+        [SerializeField] private TMP_Text[] levelBestTexts;
+        [SerializeField] private Image[] levelCardStarImages;
+        [SerializeField] private Sprite starGoldSprite;
+        [SerializeField] private Sprite starEmptySprite;
+        [SerializeField] private GameObject[] levelLockIcons;
+        [SerializeField] private GameObject[] levelPlayBadges;
         [SerializeField] private Button levelSelectBackButton;
 
         [Header("Shop UI (4 Upgrade Slots)")]
         [SerializeField] private TMP_Text shopEnergyText;
+        [SerializeField] private UIAnimatedCounter shopEnergyCounter;
         [SerializeField] private TMP_Text shopEvolutionText;
         [SerializeField] private TMP_Text[] upgradeTitleTexts;
         [SerializeField] private TMP_Text[] upgradeDetailTexts;
+        [SerializeField] private Slider[] upgradeProgressSliders;
         [SerializeField] private Button[] upgradeBuyButtons;
         [SerializeField] private TMP_Text[] upgradeCostTexts;
         [SerializeField] private Button shopBackButton;
+
+        [Header("Celebration & Coin Effects")]
+        [SerializeField] private UICoinBurstEffect menuCoinBurst;
+        [SerializeField] private RectTransform menuCurrencyTarget;
+        [SerializeField] private UICoinBurstEffect shopCoinBurst;
+        [SerializeField] private RectTransform shopCurrencyTarget;
 
         [Header("Settings UI")]
         [SerializeField] private Slider masterSlider;
         [SerializeField] private Slider musicSlider;
         [SerializeField] private Slider sfxSlider;
+        [SerializeField] private Toggle musicToggle;
+        [SerializeField] private Toggle sfxToggle;
+        [SerializeField] private Toggle vibrationToggle;
         [SerializeField] private Button resetSaveButton;
         [SerializeField] private Button settingsBackButton;
 
@@ -110,7 +142,17 @@ namespace EcoSwarm
 
         private IEnumerator AutoAdvanceSplash()
         {
-            yield return new WaitForSeconds(1.4f);
+            const float splashDuration = 1.4f;
+            float elapsed = 0f;
+            while (elapsed < splashDuration)
+            {
+                elapsed += Time.deltaTime;
+                if (splashProgressSlider != null)
+                {
+                    splashProgressSlider.value = Mathf.Clamp01(elapsed / splashDuration);
+                }
+                yield return null;
+            }
             if (splashPanel != null && splashPanel.activeSelf)
             {
                 ShowMainMenu();
@@ -124,30 +166,29 @@ namespace EcoSwarm
 
         public void ShowMainMenu()
         {
-            feedbackManager?.PlayUiClick();
+            UIAudioManager.Instance?.PlayNav();
             RefreshAllUI();
-            SetPreviewPosition(new Vector3(0f, 1.95f, 0f));
-            SetActivePanel(mainMenuPanel, true);
+            SetActivePanel(mainMenuPanel, false);
         }
 
         public void ShowLevelSelect()
         {
-            feedbackManager?.PlayUiClick();
+            UIAudioManager.Instance?.PlayNav();
             RefreshLevelSelectUI();
             SetActivePanel(levelSelectPanel, false);
         }
 
         public void ShowShop()
         {
-            feedbackManager?.PlayUiClick();
+            UIAudioManager.Instance?.PlayNav();
             RefreshShopUI();
-            SetPreviewPosition(new Vector3(0f, 2.55f, 0f));
+            SetPreviewPosition(new Vector3(0f, 3.05f, 0f));
             SetActivePanel(shopPanel, true);
         }
 
         public void ShowSettings()
         {
-            feedbackManager?.PlayUiClick();
+            UIAudioManager.Instance?.PlayNav();
             SyncSettingsSliders();
             SetActivePanel(settingsPanel, false);
         }
@@ -155,7 +196,7 @@ namespace EcoSwarm
         public void LaunchLevel(int levelIndex)
         {
             Time.timeScale = 1f;
-            feedbackManager?.PlayUiClick();
+            UIAudioManager.Instance?.PlayLevelSelect();
             int maxLvl = levels != null && levels.Length > 0 ? levels.Length : Mathf.Max(5, GameSession.TotalLevels);
             GameSession.SelectedLevelIndex = Mathf.Clamp(levelIndex, 1, maxLvl);
             SceneManager.LoadScene("Gameplay");
@@ -176,13 +217,24 @@ namespace EcoSwarm
 
             if (currentLv >= upg.maxLevel) return;
             int cost = upg.CostAt(currentLv);
-            if (data.totalEnergy < cost) return;
+            if (data.totalEnergy < cost)
+            {
+                UIAudioManager.Instance?.PlayLocked();
+                return;
+            }
 
             data.totalEnergy -= cost;
             data.upgradeLevels[slotIndex] = currentLv + 1;
             SaveSystem.Save();
 
-            feedbackManager?.PlayUpgradePurchase();
+            if (UIAudioManager.Instance != null) UIAudioManager.Instance.PlayUpgrade();
+            else feedbackManager?.PlayUpgradePurchase();
+
+            if (shopCoinBurst != null && upgradeBuyButtons != null && slotIndex < upgradeBuyButtons.Length && upgradeBuyButtons[slotIndex] != null)
+            {
+                Vector2 localPos = shopCoinBurst.transform.InverseTransformPoint(upgradeBuyButtons[slotIndex].transform.position);
+                shopCoinBurst.BurstConfetti(localPos, 14);
+            }
             RefreshAllUI();
         }
 
@@ -217,17 +269,110 @@ namespace EcoSwarm
                 ? previewCannon.GetTierDisplayName(totalLv)
                 : $"Upgrade Total: {totalLv}";
 
-            if (menuEnergyText != null) menuEnergyText.text = $"ENERGY: {data.totalEnergy}";
+            if (menuEnergyCounter != null) menuEnergyCounter.SetValue(data.totalEnergy);
+            else if (menuEnergyText != null) menuEnergyText.text = $"{data.totalEnergy:N0}";
+            if (menuStarsText != null)
+            {
+                menuStarsText.text = SaveSystem.GetTotalStars().ToString();
+            }
             if (menuTierText != null) menuTierText.text = tierName;
+            if (currentLevelBadgeText != null)
+            {
+                int nextIdx = Mathf.Clamp(data.highestUnlockedLevel, 1, levels != null && levels.Length > 0 ? levels.Length : 5);
+                string nextTitle = (levels != null && nextIdx - 1 < levels.Length && levels[nextIdx - 1] != null)
+                    ? levels[nextIdx - 1].levelName
+                    : $"Stage {nextIdx}";
+                currentLevelBadgeText.text = $"STAGE {nextIdx}: {nextTitle.ToUpper()}";
+            }
+            RefreshStarChestUI();
 
             RefreshLevelSelectUI();
             RefreshShopUI();
         }
 
+        private void RefreshStarChestUI()
+        {
+            int stars = SaveSystem.GetTotalStars();
+            int nextThreshold = SaveSystem.GetNextStarChestThreshold();
+            bool canClaim = SaveSystem.CanClaimStarChest();
+
+            if (starChestButton != null) starChestButton.interactable = canClaim;
+
+            if (nextThreshold < 0)
+            {
+                if (starChestSlider != null) { starChestSlider.maxValue = 15; starChestSlider.value = stars; }
+                if (starChestText != null) starChestText.text = $"ALL CHESTS OPENED ({stars}/15 ★)";
+                return;
+            }
+
+            int prevThreshold = Mathf.Max(0, nextThreshold - 3);
+            if (starChestSlider != null)
+            {
+                starChestSlider.minValue = prevThreshold;
+                starChestSlider.maxValue = nextThreshold;
+                starChestSlider.value = Mathf.Clamp(stars, prevThreshold, nextThreshold);
+            }
+            if (starChestText != null)
+            {
+                int reward = SaveSystem.GetNextStarChestReward();
+                starChestText.text = canClaim
+                    ? $"TAP STAR CHEST! (+{reward} COINS)"
+                    : $"STAR CHEST {stars}/{nextThreshold}  •  +{reward} COINS";
+            }
+        }
+
+        public void ClaimStarChest()
+        {
+            int reward = SaveSystem.TryClaimStarChest();
+            if (reward <= 0) return;
+            UIAudioManager.Instance?.PlayRewardConfirm();
+            if (menuCoinBurst != null && starChestButton != null && menuCurrencyTarget != null)
+            {
+                menuCoinBurst.FlyCoinsToTarget(starChestButton.GetComponent<RectTransform>(), menuCurrencyTarget, 10);
+            }
+            RefreshAllUI();
+        }
+
+        public void ClaimDailyOrStart()
+        {
+            int starReward = SaveSystem.TryClaimStarChest();
+            if (starReward > 0)
+            {
+                UIAudioManager.Instance?.PlayRewardConfirm();
+                if (menuCoinBurst != null && dailyRewardsButton != null && menuCurrencyTarget != null)
+                {
+                    menuCoinBurst.FlyCoinsToTarget(dailyRewardsButton.GetComponent<RectTransform>(), menuCurrencyTarget, 10);
+                }
+                RefreshAllUI();
+                return;
+            }
+
+            if (!SaveSystem.Data.dailyBonusClaimed)
+            {
+                SaveSystem.Data.dailyBonusClaimed = true;
+                SaveSystem.Data.totalEnergy += 100;
+                SaveSystem.Save();
+                UIAudioManager.Instance?.PlayRewardConfirm();
+                if (menuCoinBurst != null && dailyRewardsButton != null && menuCurrencyTarget != null)
+                {
+                    menuCoinBurst.FlyCoinsToTarget(dailyRewardsButton.GetComponent<RectTransform>(), menuCurrencyTarget, 10);
+                }
+                RefreshAllUI();
+                return;
+            }
+
+            QuickPlay();
+        }
+
         private void RefreshLevelSelectUI()
         {
-            if (levelButtons == null || levels == null) return;
             SaveData data = SaveSystem.Data;
+            int maxStars = (levels != null && levels.Length > 0 ? levels.Length : 5) * 3;
+            if (levelSelectEnergyCounter != null) levelSelectEnergyCounter.SetValue(data.totalEnergy);
+            else if (levelSelectEnergyText != null) levelSelectEnergyText.text = $"{data.totalEnergy:N0}";
+            if (levelSelectTotalStarsText != null) levelSelectTotalStarsText.text = $"{SaveSystem.GetTotalStars()} / {maxStars}";
+
+            if (levelButtons == null || levels == null) return;
 
             for (int i = 0; i < levelButtons.Length; i++)
             {
@@ -242,14 +387,58 @@ namespace EcoSwarm
                     levelButtons[i].interactable = unlocked;
                 }
 
+                string title = hasData ? levels[i].levelName : $"Level {levelNum}";
+                string goal = hasData ? levels[i].goalSummary : "";
+
+                if (levelBadgeTexts != null && i < levelBadgeTexts.Length && levelBadgeTexts[i] != null)
+                {
+                    levelBadgeTexts[i].text = levelNum == 5 ? "BOSS" : levelNum.ToString();
+                }
+
+                bool hasStructuredSub = levelSubTexts != null && i < levelSubTexts.Length && levelSubTexts[i] != null;
                 if (levelButtonLabels != null && i < levelButtonLabels.Length && levelButtonLabels[i] != null)
                 {
-                    string title = hasData ? levels[i].levelName : $"Level {levelNum}";
-                    string goal = hasData ? levels[i].goalSummary : "";
-                    string starLabel = $"STARS: {stars}/3";
-                    levelButtonLabels[i].text = unlocked
-                        ? $"LEVEL {levelNum}: {title}\n{goal}\n{starLabel}   |   BEST: {bestScore}"
-                        : $"LEVEL {levelNum}: {title}  [LOCKED]\nComplete Level {levelNum - 1} to unlock";
+                    levelButtonLabels[i].text = hasStructuredSub
+                        ? $"STAGE {levelNum}: {title.ToUpper()}"
+                        : (unlocked
+                            ? $"LEVEL {levelNum}: {title}\n{goal}\nSTARS: {stars}/3   |   BEST: {bestScore}"
+                            : $"LEVEL {levelNum}: {title}  [LOCKED]\nComplete Level {levelNum - 1} to unlock");
+                }
+
+                if (hasStructuredSub)
+                {
+                    levelSubTexts[i].text = unlocked ? goal : $"Clear Stage {levelNum - 1} to unlock";
+                }
+
+                if (levelBestTexts != null && i < levelBestTexts.Length && levelBestTexts[i] != null)
+                {
+                    levelBestTexts[i].text = unlocked ? (bestScore > 0 ? $"BEST {bestScore:N0}" : "READY") : "LOCKED";
+                }
+
+                if (levelCardStarImages != null && levelCardStarImages.Length >= (i + 1) * 3)
+                {
+                    for (int s = 0; s < 3; s++)
+                    {
+                        var img = levelCardStarImages[i * 3 + s];
+                        if (img == null) continue;
+                        bool earned = unlocked && s < stars;
+                        if (starGoldSprite != null && starEmptySprite != null)
+                        {
+                            img.sprite = earned ? starGoldSprite : starEmptySprite;
+                        }
+                        img.color = unlocked
+                            ? (earned ? Color.white : new Color(0.75f, 0.78f, 0.84f, 0.65f))
+                            : new Color(0.45f, 0.48f, 0.54f, 0.45f);
+                    }
+                }
+
+                if (levelLockIcons != null && i < levelLockIcons.Length && levelLockIcons[i] != null)
+                {
+                    levelLockIcons[i].SetActive(!unlocked);
+                }
+                if (levelPlayBadges != null && i < levelPlayBadges.Length && levelPlayBadges[i] != null)
+                {
+                    levelPlayBadges[i].SetActive(unlocked);
                 }
             }
         }
@@ -259,38 +448,55 @@ namespace EcoSwarm
             SaveData data = SaveSystem.Data;
             int totalLv = SaveSystem.GetTotalUpgradeLevel();
 
-            if (shopEnergyText != null) shopEnergyText.text = $"ENERGY: {data.totalEnergy}";
+            if (shopEnergyCounter != null) shopEnergyCounter.SetValue(data.totalEnergy);
+            else if (shopEnergyText != null) shopEnergyText.text = $"{data.totalEnergy:N0}";
             if (shopEvolutionText != null && previewCannon != null)
             {
-                shopEvolutionText.text = $"{previewCannon.GetTierDisplayName(totalLv)}  (Total Lv {totalLv})";
+                shopEvolutionText.text = $"{previewCannon.GetTierDisplayName(totalLv)}  •  Total Lv {totalLv}";
             }
 
-            if (upgrades == null || upgradeBuyButtons == null) return;
-
-            for (int i = 0; i < upgrades.Length && i < upgradeBuyButtons.Length; i++)
+            bool anyAffordable = false;
+            if (upgrades != null && upgradeBuyButtons != null)
             {
-                UpgradeData upg = upgrades[i];
-                int lv = data.upgradeLevels[i];
-                bool maxed = lv >= upg.maxLevel;
-                int cost = upg.CostAt(lv);
-                bool canAfford = !maxed && data.totalEnergy >= cost;
+                for (int i = 0; i < upgrades.Length && i < upgradeBuyButtons.Length; i++)
+                {
+                    UpgradeData upg = upgrades[i];
+                    int lv = data.upgradeLevels[i];
+                    bool maxed = lv >= upg.maxLevel;
+                    int cost = upg.CostAt(lv);
+                    bool canAfford = !maxed && data.totalEnergy >= cost;
+                    if (canAfford) anyAffordable = true;
 
-                if (upgradeTitleTexts != null && i < upgradeTitleTexts.Length && upgradeTitleTexts[i] != null)
-                {
-                    upgradeTitleTexts[i].text = $"{upg.upgradeName}  [Lv {lv}/{upg.maxLevel}]";
+                    if (upgradeTitleTexts != null && i < upgradeTitleTexts.Length && upgradeTitleTexts[i] != null)
+                    {
+                        upgradeTitleTexts[i].text = upg.upgradeName.ToUpper();
+                    }
+                    if (upgradeDetailTexts != null && i < upgradeDetailTexts.Length && upgradeDetailTexts[i] != null)
+                    {
+                        string statPreview = maxed
+                            ? $"MAXED: +{upg.ValueAt(lv):0.#}"
+                            : $"Lv {lv}/{upg.maxLevel}  •  +{upg.ValueAt(lv):0.#} -> +{upg.ValueAt(lv + 1):0.#}";
+                        upgradeDetailTexts[i].text = $"{upg.description}\n<color=#8FF7A8>{statPreview}</color>";
+                    }
+                    if (upgradeProgressSliders != null && i < upgradeProgressSliders.Length && upgradeProgressSliders[i] != null)
+                    {
+                        upgradeProgressSliders[i].maxValue = Mathf.Max(1, upg.maxLevel);
+                        upgradeProgressSliders[i].value = lv;
+                    }
+                    if (upgradeCostTexts != null && i < upgradeCostTexts.Length && upgradeCostTexts[i] != null)
+                    {
+                        upgradeCostTexts[i].text = maxed ? "MAXED" : $"{cost:N0}";
+                    }
+                    if (upgradeBuyButtons[i] != null)
+                    {
+                        upgradeBuyButtons[i].interactable = canAfford;
+                    }
                 }
-                if (upgradeDetailTexts != null && i < upgradeDetailTexts.Length && upgradeDetailTexts[i] != null)
-                {
-                    upgradeDetailTexts[i].text = $"{upg.description}  (Current: +{upg.ValueAt(lv):0.#})";
-                }
-                if (upgradeCostTexts != null && i < upgradeCostTexts.Length && upgradeCostTexts[i] != null)
-                {
-                    upgradeCostTexts[i].text = maxed ? "MAXED" : $"BUY\n{cost}";
-                }
-                if (upgradeBuyButtons[i] != null)
-                {
-                    upgradeBuyButtons[i].interactable = canAfford;
-                }
+            }
+
+            if (shopBadgeDot != null)
+            {
+                shopBadgeDot.SetActive(anyAffordable);
             }
         }
 
@@ -300,6 +506,9 @@ namespace EcoSwarm
             if (masterSlider != null) masterSlider.SetValueWithoutNotify(data.masterVolume);
             if (musicSlider != null) musicSlider.SetValueWithoutNotify(data.musicVolume);
             if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(data.sfxVolume);
+            if (musicToggle != null) musicToggle.SetIsOnWithoutNotify(data.musicEnabled);
+            if (sfxToggle != null) sfxToggle.SetIsOnWithoutNotify(data.sfxEnabled);
+            if (vibrationToggle != null) vibrationToggle.SetIsOnWithoutNotify(data.vibrationEnabled);
         }
 
         private void SetActivePanel(GameObject target, bool show3DPreview)
@@ -318,11 +527,14 @@ namespace EcoSwarm
             if (playLevelsButton != null) playLevelsButton.onClick.AddListener(ShowLevelSelect);
             if (quickPlayButton != null) quickPlayButton.onClick.AddListener(QuickPlay);
             if (openShopButton != null) openShopButton.onClick.AddListener(ShowShop);
+            if (dailyRewardsButton != null) dailyRewardsButton.onClick.AddListener(ClaimDailyOrStart);
+            if (titanButton != null) titanButton.onClick.AddListener(ShowShop);
             if (openSettingsButton != null) openSettingsButton.onClick.AddListener(ShowSettings);
             if (levelSelectBackButton != null) levelSelectBackButton.onClick.AddListener(ShowMainMenu);
             if (shopBackButton != null) shopBackButton.onClick.AddListener(ShowMainMenu);
             if (settingsBackButton != null) settingsBackButton.onClick.AddListener(ShowMainMenu);
             if (resetSaveButton != null) resetSaveButton.onClick.AddListener(ResetSaveData);
+            if (starChestButton != null) starChestButton.onClick.AddListener(ClaimStarChest);
 
             if (levelButtons != null)
             {
@@ -348,6 +560,7 @@ namespace EcoSwarm
                 {
                     SaveSystem.Data.masterVolume = v;
                     feedbackManager?.SetMixerVolume("MasterVolume", v);
+                    UIAudioManager.Instance?.ApplySavedAudioSettings();
                     SaveSystem.Save();
                 });
             }
@@ -356,7 +569,8 @@ namespace EcoSwarm
                 musicSlider.onValueChanged.AddListener(v =>
                 {
                     SaveSystem.Data.musicVolume = v;
-                    feedbackManager?.SetMixerVolume("MusicVolume", v);
+                    feedbackManager?.ApplySavedVolumes();
+                    UIAudioManager.Instance?.ApplySavedAudioSettings();
                     SaveSystem.Save();
                 });
             }
@@ -365,7 +579,38 @@ namespace EcoSwarm
                 sfxSlider.onValueChanged.AddListener(v =>
                 {
                     SaveSystem.Data.sfxVolume = v;
-                    feedbackManager?.SetMixerVolume("SFXVolume", v);
+                    feedbackManager?.ApplySavedVolumes();
+                    UIAudioManager.Instance?.ApplySavedAudioSettings();
+                    SaveSystem.Save();
+                });
+            }
+            if (musicToggle != null)
+            {
+                musicToggle.onValueChanged.AddListener(isOn =>
+                {
+                    SaveSystem.Data.musicEnabled = isOn;
+                    feedbackManager?.ApplySavedVolumes();
+                    feedbackManager?.PlayUiClick();
+                    SaveSystem.Save();
+                });
+            }
+            if (sfxToggle != null)
+            {
+                sfxToggle.onValueChanged.AddListener(isOn =>
+                {
+                    SaveSystem.Data.sfxEnabled = isOn;
+                    feedbackManager?.ApplySavedVolumes();
+                    if (isOn) feedbackManager?.PlayUiClick();
+                    SaveSystem.Save();
+                });
+            }
+            if (vibrationToggle != null)
+            {
+                vibrationToggle.onValueChanged.AddListener(isOn =>
+                {
+                    SaveSystem.Data.vibrationEnabled = isOn;
+                    feedbackManager?.PlayUiClick();
+                    if (isOn) FeedbackManager.TriggerVibration();
                     SaveSystem.Save();
                 });
             }

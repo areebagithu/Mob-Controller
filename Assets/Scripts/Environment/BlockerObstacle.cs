@@ -45,6 +45,7 @@ namespace EcoSwarm
         private bool _isClearedOrOpen;
         private float _towerFireTimer;
         private float _lastNeedFeedbackTime = -5f;
+        private float _hitBounceTimer;
         private Vector3 _baseScale;
         private GameManager _gameManager;
         private FeedbackManager _feedbackManager;
@@ -123,6 +124,21 @@ namespace EcoSwarm
 
         private void Update()
         {
+            if (_hitBounceTimer > 0f)
+            {
+                _hitBounceTimer = Mathf.Max(0f, _hitBounceTimer - Time.deltaTime);
+                float t = _hitBounceTimer / 0.10f;
+                float squash = Mathf.Sin(t * Mathf.PI) * 0.12f;
+                transform.localScale = new Vector3(
+                    _baseScale.x * (1f + squash * 0.6f),
+                    _baseScale.y * (1f - squash),
+                    _baseScale.z * (1f + squash * 0.6f));
+            }
+            else if (transform.localScale != _baseScale)
+            {
+                transform.localScale = _baseScale;
+            }
+
             if (_isClearedOrOpen || _gameManager == null || !_gameManager.IsPlaying) return;
 
             if (category == ObstacleCategory.EnemyDefensiveStructure)
@@ -325,6 +341,7 @@ namespace EcoSwarm
 
                     case ObstacleCategory.RiverCrossing:
                     {
+                        unit.TriggerVaultJump();
                         if (unit.Type != UnitAgent.GuardianType.Water)
                         {
                             unit.ApplySlow(0.58f, 0.85f);
@@ -388,6 +405,7 @@ namespace EcoSwarm
             if (_currentHP <= 0)
             {
                 _isClearedOrOpen = true;
+                _feedbackManager?.OnObstacleDestroyed(transform.position, category);
                 if (specialBonus)
                 {
                     int bonus = category == ObstacleCategory.EnemyDefensiveStructure ? 15 : 5;
@@ -397,8 +415,7 @@ namespace EcoSwarm
             }
             else if (gameObject.activeInHierarchy)
             {
-                StopAllCoroutines();
-                StartCoroutine(HitBounce());
+                _hitBounceTimer = 0.10f;
             }
         }
 
@@ -428,13 +445,6 @@ namespace EcoSwarm
                 yield return null;
             }
             animT.localScale = targetScale;
-        }
-
-        private IEnumerator HitBounce()
-        {
-            transform.localScale = _baseScale * 0.90f;
-            yield return new WaitForSeconds(0.08f);
-            transform.localScale = _baseScale;
         }
 
         private void RefreshStatusLabel()

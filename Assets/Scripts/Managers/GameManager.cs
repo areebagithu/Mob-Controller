@@ -15,6 +15,7 @@ namespace EcoSwarm
         public enum GameState
         {
             Playing,
+            VictorySurge,
             Paused,
             Won,
             Lost
@@ -36,15 +37,21 @@ namespace EcoSwarm
         [SerializeField] private TMP_Text levelTitleText;
         [SerializeField] private TMP_Text timerText;
         [SerializeField] private Slider enemyHpSlider;
+        [SerializeField] private Slider levelProgressSlider;
         [SerializeField] private TMP_Text enemyHpText;
         [SerializeField] private GameObject bossShieldBanner;
         [SerializeField] private Slider playerHpSlider;
         [SerializeField] private TMP_Text playerHpText;
         [SerializeField] private TMP_Text energyText;
+        [SerializeField] private UIAnimatedCounter energyCounter;
         [SerializeField] private TMP_Text restoredText;
         [SerializeField] private TMP_Text crowdCountText;
+        [SerializeField] private RectTransform crowdIconToPunch;
         [SerializeField] private Button formationButton;
         [SerializeField] private TMP_Text formationButtonText;
+        [SerializeField] private Button championButton;
+        [SerializeField] private Slider championChargeSlider;
+        [SerializeField] private TMP_Text championChargeText;
         [SerializeField] private TMP_Text hintText;
         [SerializeField] private Button pauseButton;
 
@@ -58,18 +65,33 @@ namespace EcoSwarm
         [SerializeField] private Slider masterSlider;
         [SerializeField] private Slider musicSlider;
         [SerializeField] private Slider sfxSlider;
+        [SerializeField] private Toggle musicToggle;
+        [SerializeField] private Toggle sfxToggle;
+        [SerializeField] private Toggle vibrationToggle;
         [SerializeField] private Button settingsBackButton;
 
-        [Header("Result Overlay & Mock Rewarded Ad")]
+        [Header("Result Overlay, Victory/Defeat Cards & Mock Rewarded Ad")]
         [SerializeField] private GameObject resultPanel;
+        [SerializeField] private GameObject victoryCardRoot;
+        [SerializeField] private GameObject defeatCardRoot;
+        [SerializeField] private Image[] victoryStarImages;
+        [SerializeField] private Sprite starGoldSprite;
+        [SerializeField] private Sprite starEmptySprite;
+        [SerializeField] private UIAnimatedCounter victoryRewardCounter;
+        [SerializeField] private UICoinBurstEffect victoryCoinBurst;
+        [SerializeField] private RectTransform victoryBurstOrigin;
+        [SerializeField] private RectTransform hudEnergyTarget;
         [SerializeField] private TMP_Text resultTitleText;
         [SerializeField] private TMP_Text resultStarsText;
         [SerializeField] private TMP_Text resultStatsText;
+        [SerializeField] private TMP_Text defeatStatsText;
         [SerializeField] private Button watchAdButton;
         [SerializeField] private Button retryButton;
         [SerializeField] private Button nextLevelButton;
         [SerializeField] private Button shopButton;
         [SerializeField] private Button menuButton;
+        [SerializeField] private Button defeatRetryButton;
+        [SerializeField] private Button defeatMenuButton;
 
         [Header("Mock 3-Second Rewarded Ad Modal")]
         [SerializeField] private GameObject mockAdPanel;
@@ -83,14 +105,24 @@ namespace EcoSwarm
         private int _patchesRestored;
         private int _guardiansSpawned;
         private int _enemiesDefeated;
+        private int _lootRushEnergy;
         private float _elapsedSeconds;
         private bool _hasSeenInput;
         private bool _adClaimed;
         private bool _adRunning;
         private Coroutine _adCoroutine;
+        private Coroutine _victorySurgeCoroutine;
+        private float _targetProgress01;
+        private float _targetEnemyHpRatio = 1f;
+        private int _lastCrowdCount;
+        private bool _titanReadyNotified;
+        private float _crowdPunchTimer;
+        private Vector3 _crowdIconBaseScale = Vector3.one;
+        private string _defaultShieldBannerText;
 
         public GameState CurrentState => _state;
         public bool IsPlaying => _state == GameState.Playing;
+        public bool IsVictorySurge => _state == GameState.VictorySurge;
 
         private void Awake()
         {
@@ -99,6 +131,7 @@ namespace EcoSwarm
             SaveSystem.Load();
             if (crowdManager == null) crowdManager = FindFirstObjectByType<CrowdFormationManager>();
             if (crowdManager != null) crowdManager.OnCrowdStateChanged += HandleCrowdStateChanged;
+            if (cannonController != null) cannonController.OnChampionChargeChanged += HandleChampionChargeChanged;
 
             WireButtons();
         }
@@ -106,6 +139,7 @@ namespace EcoSwarm
         private void OnDestroy()
         {
             if (crowdManager != null) crowdManager.OnCrowdStateChanged -= HandleCrowdStateChanged;
+            if (cannonController != null) cannonController.OnChampionChargeChanged -= HandleChampionChargeChanged;
         }
 
         private void Start()
@@ -116,7 +150,17 @@ namespace EcoSwarm
             _patchesRestored = 0;
             _guardiansSpawned = 0;
             _enemiesDefeated = 0;
+            _lootRushEnergy = 0;
             _adClaimed = false;
+            if (bossShieldBanner != null)
+            {
+                var bannerTxt = bossShieldBanner.GetComponentInChildren<TMP_Text>(true);
+                if (bannerTxt != null)
+                {
+                    if (string.IsNullOrEmpty(_defaultShieldBannerText)) _defaultShieldBannerText = bannerTxt.text;
+                    else bannerTxt.text = _defaultShieldBannerText;
+                }
+            }
 
             int defLv = SaveSystem.Data.upgradeLevels[3];
             int bonusHp = defenseUpgrade != null ? Mathf.RoundToInt(defenseUpgrade.ValueAt(defLv)) : defLv;
@@ -142,10 +186,13 @@ namespace EcoSwarm
             UpdatePlayerHpUI();
             UpdateEnergyUI();
             UpdateTimerUI();
+            HandleChampionChargeChanged(cannonController != null ? cannonController.ChampionCharge01 : 0f);
             if (crowdManager != null)
             {
                 HandleCrowdStateChanged(crowdManager.ActiveCount, crowdManager.MaxCrowdSize, crowdManager.CurrentFormation);
             }
+            if (crowdIconToPunch != null) _crowdIconBaseScale = crowdIconToPunch.localScale;
+            UIAudioManager.Instance?.PlayLevelStart();
         }
 
         private void Update()
@@ -162,10 +209,34 @@ namespace EcoSwarm
                 }
             }
 
-            if (!IsPlaying) return;
+            if (!IsPlaying)
+            {
+                SmoothProgressBars();
+                return;
+            }
 
             _elapsedSeconds += Time.deltaTime;
             UpdateTimerUI();
+            SmoothProgressBars();
+        }
+
+        private void SmoothProgressBars()
+        {
+            if (_crowdPunchTimer > 0f && crowdIconToPunch != null)
+            {
+                _crowdPunchTimer = Mathf.Max(0f, _crowdPunchTimer - Time.unscaledDeltaTime * 5.5f);
+                crowdIconToPunch.localScale = _crowdIconBaseScale * (1f + Mathf.Sin(_crowdPunchTimer * Mathf.PI) * 0.22f);
+                if (_crowdPunchTimer <= 0f) crowdIconToPunch.localScale = _crowdIconBaseScale;
+            }
+            if (levelProgressSlider != null)
+            {
+                levelProgressSlider.value = Mathf.MoveTowards(levelProgressSlider.value, _targetProgress01, Time.unscaledDeltaTime * 2.4f);
+            }
+            if (enemyHpSlider != null && enemyHpSlider.maxValue > 0f)
+            {
+                float targetVal = _targetEnemyHpRatio * enemyHpSlider.maxValue;
+                enemyHpSlider.value = Mathf.MoveTowards(enemyHpSlider.value, targetVal, enemyHpSlider.maxValue * Time.unscaledDeltaTime * 2.4f);
+            }
         }
 
         public void NotifyFirstInput()
@@ -192,16 +263,40 @@ namespace EcoSwarm
             UpdateEnergyUI();
         }
 
+        public void AddRunBonusEnergy(int bonusEnergy)
+        {
+            if (bonusEnergy <= 0) return;
+            _runEnergy += bonusEnergy;
+            if (_state == GameState.VictorySurge) _lootRushEnergy += bonusEnergy;
+            UpdateEnergyUI();
+        }
+
+        public void RegisterLootExtraction(int bonusEnergy, Vector3 worldPos)
+        {
+            if (bonusEnergy <= 0) return;
+            _runEnergy += bonusEnergy;
+            _lootRushEnergy += bonusEnergy;
+            UpdateEnergyUI();
+            feedbackManager?.OnLootRushExtracted(worldPos, bonusEnergy);
+        }
+
         public void NotifyEnemyBaseHpChanged(int currentHP, int maxHP)
         {
+            int clampedMax = Mathf.Max(1, maxHP);
+            _targetEnemyHpRatio = Mathf.Clamp01((float)currentHP / clampedMax);
+            _targetProgress01 = 1f - _targetEnemyHpRatio;
             if (enemyHpSlider != null)
             {
-                enemyHpSlider.maxValue = maxHP;
-                enemyHpSlider.value = currentHP;
+                enemyHpSlider.maxValue = clampedMax;
+                if (_elapsedSeconds < 0.05f) enemyHpSlider.value = currentHP;
+            }
+            if (levelProgressSlider != null && _elapsedSeconds < 0.05f)
+            {
+                levelProgressSlider.value = _targetProgress01;
             }
             if (enemyHpText != null)
             {
-                enemyHpText.text = $"Polluter Base: {currentHP}/{maxHP}";
+                enemyHpText.text = $"Base: {currentHP}/{clampedMax}";
             }
         }
 
@@ -245,7 +340,7 @@ namespace EcoSwarm
             _state = GameState.Paused;
             Time.timeScale = 0f;
             if (pausePanel != null) pausePanel.SetActive(true);
-            feedbackManager?.PlayUiClick();
+            UIAudioManager.Instance?.PlayPanelOpen();
         }
 
         public void ResumeGame()
@@ -255,13 +350,54 @@ namespace EcoSwarm
             _state = GameState.Playing;
             if (pausePanel != null) pausePanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
-            feedbackManager?.PlayUiClick();
+            UIAudioManager.Instance?.PlayPanelClose();
         }
 
         public void TriggerWin()
         {
             if (!IsPlaying) return;
+            _state = GameState.VictorySurge;
+            UIAudioManager.Instance?.PlayLevelComplete();
+
+            if (hintText != null) hintText.transform.parent.gameObject.SetActive(false);
+
+            // Clear defenders & outposts cleanly so surviving guardians charge into the collapsing factory
+            CombatCoordinator.Instance?.ClearAll();
+            enemyPool?.ReturnAllActive();
+            var outposts = FindObjectsByType<EnemyOutpost>(FindObjectsSortMode.None);
+            for (int i = 0; i < outposts.Length; i++)
+            {
+                outposts[i]?.DestroyForVictorySurge();
+            }
+
+            if (bossShieldBanner != null)
+            {
+                bossShieldBanner.SetActive(true);
+                var bannerTxt = bossShieldBanner.GetComponentInChildren<TMP_Text>(true);
+                if (bannerTxt != null)
+                {
+                    if (string.IsNullOrEmpty(_defaultShieldBannerText)) _defaultShieldBannerText = bannerTxt.text;
+                    bannerTxt.text = "VICTORY SURGE! LOOTING BONUS ENERGY...";
+                }
+            }
+
+            enemyBase?.StartCollapseSequence(2.5f);
+            if (_victorySurgeCoroutine != null) StopCoroutine(_victorySurgeCoroutine);
+            _victorySurgeCoroutine = StartCoroutine(VictorySurgeRoutine(2.5f));
+        }
+
+        private IEnumerator VictorySurgeRoutine(float duration)
+        {
+            yield return new WaitForSeconds(duration);
+            FinalizeVictory();
+        }
+
+        private void FinalizeVictory()
+        {
+            if (_state != GameState.VictorySurge) return;
             _state = GameState.Won;
+            enemyBase?.StopCollapseSequence();
+            if (bossShieldBanner != null) bossShieldBanner.SetActive(false);
 
             LevelData lvl = levelManager != null ? levelManager.ActiveLevel : null;
             int winBonus = lvl != null ? lvl.winEnergyReward : (config != null ? config.energyPerWin : 60);
@@ -281,7 +417,7 @@ namespace EcoSwarm
                 true,
                 stars,
                 "VICTORY — ZONE RESTORED!",
-                $"Run Energy: +{_runEnergy}  |  Total: {SaveSystem.Data.totalEnergy}\nPatches Restored: {_patchesRestored}  |  Time: {_elapsedSeconds:F1}s\nScore: {score}");
+                $"Run Energy: +{_runEnergy} (Loot Rush +{_lootRushEnergy})\nTotal Energy: {SaveSystem.Data.totalEnergy}  |  Patches: {_patchesRestored}\nTime: {_elapsedSeconds:F1}s  |  Score: {score}");
         }
 
         public void TriggerFail()
@@ -419,7 +555,14 @@ namespace EcoSwarm
             _runEnergy *= 2;
 
             UpdateEnergyUI();
-            feedbackManager?.PlayUpgradePurchase();
+            if (victoryRewardCounter != null) victoryRewardCounter.SetValue(_runEnergy, "+", " COINS", instant: false);
+            UIAudioManager.Instance?.PlayRewardConfirm();
+            if (victoryCoinBurst != null && victoryBurstOrigin != null)
+            {
+                Vector2 localOrigin = victoryCoinBurst.transform.InverseTransformPoint(victoryBurstOrigin.position);
+                victoryCoinBurst.BurstConfetti(localOrigin, 22);
+                if (hudEnergyTarget != null) victoryCoinBurst.FlyCoinsToTarget(victoryBurstOrigin, hudEnergyTarget, 10);
+            }
 
             if (watchAdButton != null) watchAdButton.interactable = false;
             if (resultStatsText != null)
@@ -430,13 +573,13 @@ namespace EcoSwarm
 
         private void OpenSettingsFromPause()
         {
-            feedbackManager?.PlayUiClick();
+            UIAudioManager.Instance?.PlayNav();
             if (settingsPanel != null) settingsPanel.SetActive(true);
         }
 
         private void CloseSettings()
         {
-            feedbackManager?.PlayUiClick();
+            UIAudioManager.Instance?.PlayBack();
             if (settingsPanel != null) settingsPanel.SetActive(false);
         }
 
@@ -450,6 +593,7 @@ namespace EcoSwarm
                 {
                     SaveSystem.Data.masterVolume = v;
                     feedbackManager?.SetMixerVolume("MasterVolume", v);
+                    UIAudioManager.Instance?.ApplySavedAudioSettings();
                     SaveSystem.Save();
                 });
             }
@@ -459,7 +603,8 @@ namespace EcoSwarm
                 musicSlider.onValueChanged.AddListener(v =>
                 {
                     SaveSystem.Data.musicVolume = v;
-                    feedbackManager?.SetMixerVolume("MusicVolume", v);
+                    feedbackManager?.ApplySavedVolumes();
+                    UIAudioManager.Instance?.ApplySavedAudioSettings();
                     SaveSystem.Save();
                 });
             }
@@ -469,7 +614,41 @@ namespace EcoSwarm
                 sfxSlider.onValueChanged.AddListener(v =>
                 {
                     SaveSystem.Data.sfxVolume = v;
-                    feedbackManager?.SetMixerVolume("SFXVolume", v);
+                    feedbackManager?.ApplySavedVolumes();
+                    UIAudioManager.Instance?.ApplySavedAudioSettings();
+                    SaveSystem.Save();
+                });
+            }
+            if (musicToggle != null)
+            {
+                musicToggle.SetIsOnWithoutNotify(data.musicEnabled);
+                musicToggle.onValueChanged.AddListener(isOn =>
+                {
+                    SaveSystem.Data.musicEnabled = isOn;
+                    feedbackManager?.ApplySavedVolumes();
+                    feedbackManager?.PlayUiClick();
+                    SaveSystem.Save();
+                });
+            }
+            if (sfxToggle != null)
+            {
+                sfxToggle.SetIsOnWithoutNotify(data.sfxEnabled);
+                sfxToggle.onValueChanged.AddListener(isOn =>
+                {
+                    SaveSystem.Data.sfxEnabled = isOn;
+                    feedbackManager?.ApplySavedVolumes();
+                    if (isOn) feedbackManager?.PlayUiClick();
+                    SaveSystem.Save();
+                });
+            }
+            if (vibrationToggle != null)
+            {
+                vibrationToggle.SetIsOnWithoutNotify(data.vibrationEnabled);
+                vibrationToggle.onValueChanged.AddListener(isOn =>
+                {
+                    SaveSystem.Data.vibrationEnabled = isOn;
+                    feedbackManager?.PlayUiClick();
+                    if (isOn) FeedbackManager.TriggerVibration();
                     SaveSystem.Save();
                 });
             }
@@ -479,6 +658,7 @@ namespace EcoSwarm
         {
             if (pauseButton != null) pauseButton.onClick.AddListener(TogglePause);
             if (formationButton != null) formationButton.onClick.AddListener(() => { crowdManager?.CycleFormation(); feedbackManager?.PlayUiClick(); });
+            if (championButton != null) championButton.onClick.AddListener(() => { cannonController?.TryReleaseChampionShot(); });
             if (resumeButton != null) resumeButton.onClick.AddListener(ResumeGame);
             if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(RestartLevel);
             if (pauseSettingsButton != null) pauseSettingsButton.onClick.AddListener(OpenSettingsFromPause);
@@ -491,6 +671,8 @@ namespace EcoSwarm
             if (nextLevelButton != null) nextLevelButton.onClick.AddListener(LoadNextLevel);
             if (shopButton != null) shopButton.onClick.AddListener(OpenShopInMenu);
             if (menuButton != null) menuButton.onClick.AddListener(GoToMainMenu);
+            if (defeatRetryButton != null) defeatRetryButton.onClick.AddListener(RestartLevel);
+            if (defeatMenuButton != null) defeatMenuButton.onClick.AddListener(GoToMainMenu);
         }
 
         private void EndMatchCleanup()
@@ -513,20 +695,53 @@ namespace EcoSwarm
         {
             if (hintText != null) hintText.transform.parent.gameObject.SetActive(false);
             if (resultPanel != null) resultPanel.SetActive(true);
+            if (victoryCardRoot != null) victoryCardRoot.SetActive(won);
+            if (defeatCardRoot != null) defeatCardRoot.SetActive(!won);
+
             if (resultTitleText != null)
             {
                 resultTitleText.text = title;
-                resultTitleText.color = won ? new Color(0.35f, 0.96f, 0.48f) : new Color(1f, 0.42f, 0.35f);
+                resultTitleText.color = won ? new Color(0.24f, 0.54f, 0.20f) : new Color(1f, 0.42f, 0.35f);
             }
             if (resultStarsText != null)
             {
                 resultStarsText.text = won ? $"EARNED: {stars} / 3 STARS" : "0 / 3 STARS";
             }
             if (resultStatsText != null) resultStatsText.text = stats;
+            if (defeatStatsText != null) defeatStatsText.text = stats;
+
+            if (victoryRewardCounter != null && won)
+            {
+                victoryRewardCounter.SetValue(0, "+", " COINS", instant: true);
+                victoryRewardCounter.SetValue(_runEnergy, "+", " COINS", instant: false);
+                UIAudioManager.Instance?.PlayRewardReveal();
+            }
+
+            if (won && victoryCoinBurst != null && victoryBurstOrigin != null)
+            {
+                Vector2 localOrigin = victoryCoinBurst.transform.InverseTransformPoint(victoryBurstOrigin.position);
+                victoryCoinBurst.BurstConfetti(localOrigin, 20);
+                if (hudEnergyTarget != null) victoryCoinBurst.FlyCoinsToTarget(victoryBurstOrigin, hudEnergyTarget, 8);
+            }
+
+            if (victoryStarImages != null && victoryStarImages.Length > 0)
+            {
+                for (int i = 0; i < victoryStarImages.Length; i++)
+                {
+                    if (victoryStarImages[i] == null) continue;
+                    bool earned = won && i < stars;
+                    if (starGoldSprite != null && starEmptySprite != null)
+                    {
+                        victoryStarImages[i].sprite = earned ? starGoldSprite : starEmptySprite;
+                    }
+                    victoryStarImages[i].color = earned ? Color.white : new Color(0.85f, 0.82f, 0.76f, 0.85f);
+                }
+                if (won) StartCoroutine(AnimateVictoryStarsRoutine(stars));
+            }
 
             if (watchAdButton != null)
             {
-                watchAdButton.gameObject.SetActive(_runEnergy > 0);
+                watchAdButton.gameObject.SetActive(won && _runEnergy > 0);
                 watchAdButton.interactable = !_adClaimed;
             }
 
@@ -537,6 +752,35 @@ namespace EcoSwarm
             }
         }
 
+        private IEnumerator AnimateVictoryStarsRoutine(int earnedStars)
+        {
+            if (victoryStarImages == null) yield break;
+            for (int i = 0; i < victoryStarImages.Length; i++)
+            {
+                if (victoryStarImages[i] != null) victoryStarImages[i].transform.localScale = Vector3.one * 0.2f;
+            }
+
+            for (int i = 0; i < victoryStarImages.Length; i++)
+            {
+                Image starImg = victoryStarImages[i];
+                if (starImg == null) continue;
+                bool earned = i < earnedStars;
+                if (earned) UIAudioManager.Instance?.PlayStarPop(i);
+                float targetScale = earned ? 1.12f : 0.86f;
+                float t = 0f;
+                while (t < 0.16f)
+                {
+                    t += Time.unscaledDeltaTime;
+                    float k = Mathf.Clamp01(t / 0.16f);
+                    float pop = Mathf.Lerp(0.2f, targetScale, k) + Mathf.Sin(k * Mathf.PI) * (earned ? 0.22f : 0f);
+                    starImg.transform.localScale = Vector3.one * pop;
+                    yield return null;
+                }
+                starImg.transform.localScale = Vector3.one * (earned ? 1f : 0.86f);
+                yield return new WaitForSecondsRealtime(0.09f);
+            }
+        }
+
         private void UpdatePlayerHpUI()
         {
             if (playerHpSlider != null)
@@ -544,24 +788,54 @@ namespace EcoSwarm
                 playerHpSlider.maxValue = _playerBaseMaxHP;
                 playerHpSlider.value = _playerBaseHP;
             }
-            if (playerHpText != null) playerHpText.text = $"Defense: {_playerBaseHP}/{_playerBaseMaxHP}";
+            if (playerHpText != null) playerHpText.text = $"DEF {_playerBaseHP}/{_playerBaseMaxHP}";
         }
 
         private void UpdateEnergyUI()
         {
-            if (energyText != null) energyText.text = $"Energy: +{_runEnergy}";
-            if (restoredText != null) restoredText.text = $"Restored: {_patchesRestored}";
+            if (energyCounter != null) energyCounter.SetValue(_runEnergy, "+");
+            else if (energyText != null) energyText.text = $"+{_runEnergy}";
+            if (restoredText != null) restoredText.text = $"PATCH {_patchesRestored}";
         }
 
         private void HandleCrowdStateChanged(int count, int maxCount, CrowdFormationManager.FormationMode mode)
         {
+            if (count > _lastCrowdCount && crowdIconToPunch != null)
+            {
+                _crowdPunchTimer = 1f;
+            }
+            _lastCrowdCount = count;
             if (crowdCountText != null)
             {
-                crowdCountText.text = $"Crowd: {count} / {maxCount}";
+                crowdCountText.text = $"{count} / {maxCount}";
             }
             if (formationButtonText != null)
             {
-                formationButtonText.text = $"FORMATION: {mode.ToString().ToUpper()} [TAB]";
+                formationButtonText.text = $"{mode.ToString().ToUpper()}";
+            }
+        }
+
+        private void HandleChampionChargeChanged(float charge01)
+        {
+            if (championChargeSlider != null)
+            {
+                championChargeSlider.maxValue = 1f;
+                championChargeSlider.value = charge01;
+            }
+            bool ready = charge01 >= 0.999f;
+            if (ready && !_titanReadyNotified)
+            {
+                _titanReadyNotified = true;
+                UIAudioManager.Instance?.PlayMilestone();
+            }
+            else if (!ready)
+            {
+                _titanReadyNotified = false;
+            }
+            if (championButton != null) championButton.interactable = ready;
+            if (championChargeText != null)
+            {
+                championChargeText.text = ready ? "TITAN READY! (TAP)" : $"TITAN {Mathf.RoundToInt(charge01 * 100f)}%";
             }
         }
 

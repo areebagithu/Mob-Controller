@@ -15,8 +15,15 @@ MonoBehaviour:
   levelIndex: 5
   levelName: Smog Core (Boss)
   goalSummary: Use RESTORE to drop the Boss Shield!
-  groundColor: {r: 0.38, g: 0.34, b: 0.36, a: 1}
-  skyColor: {r: 0.42, g: 0.28, b: 0.32, a: 1}
+  groundColor: {r: 0.36, g: 0.32, b: 0.38, a: 1}
+  skyColor: {r: 0.42, g: 0.24, b: 0.34, a: 1}
+  curbBorderColor: {r: 0.28, g: 0.22, b: 0.32, a: 1}
+  enemyBaseTint: {r: 0.58, g: 0.14, b: 0.28, a: 1}
+  sunColor: {r: 1, g: 0.62, b: 0.7, a: 1}
+  sunIntensity: 1.4
+  ambientTint: {r: 0.48, g: 0.32, b: 0.44, a: 1}
+  fogColor: {r: 0.46, g: 0.24, b: 0.36, a: 1}
+  fogDensity: 0.016
   enemyBaseMaxHP: 140
   initialEnemyDelay: 1
   enemySpawnInterval: 1.85
@@ -28,89 +35,58 @@ MonoBehaviour:
   hasBossShield: 1
   bossShieldDuration: 8
   bossShieldCooldown: 10
+  enableTwinOutposts: 1
+  outpostMaxHP: 24
+  outpostZ: 10.1
+  outpostSpawnInterval: 4.2
+  outpostWaveSize: 2
   multiplierGates:
-  - labelName: Gate_x3_Start
-    x: -2.2
-    z: -6.2
+  - labelName: Gate_x3
+    x: -2.3
+    z: -5.6
     operation: 0
     value: 3
     isMoving: 0
     moveSpeed: 1.6
-    moveRange: 2
-  - labelName: Gate_Add10_Start
-    x: 2.2
-    z: -6.2
+    moveRange: 1.6
+  - labelName: Gate_Add10
+    x: 2.3
+    z: -5.6
     operation: 1
     value: 10
     isMoving: 0
     moveSpeed: 1.6
-    moveRange: 2
-  - labelName: Gate_x3_Move
+    moveRange: 1.6
+  - labelName: Gate_x3_Mid
     x: 0
-    z: 0.5
+    z: 0.4
     operation: 0
     value: 3
-    isMoving: 1
-    moveSpeed: 2.1
-    moveRange: 2.5
+    isMoving: 0
+    moveSpeed: 1.6
+    moveRange: 1.6
   restorationGates:
-  - gateX: -3.3
-    gateZ: 5.2
-    patchX: -3.5
-    patchZ: 6.2
+  - gateX: -2.7
+    gateZ: 5
+    patchX: -2.9
+    patchZ: 6.7
     opensBridgeBlocker: 0
-  - gateX: 3.3
-    gateZ: 5.2
-    patchX: 3.5
-    patchZ: 6.2
+  - gateX: 2.7
+    gateZ: 5
+    patchX: 2.9
+    patchZ: 6.7
     opensBridgeBlocker: 0
   blockers:
-  - blockerName: WoodenBarricade_S
+  - blockerName: BossBarricade
     x: 0
-    z: -2.8
-    width: 2.6
-    depth: 0.8
+    z: -2.6
+    width: 2.5
+    depth: 0.9
     isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
     openedByRestore: 0
     category: 3
     maxHealth: 6
-    requiredCrowdSize: 0
-  - blockerName: BossGuardBarrier
-    x: 0
-    z: 3.4
-    width: 2.8
-    depth: 0.9
-    isMoving: 1
-    moveSpeed: 2.2
-    moveRange: 2.4
-    openedByRestore: 0
-    category: 4
-    maxHealth: 8
-    requiredCrowdSize: 18
-  - blockerName: Tower_L
-    x: -3.4
-    z: 7.4
-    width: 1.8
-    depth: 1.4
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 9
-    maxHealth: 12
-    requiredCrowdSize: 0
-  - blockerName: Tower_R
-    x: 3.4
-    z: 7.4
-    width: 1.8
-    depth: 1.4
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 9
-    maxHealth: 12
     requiredCrowdSize: 0
   soldierPickups: []

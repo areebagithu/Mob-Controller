@@ -35,14 +35,17 @@ namespace EcoSwarm
         private AudioClip _uiClickClip;
         private AudioClip _upgradeClip;
         private AudioClip _woodBreakClip;
+        private AudioClip _stoneBreakClip;
         private AudioClip _spikeClip;
         private AudioClip _bridgeBuildClip;
+        private AudioClip _championClip;
 
         private Vector3 _cameraRestLocalPos;
         private Coroutine _shakeRoutine;
         private float _lastSpawnSfxTime = -1f;
         private float _lastClashSfxTime = -1f;
         private float _lastGateSfxTime = -1f;
+        private float _lastLootSfxTime = -1f;
 
         private const float MinSpawnSfxInterval = 0.045f;
         private const float MinClashSfxInterval = 0.05f;
@@ -75,8 +78,17 @@ namespace EcoSwarm
         {
             SaveData data = SaveSystem.Data;
             SetMixerVolume("MasterVolume", data.masterVolume);
-            SetMixerVolume("MusicVolume", data.musicVolume);
-            SetMixerVolume("SFXVolume", data.sfxVolume);
+            SetMixerVolume("MusicVolume", data.musicEnabled ? data.musicVolume : 0f);
+            SetMixerVolume("SFXVolume", data.sfxEnabled ? data.sfxVolume : 0f);
+            UIAudioManager.Instance?.ApplySavedAudioSettings();
+        }
+
+        public static void TriggerVibration()
+        {
+            if (!SaveSystem.Data.vibrationEnabled) return;
+#if UNITY_ANDROID || UNITY_IOS
+            Handheld.Vibrate();
+#endif
         }
 
         public void SetMixerVolume(string exposedParam, float linearValue)
@@ -93,6 +105,13 @@ namespace EcoSwarm
 
         public void StartMusic()
         {
+            if (UIAudioManager.Instance != null && UIAudioManager.Instance.HasDedicatedMusic)
+            {
+                UIAudioManager.Instance.EnsureMusicPlaying();
+                if (musicSource != null && musicSource.isPlaying) musicSource.Stop();
+                return;
+            }
+
             if (musicSource == null || _bgmClip == null)
             {
                 return;
@@ -106,18 +125,33 @@ namespace EcoSwarm
             }
         }
 
-        public void PlayUiClick() => PlayClip(_uiClickClip, 0.5f);
-        public void PlayUpgradePurchase() => PlayClip(_upgradeClip, 0.8f);
+        public void PlayUiClick()
+        {
+            if (UIAudioManager.Instance != null) UIAudioManager.Instance.PlayClick();
+            else PlayClip(_uiClickClip, 0.5f);
+        }
+
+        public void PlayUpgradePurchase()
+        {
+            if (UIAudioManager.Instance != null) UIAudioManager.Instance.PlayUpgrade();
+            else PlayClip(_upgradeClip, 0.8f);
+        }
 
         public void OnGuardianSpawned(Vector3 pos, bool isChampion = false)
         {
             // Two-tone eco spawn puff (aqua blue + fresh green leaf motes)
-            EmitBurst(pos, isChampion ? new Color(1f, 0.85f, 0.2f) : new Color(0.20f, 0.82f, 1f), isChampion ? 10 : 5);
-            EmitBurst(pos + Vector3.forward * 0.15f, new Color(0.30f, 0.94f, 0.48f), isChampion ? 6 : 3);
+            EmitBurst(pos, isChampion ? new Color(1f, 0.85f, 0.2f) : new Color(0.20f, 0.82f, 1f), isChampion ? 14 : 5);
+            EmitBurst(pos + Vector3.forward * 0.15f, new Color(0.30f, 0.94f, 0.48f), isChampion ? 8 : 3);
+            if (isChampion)
+            {
+                PlayClip(_championClip, 0.72f);
+                TriggerShake(0.09f, 0.08f);
+                return;
+            }
             if (Time.unscaledTime - _lastSpawnSfxTime >= MinSpawnSfxInterval)
             {
                 _lastSpawnSfxTime = Time.unscaledTime;
-                PlayClip(_spawnClip, isChampion ? 0.55f : 0.30f);
+                PlayClip(_spawnClip, 0.30f);
             }
         }
 
@@ -169,17 +203,57 @@ namespace EcoSwarm
             SpawnPopup(fxPos, "SNARED!", new Color(0.45f, 0.98f, 0.48f));
         }
 
+        public void OnObstacleDestroyed(Vector3 pos, BlockerObstacle.ObstacleCategory category)
+        {
+            Vector3 fxPos = pos + Vector3.up * 0.65f;
+            switch (category)
+            {
+                case BlockerObstacle.ObstacleCategory.WoodenBarricade:
+                case BlockerObstacle.ObstacleCategory.DestructibleCrateBarricade:
+                    EmitBurst(fxPos, new Color(0.76f, 0.50f, 0.24f), 22);
+                    EmitBurst(fxPos, new Color(0.95f, 0.82f, 0.45f), 10);
+                    SpawnPopup(fxPos, "SMASHED!", new Color(1f, 0.82f, 0.35f));
+                    PlayClip(_woodBreakClip, 0.78f);
+                    TriggerShake(0.12f, 0.13f);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.EnemyDefensiveStructure:
+                    EmitBurst(fxPos, new Color(1f, 0.42f, 0.18f), 26);
+                    EmitBurst(fxPos, new Color(0.55f, 0.38f, 0.22f), 16);
+                    SpawnPopup(fxPos, "TOWER DOWN!", new Color(1f, 0.62f, 0.25f));
+                    PlayClip(_stoneBreakClip, 0.85f);
+                    TriggerShake(0.18f, 0.18f);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.SmallPollutionObstacle:
+                    EmitBurst(fxPos, new Color(0.24f, 0.90f, 1f), 20);
+                    EmitBurst(fxPos, new Color(0.32f, 0.96f, 0.48f), 14);
+                    SpawnPopup(fxPos, "CLEANSED!", new Color(0.35f, 1f, 0.78f));
+                    PlayClip(_gateClip, 0.65f);
+                    break;
+
+                case BlockerObstacle.ObstacleCategory.StoneWall:
+                case BlockerObstacle.ObstacleCategory.LargeRock:
+                case BlockerObstacle.ObstacleCategory.WeakRockObstacle:
+                    EmitBurst(fxPos, new Color(0.68f, 0.70f, 0.74f), 24);
+                    EmitBurst(fxPos, new Color(0.45f, 0.92f, 1f), 10);
+                    SpawnPopup(fxPos, "SHATTERED!", new Color(0.55f, 0.96f, 1f));
+                    PlayClip(_stoneBreakClip, 0.80f);
+                    TriggerShake(0.15f, 0.15f);
+                    break;
+
+                default:
+                    EmitBurst(fxPos, new Color(0.85f, 0.85f, 0.9f), 16);
+                    PlayClip(_hitClip, 0.6f);
+                    break;
+            }
+        }
+
         public void OnWoodHit(Vector3 pos, bool destroyed)
         {
             Vector3 fxPos = pos + Vector3.up * 0.55f;
             EmitBurst(fxPos, new Color(0.62f, 0.40f, 0.20f), destroyed ? 18 : 6);
-            if (destroyed)
-            {
-                SpawnPopup(fxPos, "SHATTERED!", new Color(0.95f, 0.78f, 0.32f));
-                PlayClip(_woodBreakClip, 0.72f);
-                TriggerShake(0.11f, 0.12f);
-            }
-            else
+            if (!destroyed)
             {
                 PlayClip(_hitClip, 0.36f);
             }
@@ -242,6 +316,28 @@ namespace EcoSwarm
                 config != null ? config.cameraShakeIntensity * 0.65f : 0.1f);
         }
 
+        public void OnOutpostDestroyed(Vector3 pos, int bonusEnergy)
+        {
+            Vector3 fxPos = pos + Vector3.up * 1.1f;
+            EmitBurst(fxPos, new Color(1f, 0.50f, 0.20f), 26);
+            EmitBurst(fxPos, new Color(1f, 0.88f, 0.28f), 16);
+            SpawnPopup(fxPos, bonusEnergy > 0 ? $"OUTPOST! +{bonusEnergy}" : "OUTPOST DOWN!", new Color(1f, 0.85f, 0.25f));
+            PlayClip(_stoneBreakClip, 0.88f);
+            TriggerShake(0.20f, 0.18f);
+        }
+
+        public void OnLootRushExtracted(Vector3 pos, int energyGain)
+        {
+            Vector3 fxPos = pos + Vector3.up * 1.1f;
+            EmitBurst(fxPos, new Color(1f, 0.88f, 0.22f), 8);
+            SpawnPopup(fxPos + new Vector3(Random.Range(-0.8f, 0.8f), Random.Range(0f, 0.4f), 0f), $"+{energyGain}", new Color(1f, 0.90f, 0.28f));
+            if (Time.unscaledTime - _lastLootSfxTime >= 0.07f)
+            {
+                _lastLootSfxTime = Time.unscaledTime;
+                PlayClip(_gateClip, 0.48f);
+            }
+        }
+
         public void OnPlayerDefenseHit(Vector3 pos, int damage)
         {
             EmitBurst(pos, new Color(1f, 0.2f, 0.2f), 14);
@@ -255,14 +351,16 @@ namespace EcoSwarm
         public void OnVictory(Vector3 pos)
         {
             EmitBurst(pos, new Color(0.25f, 1f, 0.45f), 45);
-            PlayClip(_winClip, 0.9f);
+            if (UIAudioManager.Instance != null) UIAudioManager.Instance.PlayVictory();
+            else PlayClip(_winClip, 0.9f);
             TriggerShake(0.28f, 0.25f);
         }
 
         public void OnDefeat(Vector3 pos)
         {
             EmitBurst(pos, new Color(1f, 0.2f, 0.2f), 30);
-            PlayClip(_failClip, 0.9f);
+            if (UIAudioManager.Instance != null) UIAudioManager.Instance.PlayDefeat();
+            else PlayClip(_failClip, 0.9f);
             TriggerShake(0.28f, 0.25f);
         }
 
@@ -300,12 +398,6 @@ namespace EcoSwarm
         private void TriggerShake(float duration, float intensity)
         {
             if (targetCamera == null || !gameObject.activeInHierarchy) return;
-
-            if (targetCamera.TryGetComponent<ThirdPersonCamera>(out var tpCam))
-            {
-                tpCam.AddShake(intensity, duration);
-                return;
-            }
 
             if (_shakeRoutine != null)
             {
@@ -402,8 +494,10 @@ namespace EcoSwarm
             _uiClickClip = CreateToneClip("SFX_UIClick", 760f, 900f, 0.04f);
             _upgradeClip = CreateToneClip("SFX_Upgrade", 587f, 1174f, 0.20f);
             _woodBreakClip = CreateToneClip("SFX_WoodBreak", 280f, 90f, 0.14f);
+            _stoneBreakClip = CreateToneClip("SFX_StoneBreak", 160f, 52f, 0.20f);
             _spikeClip = CreateToneClip("SFX_Spike", 880f, 340f, 0.07f);
             _bridgeBuildClip = CreateToneClip("SFX_BridgeBuild", 390f, 780f, 0.22f);
+            _championClip = CreateToneClip("SFX_Champion", 340f, 680f, 0.24f);
         }
 
         private static AudioClip CreateToneClip(string clipName, float startFreq, float endFreq, float duration)

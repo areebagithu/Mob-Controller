@@ -41,7 +41,9 @@ namespace EcoSwarm
         private LateralOscillator _oscillator;
         private Color _baseColor = Color.white;
         private Vector3 _baseScale;
-        private Coroutine _flashRoutine;
+        private float _pulseTimer;
+        private float _pulseDuration = 0.14f;
+        private float _shimmerOffset;
 
         public void Configure(
             GateOperation op,
@@ -75,6 +77,11 @@ namespace EcoSwarm
             }
 
             _oscillator.Configure(transform.position.x, isMovingGate, moveSpeed, moveRange);
+            _baseScale = transform.localScale;
+            if (gateRenderer != null)
+            {
+                _baseColor = MaterialTintUtility.GetSharedColor(gateRenderer, Color.white);
+            }
             RefreshLabel();
         }
 
@@ -82,6 +89,7 @@ namespace EcoSwarm
         {
             _baseScale = transform.localScale;
             _rb = GetComponent<Rigidbody>();
+            _shimmerOffset = (Mathf.Abs(GetInstanceID()) % 32) * 0.35f;
             if (crowdManager == null) crowdManager = FindFirstObjectByType<CrowdFormationManager>();
             _oscillator.Configure(transform.position.x, isMovingGate, moveSpeed, moveRange);
 
@@ -96,6 +104,35 @@ namespace EcoSwarm
         private void OnValidate()
         {
             RefreshLabel();
+        }
+
+        private void Update()
+        {
+            if (_pulseTimer > 0f)
+            {
+                _pulseTimer = Mathf.Max(0f, _pulseTimer - Time.deltaTime);
+                float t = _pulseTimer / _pulseDuration;
+                float swell = Mathf.Sin(t * Mathf.PI);
+                transform.localScale = new Vector3(
+                    _baseScale.x * (1f + 0.08f * swell),
+                    _baseScale.y * (1f + 0.12f * swell),
+                    _baseScale.z * (1f + 0.15f * swell));
+                if (gateRenderer != null)
+                {
+                    Color flashColor = new Color(1f, 1f, 1f, Mathf.Max(0.75f, _baseColor.a));
+                    MaterialTintUtility.SetColor(gateRenderer, Color.Lerp(_baseColor, flashColor, t * 0.72f));
+                }
+            }
+            else if (gameManager != null && gameManager.IsPlaying)
+            {
+                transform.localScale = _baseScale;
+                if (gateRenderer != null)
+                {
+                    float shimmer = (Mathf.Sin(Time.time * 3.4f + _shimmerOffset) * 0.5f + 0.5f) * 0.16f;
+                    Color pulseTint = new Color(0.82f, 0.98f, 1f, _baseColor.a);
+                    MaterialTintUtility.SetColor(gateRenderer, Color.Lerp(_baseColor, pulseTint, shimmer));
+                }
+            }
         }
 
         private void FixedUpdate()
@@ -183,21 +220,8 @@ namespace EcoSwarm
 
         private void TriggerGateJuice()
         {
-            if (!gameObject.activeInHierarchy) return;
-            if (_flashRoutine != null) StopCoroutine(_flashRoutine);
-            _flashRoutine = StartCoroutine(FlashAndPulse());
-        }
-
-        private IEnumerator FlashAndPulse()
-        {
-            float duration = config != null ? config.hitFlashDuration : 0.08f;
-            transform.localScale = _baseScale * 1.08f;
-
-            if (gateRenderer != null) MaterialTintUtility.SetColor(gateRenderer, Color.white);
-            yield return new WaitForSeconds(duration);
-
-            transform.localScale = _baseScale;
-            if (gateRenderer != null) MaterialTintUtility.SetColor(gateRenderer, _baseColor);
+            _pulseDuration = config != null ? Mathf.Max(0.10f, config.hitFlashDuration * 1.6f) : 0.14f;
+            _pulseTimer = _pulseDuration;
         }
     }
 }

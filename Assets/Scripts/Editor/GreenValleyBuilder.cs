@@ -78,12 +78,13 @@ namespace EcoSwarm.EditorTools
                 if (groundLayer >= 0) groundGo.layer = groundLayer;
             }
 
+            EnableGpuInstancingAndOptimizeTextures();
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             EditorSceneManager.SaveOpenScenes();
             AssetDatabase.Refresh();
 
-            return "OK: Built Area 1 (Green Valley) terrain, river, bridges, medieval village, farms, windmill, LOD prefabs, URP Volume, and saved Gameplay.unity.";
+            return "OK: Built Area 1 (Green Valley) for Top-Down Mob Control & saved Gameplay.unity.";
         }
 
         private static void DisableIfFound(string name)
@@ -336,6 +337,7 @@ namespace EcoSwarm.EditorTools
             allRenderers.Add(LowPolyEnvFactory.AddChildPart(root.transform, "HayBale_2", PrimitiveType.Cylinder, new Vector3(-2.9f, 0.38f, -0.7f), new Vector3(0f, 15f, 90f), new Vector3(0.68f, 0.45f, 0.68f), m.ThatchStraw).GetComponent<Renderer>());
 
             LowPolyEnvFactory.ConfigureTwoTierLOD(root, allRenderers.ToArray(), allRenderers.ToArray(), 0.25f, 0.03f);
+            LowPolyEnvFactory.SetShadowCasting(root, ShadowCastingMode.Off);
             return root;
         }
 
@@ -442,6 +444,7 @@ namespace EcoSwarm.EditorTools
             var r1 = LowPolyEnvFactory.AddCustomMeshPart(root.transform, "Main", k.Bush, new Vector3(0f, 0.40f, 0f), Vector3.zero, new Vector3(0.85f, 0.78f, 0.85f), m.BushGreen).GetComponent<Renderer>();
             var r2 = LowPolyEnvFactory.AddCustomMeshPart(root.transform, "Side", k.Bush, new Vector3(0.50f, 0.30f, 0.20f), new Vector3(0f, 60f, 0f), new Vector3(0.58f, 0.52f, 0.58f), m.LeafBright).GetComponent<Renderer>();
             LowPolyEnvFactory.ConfigureTwoTierLOD(root, new[] { r1, r2 }, new[] { r1 }, 0.22f, 0.04f);
+            LowPolyEnvFactory.SetShadowCasting(root, ShadowCastingMode.Off);
             return root;
         }
 
@@ -457,6 +460,7 @@ namespace EcoSwarm.EditorTools
                 lod0.Add(LowPolyEnvFactory.AddChildPart(root.transform, $"Bloom_{i}", PrimitiveType.Sphere, offsets[i], Vector3.zero, new Vector3(0.24f, 0.16f, 0.24f), i % 2 == 0 ? m.FlowerPink : m.FlowerGold).GetComponent<Renderer>());
             }
             LowPolyEnvFactory.ConfigureTwoTierLOD(root, lod0.ToArray(), new[] { tuft }, 0.18f, 0.04f);
+            LowPolyEnvFactory.SetShadowCasting(root, ShadowCastingMode.Off);
             return root;
         }
 
@@ -465,6 +469,7 @@ namespace EcoSwarm.EditorTools
             var root = new GameObject("Env_GrassTuft");
             var mr = LowPolyEnvFactory.AddCustomMeshPart(root.transform, "Blades", k.GrassTuft, Vector3.zero, Vector3.zero, Vector3.one, m.GrassBlade).GetComponent<Renderer>();
             LowPolyEnvFactory.ConfigureTwoTierLOD(root, new[] { mr }, new[] { mr }, 0.16f, 0.04f);
+            LowPolyEnvFactory.SetShadowCasting(root, ShadowCastingMode.Off);
             return root;
         }
 
@@ -508,6 +513,7 @@ namespace EcoSwarm.EditorTools
             r.Add(LowPolyEnvFactory.AddChildPart(root.transform, "Cauldron", PrimitiveType.Sphere, new Vector3(0f, 0.78f, 0f), Vector3.zero, new Vector3(0.55f, 0.45f, 0.55f), m.IronMetal).GetComponent<Renderer>());
 
             LowPolyEnvFactory.ConfigureTwoTierLOD(root, r.ToArray(), r.ToArray(), 0.20f, 0.03f);
+            LowPolyEnvFactory.SetShadowCasting(root, ShadowCastingMode.Off);
             return root;
         }
 
@@ -548,6 +554,7 @@ namespace EcoSwarm.EditorTools
             r.Add(LowPolyEnvFactory.AddChildPart(root.transform, "Barrel_2", PrimitiveType.Cylinder, new Vector3(0.36f, 0.42f, 0.25f), Vector3.zero, new Vector3(0.62f, 0.42f, 0.62f), m.WoodOak).GetComponent<Renderer>());
             r.Add(LowPolyEnvFactory.AddChildPart(root.transform, "Crate", PrimitiveType.Cube, new Vector3(0.15f, 0.35f, -0.48f), new Vector3(0f, 18f, 0f), new Vector3(0.68f, 0.68f, 0.68f), m.WoodPlank).GetComponent<Renderer>());
             LowPolyEnvFactory.ConfigureTwoTierLOD(root, r.ToArray(), r.ToArray(), 0.18f, 0.04f);
+            LowPolyEnvFactory.SetShadowCasting(root, ShadowCastingMode.Off);
             return root;
         }
 
@@ -566,6 +573,7 @@ namespace EcoSwarm.EditorTools
                 r.Add(LowPolyEnvFactory.AddChildPart(root.transform, "Post", PrimitiveType.Cube, new Vector3(px, 0.48f, 0f), Vector3.zero, new Vector3(0.16f, 0.96f, 0.16f), m.WoodDark).GetComponent<Renderer>());
             }
             LowPolyEnvFactory.ConfigureTwoTierLOD(root, r.ToArray(), r.ToArray(), 0.16f, 0.03f);
+            LowPolyEnvFactory.SetShadowCasting(root, ShadowCastingMode.Off);
             return root;
         }
 
@@ -601,6 +609,13 @@ namespace EcoSwarm.EditorTools
                 return -0.60f;
             }
 
+            // Keep South Village Plaza & Northern Frontier Dark Forest Trail flat and walkable
+            if ((Mathf.Abs(wx) <= 12f && wz >= -24f && wz < -15.5f) ||
+                (Mathf.Abs(wx) <= 8.5f && wz > 15.5f && wz <= 36f))
+            {
+                return -0.06f;
+            }
+
             float y = -0.06f;
 
             // Gentle Windmill Hill (-26, 14.5)
@@ -615,15 +630,15 @@ namespace EcoSwarm.EditorTools
             float dEast = dxE * dxE + dzE * dzE;
             if (dEast < 1f) y += Mathf.Pow(1f - dEast, 2f) * 1.7f;
 
-            // Outer valley rolling rim rising for foothills behind mountains
+            // Outer valley rolling rim rising for foothills behind mountains (preserve North Frontier corridor!)
             float radial = Mathf.Sqrt((wx * wx * 0.65f) + (Mathf.Max(0f, wz - 6f) * Mathf.Max(0f, wz - 6f) * 0.9f));
-            if (radial > 38f)
+            if (radial > 38f && !(Mathf.Abs(wx) <= 10.5f && wz >= 14f && wz <= 36f))
             {
                 float rimT = Mathf.Clamp01((radial - 38f) / 42f);
                 y += rimT * rimT * 10.5f;
             }
-            // Subtle organic meadow undulation far from buildable village pads
-            if (Mathf.Abs(wx) > 26f || wz > 22f)
+            // Subtle organic meadow undulation far from buildable village pads & North corridor
+            if ((Mathf.Abs(wx) > 26f || wz > 22f) && !(Mathf.Abs(wx) <= 10.5f && wz >= 14f && wz <= 36f))
             {
                 y += (Mathf.PerlinNoise(wx * 0.05f + 12f, wz * 0.05f + 4f) - 0.5f) * 0.85f;
             }
@@ -674,8 +689,9 @@ namespace EcoSwarm.EditorTools
                 AssetDatabase.CreateAsset(td, tdPath);
             }
 
-            td.heightmapResolution = 257;
-            td.alphamapResolution = 256;
+            td.heightmapResolution = 129;
+            td.alphamapResolution = 128;
+            td.baseMapResolution = 128;
             td.size = TerrainSize;
             td.terrainLayers = layers;
 
@@ -693,9 +709,12 @@ namespace EcoSwarm.EditorTools
             }
             td.SetHeights(0, 0, heights);
 
-            // Designed village road segments
+            // Designed village & frontier road network connecting South Plaza, Villages, Bridges, and North Frontier
             var roadSegs = new (Vector2 a, Vector2 b)[]
             {
+                (new Vector2(0f, -22f), new Vector2(0f, -13f)),
+                (new Vector2(0f, -18f), new Vector2(-14.5f, -10.8f)),
+                (new Vector2(0f, -18f), new Vector2(13.5f, -10.5f)),
                 (new Vector2(-24f, -15f), new Vector2(-15.5f, -7.5f)),
                 (new Vector2(-15.5f, -7.5f), new Vector2(-16f, 2.5f)),
                 (new Vector2(-16f, 2.5f), new Vector2(-18f, 11f)),
@@ -705,7 +724,10 @@ namespace EcoSwarm.EditorTools
                 (new Vector2(14f, -8f), new Vector2(16f, 4f)),
                 (new Vector2(16f, 4f), new Vector2(17f, 12f)),
                 (new Vector2(17f, 12f), new Vector2(6.5f, 8f)),
-                (new Vector2(14f, -8f), new Vector2(6.5f, -3f))
+                (new Vector2(14f, -8f), new Vector2(6.5f, -3f)),
+                (new Vector2(0f, 13.5f), new Vector2(0f, 32f)),
+                (new Vector2(-14f, 14f), new Vector2(0f, 19f)),
+                (new Vector2(14f, 12f), new Vector2(0f, 19f))
             };
 
             int aRes = td.alphamapResolution;
@@ -756,8 +778,9 @@ namespace EcoSwarm.EditorTools
 
             var t = go.GetComponent<Terrain>();
             t.drawTreesAndFoliage = false;
-            t.shadowCastingMode = ShadowCastingMode.On;
-            t.heightmapPixelError = 5f;
+            t.shadowCastingMode = ShadowCastingMode.Off;
+            t.heightmapPixelError = 10f;
+            t.basemapDistance = 45f;
         }
 
         private static void BuildRiverSurface(Transform parent, Material waterMat)
@@ -936,21 +959,39 @@ namespace EcoSwarm.EditorTools
                 Place("RockSlate", nature.transform, rk.x, rk.z, (rk.x * 29f) % 360f, rk.s);
             }
 
-            // Wildflower patches, bushes, and grass clusters framing paths and river shoreline
-            var rng = new System.Random(2026);
-            for (int i = 0; i < 48; i++)
+            // Hand-designed botanical clusters flanking cottages, river approaches, and roads (zero random placement)
+            (float x, float z, string key, float ry, float sc)[] designedFlora =
             {
-                float wx = Mathf.Lerp(-34f, 34f, (float)rng.NextDouble());
-                float wz = Mathf.Lerp(-14f, 22f, (float)rng.NextDouble());
-                if (Mathf.Abs(wx) < 6.8f && wz >= -15f && wz <= 15f) continue;
-                if (Mathf.Abs(wz - RiverCenterZ(wx)) < 3.4f) continue;
-
-                string prop = (i % 3 == 0) ? "Flowers" : (i % 3 == 1 ? "Bush" : "Grass");
-                float sc = prop == "Grass" ? 1.15f : 0.95f + (float)rng.NextDouble() * 0.45f;
-                Place(prop, nature.transform, wx, wz, (float)rng.NextDouble() * 360f, sc);
+                // Village Plaza & Cottage Borders
+                (-12.2f, -11.5f, "Flowers", 15f, 1.1f), (-16.8f, -10.5f, "Bush", 40f, 1.05f),
+                (-19.5f, -5.0f, "Flowers", 70f, 1.15f), (-24.5f, -8.5f, "Grass", 10f, 1.2f),
+                (-8.6f, -10.2f, "Flowers", 120f, 1.05f), (-3.2f, -16.8f, "Flowers", 25f, 1.15f),
+                (3.4f, -16.8f, "Flowers", 65f, 1.15f), (11.2f, -11.2f, "Flowers", 90f, 1.1f),
+                (16.2f, -9.8f, "Bush", 130f, 1.05f), (19.5f, -5.8f, "Grass", 45f, 1.15f),
+                // West & East Wooden Bridge Approaches
+                (-12.5f, -4.6f, "Bush", 20f, 1.1f), (-15.8f, -0.4f, "Grass", 80f, 1.2f),
+                (-12.4f, 0.2f, "Flowers", 140f, 1.1f), (12.4f, 1.2f, "Bush", 55f, 1.1f),
+                (16.0f, 5.8f, "Grass", 110f, 1.2f), (12.4f, 6.2f, "Flowers", 15f, 1.1f),
+                // Farm & Windmill Overlook Perimeter
+                (-11.4f, 6.8f, "Bush", 85f, 1.05f), (-17.5f, 9.8f, "Flowers", 35f, 1.15f),
+                (-24.2f, 12.8f, "Grass", 150f, 1.25f), (-23.2f, 17.0f, "Bush", 190f, 1.1f),
+                (-15.5f, 15.2f, "Flowers", 210f, 1.15f),
+                // East Market & Hamlet Hedges
+                (10.2f, 11.4f, "Flowers", 45f, 1.15f), (15.2f, 8.2f, "Bush", 170f, 1.0f),
+                (22.6f, 13.8f, "Flowers", 95f, 1.1f), (25.0f, 9.4f, "Grass", 200f, 1.2f),
+                (18.0f, 16.5f, "Bush", 240f, 1.1f),
+                // Northern Frontier Gateway Borders (Framing the road toward Dark Forest)
+                (-5.6f, 19.2f, "Bush", 30f, 1.15f), (5.6f, 19.2f, "Bush", 115f, 1.15f),
+                (-5.4f, 22.8f, "Flowers", 60f, 1.15f), (5.4f, 22.8f, "Flowers", 140f, 1.15f),
+                (-6.2f, 27.5f, "Grass", 80f, 1.25f), (6.2f, 27.5f, "Grass", 160f, 1.25f),
+                (-9.5f, 25.0f, "PineTree", 20f, 1.15f), (9.5f, 25.0f, "PineTree", 75f, 1.15f)
+            };
+            foreach (var f in designedFlora)
+            {
+                Place(f.key, nature.transform, f.x, f.z, f.ry, f.sc);
             }
 
-            // --- HORIZON LOW-POLY MOUNTAINS RING (asymmetric craggy clusters) ---
+            // --- HORIZON LOW-POLY MOUNTAINS RING ---
             (float x, float z, float sx, float sy, float sz)[] peaks =
             {
                 (-56f, 26f, 18f, 20f, 16f), (-42f, 40f, 20f, 30f, 18f), (-26f, 46f, 24f, 36f, 20f),
@@ -966,9 +1007,37 @@ namespace EcoSwarm.EditorTools
             }
         }
 
+        private static void EnableGpuInstancingAndOptimizeTextures()
+        {
+            foreach (var g in AssetDatabase.FindAssets("t:Material", new[] { "Assets/Materials" }))
+            {
+                string p = AssetDatabase.GUIDToAssetPath(g);
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(p);
+                if (mat != null && !mat.enableInstancing)
+                {
+                    mat.enableInstancing = true;
+                    EditorUtility.SetDirty(mat);
+                }
+            }
+
+            foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Environments/Terrain" }))
+            {
+                string p = AssetDatabase.GUIDToAssetPath(g);
+                var imp = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (imp != null && (imp.maxTextureSize > 256 || imp.textureCompression == TextureImporterCompression.Uncompressed))
+                {
+                    imp.maxTextureSize = 256;
+                    imp.textureCompression = TextureImporterCompression.Compressed;
+                    imp.SaveAndReimport();
+                }
+            }
+        }
+
         private static void ConfigureRenderPipelineAndPostFX()
         {
-            // Optimize URP shadow distance & MSAA for large valley vistas
+            int pcIdx = Array.IndexOf(QualitySettings.names, "PC");
+            if (pcIdx >= 0) QualitySettings.SetQualityLevel(pcIdx, true);
+
             var pcAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
             if (pcAsset != null)
             {
@@ -976,15 +1045,7 @@ namespace EcoSwarm.EditorTools
                 pcAsset.msaaSampleCount = 4;
                 EditorUtility.SetDirty(pcAsset);
             }
-            var mobileAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/Mobile_RPAsset.asset");
-            if (mobileAsset != null)
-            {
-                mobileAsset.shadowDistance = 95f;
-                mobileAsset.msaaSampleCount = 2;
-                EditorUtility.SetDirty(mobileAsset);
-            }
 
-            // Warm sunlit directional light & atmospheric horizon
             var sun = UnityEngine.Object.FindFirstObjectByType<Light>();
             if (sun != null && sun.type == LightType.Directional)
             {

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace EcoSwarm
 {
@@ -26,13 +27,28 @@ namespace EcoSwarm
         [SerializeField] private UpgradeData fireRateUpgrade;
         [SerializeField] private UpgradeData strengthUpgrade;
 
-        [Header("Recoil Juice")]
-        [SerializeField] private float recoilScaleZ = 0.78f;
-        [SerializeField] private float recoilRecoverySpeed = 12f;
+        [Header("Recoil & Track Animation")]
+        [SerializeField] private float recoilScaleZ = 0.84f;
+        [SerializeField] private float recoilRecoverySpeed = 14f;
+        [SerializeField] private float barrelKickDistance = 0.24f;
+        [SerializeField] private float maxBankAngle = 8f;
+        [SerializeField] private float wheelSpinMultiplier = 115f;
+        [SerializeField] private Transform wheelLeft;
+        [SerializeField] private Transform wheelRight;
+        [SerializeField] private Transform railRollerFront;
+        [SerializeField] private Transform railRollerBack;
+        [SerializeField] private Transform barrelRecoilGroup;
+        [SerializeField] private Transform muzzleFlashVisual;
+        [SerializeField] private ParticleSystem muzzleParticles;
 
         private Rigidbody _rb;
         private float _targetX;
         private float _lastPointerX;
+        private float _prevWorldX;
+        private float _smoothedVelX;
+        private float _barrelKickZ;
+        private float _pitchKickDeg;
+        private float _muzzleFlashTimer;
         private bool _isDragging;
         private float _fireTimer;
         private int _shotCounter;
@@ -41,7 +57,14 @@ namespace EcoSwarm
         private int _guardianHP;
         private int _guardianDamage;
         private bool _championEnabled;
+        private float _championCharge;
         private Vector3 _baseVisualScale = Vector3.one;
+        private Vector3 _baseBarrelLocalPos = Vector3.zero;
+        private Vector3 _baseMuzzleFlashScale = Vector3.one;
+
+        public float ChampionCharge01 => Mathf.Clamp01(_championCharge);
+        public bool IsChampionReady => _championCharge >= 0.999f;
+        public event System.Action<float> OnChampionChargeChanged;
 
         private void Awake()
         {
@@ -52,17 +75,38 @@ namespace EcoSwarm
                             | RigidbodyConstraints.FreezeRotation;
 
             _targetX = transform.position.x;
+            _prevWorldX = transform.position.x;
             if (crowdManager == null) crowdManager = FindFirstObjectByType<CrowdFormationManager>();
 
             if (cannonVisual != null)
             {
-                _baseVisualScale = cannonVisual.localScale;
+                _baseVisualScale = Vector3.one;
+                if (wheelLeft == null) wheelLeft = cannonVisual.Find("Wheel_L");
+                if (wheelRight == null) wheelRight = cannonVisual.Find("Wheel_R");
+                if (railRollerFront == null) railRollerFront = cannonVisual.Find("RailRoller_Front");
+                if (railRollerBack == null) railRollerBack = cannonVisual.Find("RailRoller_Back");
+            }
+            ResolveActiveBarrelGroup();
+            if (muzzleFlashVisual == null && muzzlePoint != null)
+            {
+                muzzleFlashVisual = muzzlePoint.Find("MuzzleFlash");
+            }
+            if (muzzleFlashVisual != null)
+            {
+                _baseMuzzleFlashScale = muzzleFlashVisual.localScale;
+                muzzleFlashVisual.gameObject.SetActive(false);
+            }
+            if (muzzleParticles == null && muzzlePoint != null)
+            {
+                muzzleParticles = muzzlePoint.GetComponentInChildren<ParticleSystem>(true);
             }
         }
 
         private void Start()
         {
             ApplyUpgradesAndEvolution();
+            _championCharge = 0f;
+            OnChampionChargeChanged?.Invoke(_championCharge);
         }
 
         /// <summary>
@@ -87,11 +131,50 @@ namespace EcoSwarm
                 cannonEvolution.ApplyEvolution(totalLv);
                 _championEnabled = cannonEvolution.IsChampionUnlocked(totalLv);
             }
+            ResolveActiveBarrelGroup();
+        }
+
+        public void AddChampionCharge(float amount)
+        {
+            float next = Mathf.Clamp01(_championCharge + amount);
+            if (!Mathf.Approximately(next, _championCharge))
+            {
+                _championCharge = next;
+                OnChampionChargeChanged?.Invoke(_championCharge);
+            }
+        }
+
+        public bool TryReleaseChampionShot()
+        {
+            if (!IsChampionReady || friendlyPool == null || muzzlePoint == null || gameManager == null || !gameManager.IsPlaying)
+            {
+                return false;
+            }
+            if (crowdManager != null && !crowdManager.CanSpawnFriendly()) return false;
+
+            _championCharge = 0f;
+            OnChampionChargeChanged?.Invoke(0f);
+
+            int champHp = Mathf.Max(5, _guardianHP + 5);
+            int champDmg = Mathf.Max(3, _guardianDamage + 3);
+            Vector3 spawnPos = muzzlePoint.position;
+            GameObject unitObj = friendlyPool.Get(spawnPos, Quaternion.identity);
+            if (unitObj != null && unitObj.TryGetComponent<UnitAgent>(out var unit))
+            {
+                unit.Initialize(UnitAgent.Team.Friendly, friendlyPool, config, gameManager, feedbackManager, champHp, champDmg, isChampion: true);
+                unit.TriggerVaultJump();
+            }
+
+            ApplyRecoilVisual(isChampion: true);
+            gameManager.RegisterGuardianSpawned();
+            feedbackManager?.OnGuardianSpawned(spawnPos, true);
+            feedbackManager?.OnGateTriggered(spawnPos + Vector3.up * 1.1f, "CHAMPION!");
+            return true;
         }
 
         private void Update()
         {
-            RecoverRecoilVisual();
+            UpdateTrackAndRecoilVisuals();
 
             if (gameManager == null || !gameManager.IsPlaying || config == null)
             {
@@ -112,6 +195,7 @@ namespace EcoSwarm
         {
             if (Input.GetMouseButtonDown(0))
             {
+                if (IsPointerOverUi()) return;
                 _isDragging = true;
                 _lastPointerX = Input.mousePosition.x;
                 gameManager.NotifyFirstInput();
@@ -139,8 +223,10 @@ namespace EcoSwarm
 
         private void HandleFireInput()
         {
+            if (Input.GetMouseButtonDown(0) && IsPointerOverUi()) return;
+
             bool firePressedThisFrame = Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space);
-            bool holdingFire = Input.GetMouseButton(0) || Input.GetKey(KeyCode.Space);
+            bool holdingFire = (_isDragging && Input.GetMouseButton(0)) || Input.GetKey(KeyCode.Space);
 
             float interval = 1f / Mathf.Max(0.1f, _effectiveLaunchRate);
 
@@ -202,11 +288,13 @@ namespace EcoSwarm
             if (unitObj.TryGetComponent<UnitAgent>(out var unit))
             {
                 unit.Initialize(UnitAgent.Team.Friendly, targetPool, config, gameManager, feedbackManager, hp, dmg, isChamp);
+                unit.TriggerVaultJump();
             }
 
-            ApplyRecoilVisual();
+            ApplyRecoilVisual(isChamp);
             gameManager.RegisterGuardianSpawned();
             feedbackManager?.OnGuardianSpawned(muzzlePoint.position, isChamp);
+            AddChampionCharge(0.08f);
         }
 
         /// <summary>
@@ -235,21 +323,116 @@ namespace EcoSwarm
             return chosen != null ? chosen : friendlyPool;
         }
 
-        private void ApplyRecoilVisual()
+        private void ResolveActiveBarrelGroup()
         {
             if (cannonVisual == null) return;
-            cannonVisual.localScale = new Vector3(
-                _baseVisualScale.x * 1.12f,
-                _baseVisualScale.y * 1.08f,
-                _baseVisualScale.z * recoilScaleZ);
+
+            // Track whichever evolution tier barrel root is currently active for clean Z-kickback
+            string[] candidates = { "Tier3_Titan", "Tier2_Twin", "Tier1_Single" };
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                Transform t = cannonVisual.Find(candidates[i]);
+                if (t != null && t.gameObject.activeSelf)
+                {
+                    if (barrelRecoilGroup != t)
+                    {
+                        if (barrelRecoilGroup != null) barrelRecoilGroup.localPosition = _baseBarrelLocalPos;
+                        barrelRecoilGroup = t;
+                        _baseBarrelLocalPos = Vector3.zero;
+                    }
+                    return;
+                }
+            }
         }
 
-        private void RecoverRecoilVisual()
+        private void ApplyRecoilVisual(bool isChampion = false)
         {
-            if (cannonVisual == null) return;
-            cannonVisual.localScale = Vector3.Lerp(_cannonVisualSafe(), _baseVisualScale, Time.deltaTime * recoilRecoverySpeed);
+            float punchScale = isChampion ? 1.55f : 1f;
+            if (cannonVisual != null)
+            {
+                cannonVisual.localScale = new Vector3(
+                    _baseVisualScale.x * (isChampion ? 1.16f : 1.10f),
+                    _baseVisualScale.y * (isChampion ? 1.12f : 1.06f),
+                    _baseVisualScale.z * (isChampion ? Mathf.Max(0.70f, recoilScaleZ - 0.08f) : recoilScaleZ));
+            }
+
+            _barrelKickZ = -barrelKickDistance * punchScale;
+            _pitchKickDeg = isChampion ? -7.5f : -4.2f;
+            _muzzleFlashTimer = isChampion ? 0.11f : 0.065f;
+
+            if (muzzleFlashVisual != null)
+            {
+                muzzleFlashVisual.gameObject.SetActive(true);
+                muzzleFlashVisual.localScale = _baseMuzzleFlashScale * (isChampion ? 1.55f : 1.05f);
+            }
+
+            if (muzzleParticles != null)
+            {
+                var emitParams = new ParticleSystem.EmitParams
+                {
+                    startColor = isChampion ? new Color(1f, 0.85f, 0.22f, 1f) : new Color(0.28f, 0.92f, 1f, 1f)
+                };
+                muzzleParticles.Emit(emitParams, isChampion ? 18 : 8);
+            }
+
+            if (wheelLeft != null) wheelLeft.Rotate(0f, -18f * punchScale, 0f, Space.Self);
+            if (wheelRight != null) wheelRight.Rotate(0f, -18f * punchScale, 0f, Space.Self);
         }
 
-        private Vector3 _cannonVisualSafe() => cannonVisual.localScale;
+        private void UpdateTrackAndRecoilVisuals()
+        {
+            float dt = Time.deltaTime;
+            float deltaX = transform.position.x - _prevWorldX;
+            _prevWorldX = transform.position.x;
+
+            float rawVelX = dt > 0.0001f ? deltaX / dt : 0f;
+            _smoothedVelX = Mathf.Lerp(_smoothedVelX, rawVelX, dt * 14f);
+
+            // Spin track carriage rollers proportionally to horizontal rail distance
+            float rollerSpin = deltaX * wheelSpinMultiplier;
+            if (Mathf.Abs(rollerSpin) > 0.001f)
+            {
+                if (railRollerFront != null) railRollerFront.Rotate(0f, rollerSpin, 0f, Space.Self);
+                if (railRollerBack != null) railRollerBack.Rotate(0f, rollerSpin, 0f, Space.Self);
+                if (wheelLeft != null) wheelLeft.Rotate(0f, rollerSpin * 0.45f, 0f, Space.Self);
+                if (wheelRight != null) wheelRight.Rotate(0f, -rollerSpin * 0.45f, 0f, Space.Self);
+            }
+
+            _barrelKickZ = Mathf.Lerp(_barrelKickZ, 0f, dt * recoilRecoverySpeed);
+            _pitchKickDeg = Mathf.Lerp(_pitchKickDeg, 0f, dt * recoilRecoverySpeed);
+
+            if (barrelRecoilGroup != null)
+            {
+                barrelRecoilGroup.localPosition = _baseBarrelLocalPos + new Vector3(0f, 0f, _barrelKickZ);
+            }
+
+            if (cannonVisual != null)
+            {
+                cannonVisual.localScale = Vector3.Lerp(cannonVisual.localScale, _baseVisualScale, dt * recoilRecoverySpeed);
+                float bankZ = Mathf.Clamp(-_smoothedVelX * 0.65f, -maxBankAngle, maxBankAngle);
+                cannonVisual.localRotation = Quaternion.Euler(_pitchKickDeg, 0f, bankZ);
+            }
+
+            if (_muzzleFlashTimer > 0f)
+            {
+                _muzzleFlashTimer -= dt;
+                if (muzzleFlashVisual != null)
+                {
+                    float flashT = Mathf.Clamp01(_muzzleFlashTimer / 0.08f);
+                    muzzleFlashVisual.localScale = _baseMuzzleFlashScale * Mathf.Lerp(0.4f, 1.25f, flashT);
+                    if (_muzzleFlashTimer <= 0f) muzzleFlashVisual.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private static bool IsPointerOverUi()
+        {
+            if (EventSystem.current == null) return false;
+            if (Input.touchCount > 0)
+            {
+                return EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId);
+            }
+            return EventSystem.current.IsPointerOverGameObject();
+        }
     }
 }

@@ -287,6 +287,15 @@ namespace EcoSwarm.EditorTools
             return go;
         }
 
+        public static void SetShadowCasting(GameObject root, UnityEngine.Rendering.ShadowCastingMode mode)
+        {
+            if (root == null) return;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                r.shadowCastingMode = mode;
+            }
+        }
+
         public static void ConfigureTwoTierLOD(GameObject root, Renderer[] lod0Renderers, Renderer[] lod1Renderers, float lod0Transition = 0.25f, float cullTransition = 0.04f)
         {
             var lodGroup = root.GetComponent<LODGroup>();
@@ -328,8 +337,10 @@ namespace EcoSwarm.EditorTools
             var importer = AssetImporter.GetAtPath(pngPath) as TextureImporter;
             if (importer != null)
             {
-                importer.wrapMode = TextureWrapMode.Repeat;
+            importer.wrapMode = TextureWrapMode.Repeat;
                 importer.filterMode = FilterMode.Bilinear;
+                importer.maxTextureSize = 256;
+                importer.textureCompression = TextureImporterCompression.Compressed;
                 importer.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(pngPath);

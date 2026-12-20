@@ -21,9 +21,11 @@ namespace EcoSwarm
 
         [Header("Visuals & World HP UI")]
         [SerializeField] private Renderer baseRenderer;
+        [SerializeField] private Renderer reactorCoreRenderer;
         [SerializeField] private GameObject shieldVisual;
         [SerializeField] private Slider worldHpSlider;
         [SerializeField] private TMP_Text worldHpText;
+        [SerializeField] private TMP_Text frontHpText;
 
         private int _currentHP;
         private int _maxHP = 40;
@@ -40,9 +42,16 @@ namespace EcoSwarm
         private float _waveTimer;
         private int _waveCounter;
         private bool _initialDelayElapsed;
+        private float _hitFlashTimer;
+        private bool _isCollapsing;
+        private float _collapseTimer;
+        private float _collapseDuration = 2.5f;
+        private float _collapseBurstCooldown;
+        private Vector3 _basePosition;
         private Color _baseColor;
+        private Color _reactorBaseColor = new Color(0.55f, 0.18f, 0.72f);
         private Vector3 _baseScale;
-        private Coroutine _hitFlashRoutine;
+        private bool _defaultsCached;
 
         public int CurrentHP => _currentHP;
         public int MaxHP => _maxHP;
@@ -51,6 +60,8 @@ namespace EcoSwarm
         public void ConfigureFromLevel(LevelData level)
         {
             if (level == null) return;
+            EnsureVisualDefaults();
+            EnsureFrontHpText();
             _maxHP = level.enemyBaseMaxHP;
             _currentHP = _maxHP;
             _initialDelay = level.initialEnemyDelay;
@@ -61,9 +72,35 @@ namespace EcoSwarm
             _shieldCooldown = level.bossShieldCooldown;
             _shieldActive = _hasBossShield;
             _shieldTimer = 0f;
+            _isCollapsing = false;
+            transform.position = _basePosition;
+            transform.localScale = _baseScale;
+
+            if (baseRenderer != null && level.enemyBaseTint.a > 0.01f)
+            {
+                _baseColor = level.enemyBaseTint;
+                MaterialTintUtility.SetColor(baseRenderer, _baseColor);
+            }
 
             UpdateShieldVisual();
             UpdateWorldHpUI();
+        }
+
+        public void StartCollapseSequence(float duration)
+        {
+            if (_isCollapsing) return;
+            _isCollapsing = true;
+            _collapseTimer = 0f;
+            _collapseDuration = Mathf.Max(0.5f, duration);
+            _collapseBurstCooldown = 0f;
+            _shieldActive = false;
+            UpdateShieldVisual();
+            UpdateWorldHpUI();
+        }
+
+        public void StopCollapseSequence()
+        {
+            _isCollapsing = false;
         }
 
         public void WeakenBossShield()
@@ -75,13 +112,57 @@ namespace EcoSwarm
             gameManager?.NotifyBossShieldChanged(false);
         }
 
+        private void EnsureVisualDefaults()
+        {
+            if (_defaultsCached) return;
+            _defaultsCached = true;
+            _baseScale = transform.localScale;
+            _basePosition = transform.position;
+        }
+
         private void Awake()
         {
-            _baseScale = transform.localScale;
+            EnsureVisualDefaults();
             if (baseRenderer != null)
             {
                 _baseColor = MaterialTintUtility.GetSharedColor(baseRenderer, Color.white);
             }
+            if (reactorCoreRenderer == null)
+            {
+                Transform rc = transform.Find("ReactorCore");
+                if (rc != null) reactorCoreRenderer = rc.GetComponent<Renderer>();
+            }
+            if (reactorCoreRenderer != null)
+            {
+                _reactorBaseColor = MaterialTintUtility.GetSharedColor(reactorCoreRenderer, _reactorBaseColor);
+            }
+            EnsureFrontHpText();
+        }
+
+        private void EnsureFrontHpText()
+        {
+            if (frontHpText != null) return;
+            Transform existing = transform.Find("FrontHpText");
+            if (existing != null && existing.TryGetComponent<TMP_Text>(out var existingTmp))
+            {
+                frontHpText = existingTmp;
+                return;
+            }
+
+            var lblObj = new GameObject("FrontHpText");
+            lblObj.transform.SetParent(transform, false);
+            lblObj.transform.localPosition = new Vector3(0f, 1.52f, -1.28f);
+            lblObj.transform.localRotation = Quaternion.Euler(22f, 0f, 0f);
+            var tmp = lblObj.AddComponent<TextMeshPro>();
+            if (worldHpText != null && worldHpText.font != null) tmp.font = worldHpText.font;
+            tmp.fontSize = 10.5f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = Color.white;
+            tmp.outlineWidth = 0.24f;
+            tmp.outlineColor = new Color32(16, 10, 18, 245);
+            tmp.GetComponent<RectTransform>().sizeDelta = new Vector2(5.2f, 2.2f);
+            frontHpText = tmp;
         }
 
         private void Start()
@@ -107,6 +188,8 @@ namespace EcoSwarm
 
         private void Update()
         {
+            UpdateBaseVisualPulse();
+
             if (gameManager == null || !gameManager.IsPlaying || config == null || enemyPool == null)
             {
                 return;
@@ -114,6 +197,62 @@ namespace EcoSwarm
 
             UpdateWaves();
             UpdateBossShield();
+        }
+
+        private void UpdateBaseVisualPulse()
+        {
+            if (_isCollapsing)
+            {
+                if (gameManager != null && !gameManager.IsVictorySurge)
+                {
+                    _isCollapsing = false;
+                    return;
+                }
+                _collapseTimer += Time.deltaTime;
+                float t = Mathf.Clamp01(_collapseTimer / _collapseDuration);
+                float rumble = Mathf.Sin(_collapseTimer * 48f) * 0.14f * (1f - t * 0.4f);
+                transform.position = _basePosition + new Vector3(rumble, -t * 0.85f, 0f);
+                transform.localScale = new Vector3(_baseScale.x * (1f + t * 0.06f), _baseScale.y * Mathf.Lerp(1f, 0.55f, t), _baseScale.z);
+
+                if (baseRenderer != null)
+                {
+                    MaterialTintUtility.SetColor(baseRenderer, Color.Lerp(_baseColor, new Color(0.24f, 0.72f, 0.38f), t * 0.75f));
+                }
+
+                _collapseBurstCooldown -= Time.deltaTime;
+                if (_collapseBurstCooldown <= 0f)
+                {
+                    _collapseBurstCooldown = 0.38f;
+                    feedbackManager?.OnLootRushExtracted(transform.position + new Vector3(Random.Range(-1.8f, 1.8f), 1.4f, -0.6f), 2);
+                    gameManager?.AddRunBonusEnergy(2);
+                }
+                return;
+            }
+
+            if (_hitFlashTimer > 0f)
+            {
+                _hitFlashTimer = Mathf.Max(0f, _hitFlashTimer - Time.deltaTime);
+                float t = _hitFlashTimer / 0.10f;
+                transform.localScale = Vector3.Lerp(_baseScale, _baseScale * 0.94f, Mathf.Sin(t * Mathf.PI));
+                if (baseRenderer != null)
+                {
+                    MaterialTintUtility.SetColor(baseRenderer, Color.Lerp(_baseColor, Color.white, t * 0.7f));
+                }
+            }
+            else if (transform.localScale != _baseScale)
+            {
+                transform.localScale = _baseScale;
+                if (baseRenderer != null) MaterialTintUtility.SetColor(baseRenderer, _baseColor);
+            }
+
+            if (reactorCoreRenderer != null && _maxHP > 0)
+            {
+                float hpRatio = Mathf.Clamp01((float)_currentHP / _maxHP);
+                float pulseSpeed = Mathf.Lerp(9f, 2.5f, hpRatio);
+                float pulse = Mathf.Sin(Time.time * pulseSpeed) * 0.5f + 0.5f;
+                Color dangerColor = hpRatio < 0.35f ? new Color(1f, 0.25f, 0.12f) : new Color(1f, 0.55f, 0.25f);
+                MaterialTintUtility.SetColor(reactorCoreRenderer, Color.Lerp(_reactorBaseColor, dangerColor, pulse * (1.15f - hpRatio * 0.7f)));
+            }
         }
 
         private void UpdateWaves()
@@ -243,9 +382,20 @@ namespace EcoSwarm
 
         private void OnTriggerEnter(Collider other)
         {
-            if (gameManager == null || !gameManager.IsPlaying || config == null) return;
+            if (gameManager == null || config == null) return;
             if (!other.TryGetComponent<UnitAgent>(out var unit)) return;
-            if (unit.UnitTeam != UnitAgent.Team.Friendly || unit.IsConsumed) return;
+            if (unit.UnitTeam != UnitAgent.Team.Friendly || unit.IsConsumed || unit.IsDying) return;
+
+            if (gameManager.IsVictorySurge)
+            {
+                int loot = unit.IsChampion ? 6 : 4;
+                Vector3 hitPos = unit.transform.position;
+                unit.Consume();
+                gameManager.RegisterLootExtraction(loot, hitPos);
+                return;
+            }
+
+            if (!gameManager.IsPlaying) return;
 
             int rawDmg = Mathf.Max(1, unit.BaseDamage);
             unit.Consume();
@@ -290,25 +440,19 @@ namespace EcoSwarm
 
             if (worldHpText != null)
             {
-                worldHpText.text = _shieldActive ? $"SHIELD! {_currentHP}/{_maxHP}" : $"{_currentHP} / {_maxHP}";
+                worldHpText.text = _isCollapsing ? "LOOTING!" : (_shieldActive ? $"SHIELD! {_currentHP}/{_maxHP}" : $"{_currentHP} / {_maxHP}");
+            }
+
+            if (frontHpText != null)
+            {
+                frontHpText.text = _isCollapsing ? "LOOT!" : _currentHP.ToString();
+                frontHpText.color = _shieldActive ? new Color(0.86f, 0.56f, 1f) : (_isCollapsing ? new Color(1f, 0.88f, 0.28f) : Color.white);
             }
         }
 
         private void TriggerHitJuice()
         {
-            if (!gameObject.activeInHierarchy) return;
-            if (_hitFlashRoutine != null) StopCoroutine(_hitFlashRoutine);
-            _hitFlashRoutine = StartCoroutine(HitFlashRoutine());
-        }
-
-        private IEnumerator HitFlashRoutine()
-        {
-            float duration = config != null ? config.hitFlashDuration : 0.08f;
-            transform.localScale = _baseScale * 0.94f;
-            if (baseRenderer != null) MaterialTintUtility.SetColor(baseRenderer, Color.white);
-            yield return new WaitForSeconds(duration);
-            transform.localScale = _baseScale;
-            if (baseRenderer != null) MaterialTintUtility.SetColor(baseRenderer, _baseColor);
+            _hitFlashTimer = 0.10f;
         }
     }
 }

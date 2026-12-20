@@ -5,9 +5,9 @@ using UnityEngine;
 namespace EcoSwarm
 {
     /// <summary>
-    /// Manages the active friendly crowd: adaptive formations (Compact, Wide, Defensive),
-    /// smooth player-following steering, non-overlapping neighbor separation,
-    /// performance max-crowd cap, and real-time HUD telemetry.
+    /// Manages the active friendly crowd for top-down Mob Control:
+    /// adaptive formations (Compact, Wide, Defensive), smooth cannon-following steering,
+    /// zero-allocation spatial hash neighbor separation, max-crowd cap, and HUD telemetry.
     /// </summary>
     public class CrowdFormationManager : MonoBehaviour
     {
@@ -18,6 +18,9 @@ namespace EcoSwarm
             Defensive
         }
 
+        private const int MaxTrackedUnits = 256;
+        private const int SpatialBucketCount = 512;
+
         [Header("Scene References")]
         [SerializeField] private EcoSwarmConfig config;
         [SerializeField] private CannonController cannonController;
@@ -25,6 +28,13 @@ namespace EcoSwarm
 
         private readonly List<UnitAgent> _friendlyUnits = new List<UnitAgent>(140);
         private float _rankRefreshTimer;
+
+        private readonly int[] _cellHead = new int[SpatialBucketCount];
+        private readonly int[] _unitNext = new int[MaxTrackedUnits];
+        private readonly Vector3[] _cachedPositions = new Vector3[MaxTrackedUnits];
+        private int _lastSpatialBuildFrame = -1;
+        private int _spatialUnitCount;
+        private bool _spatialDirty = true;
 
         public FormationMode CurrentFormation { get; private set; }
         public int ActiveCount => _friendlyUnits.Count;
@@ -54,10 +64,7 @@ namespace EcoSwarm
             }
         }
 
-        public bool CanSpawnFriendly()
-        {
-            return _friendlyUnits.Count < MaxCrowdSize;
-        }
+        public bool CanSpawnFriendly() => _friendlyUnits.Count < MaxCrowdSize;
 
         public int ReserveAvailableSlots(int desiredCount)
         {
@@ -70,6 +77,7 @@ namespace EcoSwarm
             if (unit == null || unit.FormationIndex >= 0) return;
             unit.FormationIndex = _friendlyUnits.Count;
             _friendlyUnits.Add(unit);
+            _spatialDirty = true;
             NotifyListeners();
         }
 
@@ -85,6 +93,7 @@ namespace EcoSwarm
             tail.FormationIndex = idx;
             _friendlyUnits.RemoveAt(last);
             unit.FormationIndex = -1;
+            _spatialDirty = true;
             NotifyListeners();
         }
 
@@ -98,6 +107,7 @@ namespace EcoSwarm
                 }
             }
             _friendlyUnits.Clear();
+            _spatialDirty = true;
             NotifyListeners();
         }
 
@@ -126,11 +136,9 @@ namespace EcoSwarm
         public Vector3 ComputeFriendlyVelocity(UnitAgent unit, Vector3 pos, float baseForwardSpeed)
         {
             float followStrength = config != null ? config.crowdFollowStrength : 3.8f;
-            float sepRadius = config != null ? config.separationRadius : 0.78f;
             float sepStrength = config != null ? config.separationStrength : 5.2f;
             float laneLimit = config != null ? config.laneBoundaryX : 5.2f;
 
-            // 1. Adaptive formation layout dimensions based on current crowd size
             int count = Mathf.Max(1, _friendlyUnits.Count);
             int cols;
             float colSpacing;
@@ -147,7 +155,7 @@ namespace EcoSwarm
                     colSpacing = 0.70f;
                     speedScale = 0.90f;
                     break;
-                default: // Compact
+                default:
                     cols = Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(count) * 0.85f), 2, 7);
                     colSpacing = count > 60 ? 0.56f : 0.62f;
                     speedScale = 1.04f;
@@ -158,7 +166,6 @@ namespace EcoSwarm
             int col = slot % cols;
             float colOffsetX = (col - (cols - 1) * 0.5f) * colSpacing;
 
-            // 2. Smooth player cannon follow (stronger near launch, settling gently downfield)
             float cannonX = cannonController != null ? cannonController.transform.position.x : 0f;
             float followBlend = Mathf.Lerp(0.18f, 0.78f, Mathf.InverseLerp(4f, -10.5f, pos.z));
             float anchorX = Mathf.Lerp(pos.x, cannonX, followBlend);
@@ -167,36 +174,102 @@ namespace EcoSwarm
             float velX = Mathf.Clamp((desiredX - pos.x) * followStrength, -7.5f, 7.5f);
             float velZ = baseForwardSpeed * speedScale;
 
-            // 3. Zero-allocation pairwise neighbor separation to prevent overlapping
-            float sepRadiusSq = sepRadius * sepRadius;
-            float pushX = 0f;
-            float pushZ = 0f;
+            Vector3 push = ComputeSeparationPush(unit, pos);
+            velX += push.x * sepStrength;
+            velZ = Mathf.Max(baseForwardSpeed * 0.55f, velZ + push.z * (sepStrength * 0.32f));
 
-            for (int i = 0; i < _friendlyUnits.Count; i++)
-            {
-                UnitAgent other = _friendlyUnits[i];
-                if (other == null || other == unit || other.IsConsumed) continue;
-
-                Vector3 diff = pos - other.CachedPosition;
-                diff.y = 0f;
-                float sqrMag = diff.sqrMagnitude;
-                if (sqrMag > 0.0001f && sqrMag < sepRadiusSq)
-                {
-                    float dist = Mathf.Sqrt(sqrMag);
-                    float weight = (sepRadius - dist) / sepRadius;
-                    pushX += (diff.x / dist) * weight;
-                    pushZ += (diff.z / dist) * weight;
-                }
-            }
-
-            velX += pushX * sepStrength;
-            velZ = Mathf.Max(baseForwardSpeed * 0.55f, velZ + pushZ * (sepStrength * 0.32f));
-
-            // 4. Hard lane clamp safety
             if (pos.x > laneLimit) velX = Mathf.Min(velX, -6f);
             else if (pos.x < -laneLimit) velX = Mathf.Max(velX, 6f);
 
             return new Vector3(velX, 0f, velZ);
+        }
+
+        private Vector3 ComputeSeparationPush(UnitAgent unit, Vector3 pos)
+        {
+            if (_friendlyUnits.Count <= 1 || unit == null) return Vector3.zero;
+
+            EnsureSpatialHashForFrame();
+
+            float sepRadius = config != null ? config.separationRadius : 0.78f;
+            float sepRadiusSq = sepRadius * sepRadius;
+            float cellSize = Mathf.Max(0.6f, sepRadius * 1.1f);
+            int cx = Mathf.FloorToInt(pos.x / cellSize);
+            int cz = Mathf.FloorToInt(pos.z / cellSize);
+
+            float pushX = 0f;
+            float pushZ = 0f;
+
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    int bucket = HashCell(cx + dx, cz + dz);
+                    int idx = _cellHead[bucket];
+                    while (idx >= 0 && idx < _friendlyUnits.Count && idx < _spatialUnitCount)
+                    {
+                        UnitAgent other = _friendlyUnits[idx];
+                        if (other != null && other != unit && !other.IsConsumed)
+                        {
+                            Vector3 otherPos = _cachedPositions[idx];
+                            float diffX = pos.x - otherPos.x;
+                            float diffZ = pos.z - otherPos.z;
+                            float sqrMag = diffX * diffX + diffZ * diffZ;
+                            if (sqrMag > 0.0001f && sqrMag < sepRadiusSq)
+                            {
+                                float dist = Mathf.Sqrt(sqrMag);
+                                float weight = (sepRadius - dist) / sepRadius;
+                                pushX += (diffX / dist) * weight;
+                                pushZ += (diffZ / dist) * weight;
+                            }
+                        }
+                        idx = _unitNext[idx];
+                    }
+                }
+            }
+
+            return new Vector3(pushX, 0f, pushZ);
+        }
+
+        private void EnsureSpatialHashForFrame()
+        {
+            int frame = Time.frameCount;
+            if (!_spatialDirty && _lastSpatialBuildFrame == frame) return;
+            _lastSpatialBuildFrame = frame;
+            _spatialDirty = false;
+
+            for (int b = 0; b < SpatialBucketCount; b++) _cellHead[b] = -1;
+
+            float sepRadius = config != null ? config.separationRadius : 0.78f;
+            float cellSize = Mathf.Max(0.6f, sepRadius * 1.1f);
+            _spatialUnitCount = Mathf.Min(_friendlyUnits.Count, MaxTrackedUnits);
+
+            for (int i = 0; i < _spatialUnitCount; i++)
+            {
+                UnitAgent u = _friendlyUnits[i];
+                if (u == null || u.IsConsumed)
+                {
+                    _unitNext[i] = -1;
+                    continue;
+                }
+
+                Vector3 p = u.CachedPosition;
+                _cachedPositions[i] = p;
+                int cx = Mathf.FloorToInt(p.x / cellSize);
+                int cz = Mathf.FloorToInt(p.z / cellSize);
+                int bucket = HashCell(cx, cz);
+
+                _unitNext[i] = _cellHead[bucket];
+                _cellHead[bucket] = i;
+            }
+        }
+
+        private static int HashCell(int cx, int cz)
+        {
+            unchecked
+            {
+                int h = (cx * 73856093) ^ (cz * 19349663);
+                return (h & 0x7FFFFFFF) % SpatialBucketCount;
+            }
         }
 
         private void RefreshFormationRanks()

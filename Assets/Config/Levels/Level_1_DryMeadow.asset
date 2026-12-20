@@ -15,8 +15,15 @@ MonoBehaviour:
   levelIndex: 1
   levelName: Dry Meadow
   goalSummary: Teach x2 & optional RESTORE
-  groundColor: {r: 0.76, g: 0.71, b: 0.54, a: 1}
+  groundColor: {r: 0.78, g: 0.73, b: 0.56, a: 1}
   skyColor: {r: 0.7, g: 0.86, b: 0.94, a: 1}
+  curbBorderColor: {r: 0.72, g: 0.71, b: 0.67, a: 1}
+  enemyBaseTint: {r: 0.48, g: 0.24, b: 0.24, a: 1}
+  sunColor: {r: 1, g: 0.95, b: 0.84, a: 1}
+  sunIntensity: 1.55
+  ambientTint: {r: 0.64, g: 0.7, b: 0.74, a: 1}
+  fogColor: {r: 0.74, g: 0.86, b: 0.92, a: 1}
+  fogDensity: 0.004
   enemyBaseMaxHP: 35
   initialEnemyDelay: 1.6
   enemySpawnInterval: 2.8
@@ -28,166 +35,65 @@ MonoBehaviour:
   hasBossShield: 0
   bossShieldDuration: 8
   bossShieldCooldown: 10
+  enableTwinOutposts: 0
+  outpostMaxHP: 18
+  outpostZ: 9.9
+  outpostSpawnInterval: 4.6
+  outpostWaveSize: 1
   multiplierGates:
   - labelName: Gate_x2
     x: -2.3
-    z: -5.2
+    z: -4.8
     operation: 0
     value: 2
     isMoving: 0
     moveSpeed: 1.6
-    moveRange: 2
+    moveRange: 1.6
   - labelName: Gate_Add5
     x: 2.3
-    z: -5.2
+    z: -4.8
     operation: 1
     value: 5
     isMoving: 0
     moveSpeed: 1.6
-    moveRange: 2
-  - labelName: Gate_x3_Moving
-    x: 0
-    z: 0.8
+    moveRange: 1.6
+  - labelName: Gate_x3
+    x: -2.2
+    z: 4
     operation: 0
     value: 3
-    isMoving: 1
-    moveSpeed: 1.5
-    moveRange: 2.2
-  restorationGates:
-  - gateX: 3.2
-    gateZ: 5.2
-    patchX: 3.4
-    patchZ: 6.2
-    opensBridgeBlocker: 1
-  blockers:
-  - blockerName: WeakRockPile
-    x: -3.4
-    z: -2.4
-    width: 1.8
-    depth: 0.9
     isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
+    moveSpeed: 1.6
+    moveRange: 1.6
+  restorationGates:
+  - gateX: 2.4
+    gateZ: 4
+    patchX: 2.5
+    patchZ: 5.8
+    opensBridgeBlocker: 0
+  blockers:
+  - blockerName: WeakRock
+    x: -2.3
+    z: -0.4
+    width: 1.9
+    depth: 1
+    isMoving: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
     openedByRestore: 0
     category: 1
     maxHealth: 3
     requiredCrowdSize: 0
-  - blockerName: WoodenBarricade_Mid
-    x: -0.8
-    z: -2.4
-    width: 2
-    depth: 0.8
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 3
-    maxHealth: 5
-    requiredCrowdSize: 0
-  - blockerName: SmallSludgeMound
-    x: 3
-    z: -2.4
-    width: 1.9
+  - blockerName: SmallSludge
+    x: 2.3
+    z: -0.4
+    width: 1.8
     depth: 1.3
     isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
     openedByRestore: 0
     category: 2
-    maxHealth: 3
-    requiredCrowdSize: 0
-  - blockerName: BrokenBridge_West
-    x: -3.4
-    z: 0.8
-    width: 2.4
-    depth: 1.5
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 1
-    category: 6
-    maxHealth: 4
-    requiredCrowdSize: 0
-  - blockerName: RiverFord_Center
-    x: 0
-    z: 2.3
-    width: 2.6
-    depth: 1.5
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 7
     maxHealth: 1
     requiredCrowdSize: 0
-  - blockerName: LargeBoulder_East
-    x: 3.4
-    z: 0.8
-    width: 1.9
-    depth: 1.1
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 5
-    maxHealth: 7
-    requiredCrowdSize: 0
-  - blockerName: StoneGate_Need10
-    x: -3.4
-    z: 3.6
-    width: 2.4
-    depth: 0.9
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 4
-    maxHealth: 5
-    requiredCrowdSize: 10
-  - blockerName: CrateBarricade_East
-    x: 0.8
-    z: 3.8
-    width: 1.8
-    depth: 0.9
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 10
-    maxHealth: 4
-    requiredCrowdSize: 0
-  - blockerName: SpikedBarricade_West
-    x: -3.2
-    z: 6.5
-    width: 2
-    depth: 0.8
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 8
-    maxHealth: 6
-    requiredCrowdSize: 0
-  - blockerName: EnemyWatchtower_East
-    x: 1.8
-    z: 6.8
-    width: 1.7
-    depth: 1.3
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 9
-    maxHealth: 9
-    requiredCrowdSize: 0
-  soldierPickups:
-  - labelName: Pickup_RockSquad
-    x: -3.8
-    z: -7.6
-    guardianType: 1
-    count: 3
-  - labelName: Pickup_VineSquad
-    x: 3.8
-    z: -7.6
-    guardianType: 3
-    count: 3
+  soldierPickups: []

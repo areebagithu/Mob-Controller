@@ -15,8 +15,15 @@ MonoBehaviour:
   levelIndex: 3
   levelName: Riverbank
   goalSummary: RESTORE opens blocked center bridge!
-  groundColor: {r: 0.55, g: 0.66, b: 0.64, a: 1}
-  skyColor: {r: 0.62, g: 0.8, b: 0.88, a: 1}
+  groundColor: {r: 0.56, g: 0.68, b: 0.64, a: 1}
+  skyColor: {r: 0.6, g: 0.82, b: 0.9, a: 1}
+  curbBorderColor: {r: 0.48, g: 0.58, b: 0.62, a: 1}
+  enemyBaseTint: {r: 0.32, g: 0.36, b: 0.48, a: 1}
+  sunColor: {r: 0.84, g: 0.94, b: 1, a: 1}
+  sunIntensity: 1.48
+  ambientTint: {r: 0.52, g: 0.66, b: 0.72, a: 1}
+  fogColor: {r: 0.64, g: 0.82, b: 0.88, a: 1}
+  fogDensity: 0.01
   enemyBaseMaxHP: 75
   initialEnemyDelay: 1.3
   enemySpawnInterval: 2.2
@@ -28,84 +35,53 @@ MonoBehaviour:
   hasBossShield: 0
   bossShieldDuration: 8
   bossShieldCooldown: 10
+  enableTwinOutposts: 0
+  outpostMaxHP: 18
+  outpostZ: 9.9
+  outpostSpawnInterval: 4.6
+  outpostWaveSize: 1
   multiplierGates:
-  - labelName: Gate_x2_L
-    x: -2.5
-    z: -5.8
+  - labelName: Gate_x2
+    x: -2.4
+    z: -5.2
     operation: 0
     value: 2
     isMoving: 0
     moveSpeed: 1.6
-    moveRange: 2
-  - labelName: Gate_Add6_R
-    x: 2.5
-    z: -5.8
+    moveRange: 1.6
+  - labelName: Gate_Add6
+    x: 2.4
+    z: -5.2
     operation: 1
     value: 6
     isMoving: 0
     moveSpeed: 1.6
-    moveRange: 2
-  - labelName: Gate_x3_Bridge
+    moveRange: 1.6
+  - labelName: Gate_x3_Moving
     x: 0
     z: 4.8
     operation: 0
     value: 3
-    isMoving: 0
+    isMoving: 1
     moveSpeed: 1.6
-    moveRange: 2
+    moveRange: 1.9
   restorationGates:
-  - gateX: -3.2
-    gateZ: 0.5
-    patchX: -3.4
-    patchZ: 1.5
-    opensBridgeBlocker: 1
+  - gateX: -2.7
+    gateZ: 0.2
+    patchX: -2.9
+    patchZ: 1.9
+    opensBridgeBlocker: 0
   blockers:
-  - blockerName: BlockedBridge
-    x: 0
-    z: 1.2
-    width: 3.4
-    depth: 1.4
+  - blockerName: RiverBarricade
+    x: 2.4
+    z: 0.2
+    width: 2.3
+    depth: 0.9
     isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 1
-    category: 6
-    maxHealth: 5
-    requiredCrowdSize: 0
-  - blockerName: RiverBank_R
-    x: 3.6
-    z: 1.2
-    width: 2.8
-    depth: 1.4
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 7
-    maxHealth: 1
-    requiredCrowdSize: 0
-  - blockerName: WoodenBarricade_L
-    x: -3.2
-    z: -2.6
-    width: 2.2
-    depth: 0.8
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
+    moveSpeed: 1.5
+    moveRange: 1.8
     openedByRestore: 0
     category: 3
-    maxHealth: 6
-    requiredCrowdSize: 0
-  - blockerName: SpikedBarricade_Top
-    x: 2.8
-    z: 6
-    width: 2.2
-    depth: 0.8
-    isMoving: 0
-    moveSpeed: 0
-    moveRange: 0
-    openedByRestore: 0
-    category: 8
-    maxHealth: 6
+    maxHealth: 5
     requiredCrowdSize: 0
   soldierPickups: []

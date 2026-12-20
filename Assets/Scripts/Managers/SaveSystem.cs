@@ -13,12 +13,17 @@ namespace EcoSwarm
     {
         public int totalEnergy = 0;
         public int highestUnlockedLevel = 1;
+        public int claimedStarChestCount = 0;
+        public bool dailyBonusClaimed = false;
         public int[] upgradeLevels = new int[4];
         public int[] levelStars = new int[5];
         public int[] levelBestScores = new int[5];
         public float masterVolume = 0.85f;
         public float musicVolume = 0.70f;
         public float sfxVolume = 0.85f;
+        public bool musicEnabled = true;
+        public bool sfxEnabled = true;
+        public bool vibrationEnabled = true;
     }
 
     public static class SaveSystem
@@ -114,6 +119,46 @@ namespace EcoSwarm
                 sum += levels[i];
             }
             return sum;
+        }
+
+        public static int GetTotalStars()
+        {
+            int sum = 0;
+            int[] stars = Data.levelStars;
+            for (int i = 0; i < stars.Length; i++)
+            {
+                sum += stars[i];
+            }
+            return sum;
+        }
+
+        public const int MaxStarChestCount = 5;
+
+        public static int GetNextStarChestThreshold()
+        {
+            if (Data.claimedStarChestCount >= MaxStarChestCount) return -1;
+            return (Data.claimedStarChestCount + 1) * 3;
+        }
+
+        public static int GetNextStarChestReward()
+        {
+            return 75 + Data.claimedStarChestCount * 55;
+        }
+
+        public static bool CanClaimStarChest()
+        {
+            int threshold = GetNextStarChestThreshold();
+            return threshold > 0 && GetTotalStars() >= threshold;
+        }
+
+        public static int TryClaimStarChest()
+        {
+            if (!CanClaimStarChest()) return 0;
+            int reward = GetNextStarChestReward();
+            Data.totalEnergy += reward;
+            Data.claimedStarChestCount++;
+            Save();
+            return reward;
         }
 
         private static void EnsureArrayLengths(SaveData data)

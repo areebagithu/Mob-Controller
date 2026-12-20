@@ -19,12 +19,14 @@ namespace EcoSwarm
         [SerializeField] private ObjectPool rockPool;
         [SerializeField] private ObjectPool waterPool;
         [SerializeField] private ObjectPool vinePool;
+        [SerializeField] private ObjectPool enemyPool;
         [SerializeField] private CrowdFormationManager crowdManager;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private FeedbackManager feedbackManager;
         [SerializeField] private EnemyBase enemyBase;
         [SerializeField] private Renderer groundRenderer;
         [SerializeField] private Camera mainCamera;
+        [SerializeField] private Light directionalLight;
 
         [Header("Materials & Font")]
         [SerializeField] private Material multGateMat;
@@ -42,8 +44,12 @@ namespace EcoSwarm
         [SerializeField] private Material bannerRedMat;
         [SerializeField] private TMP_FontAsset labelFont;
 
-        [Header("Dynamic Containers")]
+        [Header("Dynamic Containers & Stage Backdrops")]
         [SerializeField] private Transform dynamicLevelRoot;
+        [SerializeField] private GameObject backdropGreenValley;
+        [SerializeField] private GameObject backdropRiverbank;
+        [SerializeField] private GameObject backdropIndustrial;
+        [SerializeField] private GameObject backdropCitadel;
 
         public LevelData ActiveLevel { get; private set; }
         public int TotalLevels => levels != null ? levels.Length : 0;
@@ -64,8 +70,7 @@ namespace EcoSwarm
         {
             if (level == null) return;
 
-            if (groundRenderer != null) MaterialTintUtility.SetColor(groundRenderer, level.groundColor);
-            if (mainCamera != null) mainCamera.backgroundColor = level.skyColor;
+            ApplyStageAtmosphere(level);
             if (enemyBase != null) enemyBase.ConfigureFromLevel(level);
 
             if (dynamicLevelRoot == null)
@@ -100,6 +105,98 @@ namespace EcoSwarm
             for (int i = 0; i < level.soldierPickups.Count; i++)
             {
                 CreateSoldierPickup(level.soldierPickups[i], dynamicLevelRoot);
+            }
+
+            if (level.enableTwinOutposts)
+            {
+                CreateTwinOutpost(-3.85f, level, dynamicLevelRoot, "EnemyOutpost_Left");
+                CreateTwinOutpost(3.85f, level, dynamicLevelRoot, "EnemyOutpost_Right");
+            }
+        }
+
+        private void CreateTwinOutpost(float xPos, LevelData level, Transform parent, string outpostName)
+        {
+            if (enemyPool == null)
+            {
+                var poolGo = GameObject.Find("EnemyPool");
+                if (poolGo != null) enemyPool = poolGo.GetComponent<ObjectPool>();
+            }
+
+            var root = new GameObject(outpostName);
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(xPos, 0f, level.outpostZ);
+
+            var outpost = root.AddComponent<EnemyOutpost>();
+            Material bodyMat = bannerRedMat != null ? bannerRedMat : blockerMat;
+            Material roofMat = stoneWallMat != null ? stoneWallMat : gateFrameMat;
+            Material accentMat = gateFrameMat != null ? gateFrameMat : trunkMat;
+            outpost.Configure(
+                level.outpostMaxHP,
+                level.outpostSpawnInterval,
+                level.outpostWaveSize,
+                config,
+                enemyPool,
+                gameManager,
+                feedbackManager,
+                enemyBase,
+                bodyMat,
+                roofMat,
+                accentMat,
+                labelFont);
+        }
+
+        private void ApplyStageAtmosphere(LevelData level)
+        {
+            if (groundRenderer != null) MaterialTintUtility.SetColor(groundRenderer, level.groundColor);
+            if (mainCamera != null) mainCamera.backgroundColor = level.skyColor;
+
+            if (directionalLight == null) directionalLight = FindFirstObjectByType<Light>();
+            if (directionalLight != null && level.sunColor.a > 0.01f)
+            {
+                directionalLight.color = level.sunColor;
+                if (level.sunIntensity > 0.05f) directionalLight.intensity = level.sunIntensity;
+            }
+
+            if (level.ambientTint.a > 0.01f)
+            {
+                RenderSettings.ambientLight = level.ambientTint;
+            }
+
+            if (level.fogDensity > 0.0001f)
+            {
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = level.fogColor.a > 0.01f ? level.fogColor : level.skyColor;
+                RenderSettings.fogDensity = level.fogDensity;
+            }
+            else
+            {
+                RenderSettings.fog = false;
+            }
+
+            if (level.curbBorderColor.a > 0.01f)
+            {
+                TintEnvironmentObject("Environment/Border_Left", level.curbBorderColor);
+                TintEnvironmentObject("Environment/Border_Right", level.curbBorderColor);
+            }
+
+            SwitchStageBackdrop(level.levelIndex);
+        }
+
+        private void SwitchStageBackdrop(int levelIndex)
+        {
+            if (backdropGreenValley != null) backdropGreenValley.SetActive(levelIndex <= 2);
+            if (backdropRiverbank != null) backdropRiverbank.SetActive(levelIndex == 3);
+            if (backdropIndustrial != null) backdropIndustrial.SetActive(levelIndex == 4);
+            if (backdropCitadel != null) backdropCitadel.SetActive(levelIndex >= 5);
+        }
+
+        private static void TintEnvironmentObject(string hierarchyPath, Color color)
+        {
+            GameObject go = GameObject.Find(hierarchyPath);
+            if (go != null && go.TryGetComponent<Renderer>(out var rend))
+            {
+                MaterialTintUtility.SetColor(rend, color);
             }
         }
 
@@ -307,7 +404,12 @@ namespace EcoSwarm
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = Color.white;
+            tmp.outlineWidth = 0.18f;
+            tmp.outlineColor = new Color32(12, 24, 34, 235);
             tmp.GetComponent<RectTransform>().sizeDelta = new Vector2(4f, 2f);
+
+            // Subtle holographic threshold strip flush on the lane under the gate
+            CreateVisualPrim(PrimitiveType.Cube, "ThresholdStrip", root.transform, new Vector3(0f, -boxSize.y * 0.5f + 0.02f, 0f), Vector3.zero, new Vector3(boxSize.x, 0.04f, 0.22f), mat);
 
             var gate = root.AddComponent<MultiplierGate>();
             SetPrivateField(gate, "labelText", tmp);
@@ -390,7 +492,11 @@ namespace EcoSwarm
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = Color.white;
+            tmp.outlineWidth = 0.18f;
+            tmp.outlineColor = new Color32(10, 32, 18, 235);
             tmp.GetComponent<RectTransform>().sizeDelta = new Vector2(4f, 2.2f);
+
+            CreateVisualPrim(PrimitiveType.Cube, "ThresholdStrip", root.transform, new Vector3(0f, -boxSize.y * 0.5f + 0.02f, 0f), Vector3.zero, new Vector3(boxSize.x, 0.04f, 0.22f), restoreGateMat);
 
             var gate = root.AddComponent<RestorationGate>();
             SetPrivateField(gate, "labelText", tmp);
@@ -404,10 +510,15 @@ namespace EcoSwarm
             Material woodMat = trunkMat != null ? trunkMat : gateFrameMat;
             Material canopyMat = leafMat != null ? leafMat : gateFrameMat;
 
-            // Wooden gate posts & timber lintel
+            // Wooden gate posts, metallic cap collars & timber lintel
             CreateFramePiece("Post_L", parent, new Vector3(-halfW, 0f, 0f), new Vector3(0.24f, height + 0.22f, 0.44f), woodMat);
             CreateFramePiece("Post_R", parent, new Vector3(halfW, 0f, 0f), new Vector3(0.24f, height + 0.22f, 0.44f), woodMat);
             CreateFramePiece("TopBar", parent, new Vector3(0f, height * 0.5f + 0.10f, 0f), new Vector3(width + 0.44f, 0.22f, 0.48f), woodMat);
+
+            Material accentMat = isRestoreGate ? restoreGateMat : multGateMat;
+            CreateFramePiece("BaseCollar_L", parent, new Vector3(-halfW, -height * 0.5f + 0.04f, 0f), new Vector3(0.36f, 0.16f, 0.56f), gateFrameMat != null ? gateFrameMat : woodMat);
+            CreateFramePiece("BaseCollar_R", parent, new Vector3(halfW, -height * 0.5f + 0.04f, 0f), new Vector3(0.36f, 0.16f, 0.56f), gateFrameMat != null ? gateFrameMat : woodMat);
+            CreateFramePiece("TopAccentStrip", parent, new Vector3(0f, height * 0.5f + 0.22f, -0.06f), new Vector3(width + 0.18f, 0.08f, 0.36f), accentMat != null ? accentMat : canopyMat);
 
             // Low-poly leafy foliage clusters on the nature archway
             float topY = height * 0.5f + 0.26f;

@@ -556,7 +556,7 @@ MonoBehaviour:
   maxBattlefieldZ: 18
   unitIdentity: {fileID: 2821254028541440198}
   archetype: {fileID: 0}
-  animatorDriver: {fileID: 0}
+  animatorDriver: {fileID: 7544277497495336947}
   projectilePool: {fileID: 0}
   defaultMeleeRange: 1.45
   defaultAttackCooldown: 0.62
@@ -1235,6 +1235,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3273189855037630557}
+  - component: {fileID: 994106224266761957}
+  - component: {fileID: 7544277497495336947}
   m_Layer: 0
   m_Name: VisualRoot
   m_TagString: Untagged
@@ -1270,6 +1272,42 @@ Transform:
   - {fileID: 2743523841683958712}
   m_Father: {fileID: 392265280731039593}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!95 &994106224266761957
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7623731116376491444}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 2755319ea7d90004eb42439cb12def80, type: 2}
+  m_CullingMode: 1
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7544277497495336947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7623731116376491444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c04bc241109f6a6459d9b54f0377b162, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EcoSwarm.CharacterAnimatorDriver
+  animator: {fileID: 994106224266761957}
+  ownerUnit: {fileID: 2905817275042168613}
 --- !u!1 &8112677792424140417
 GameObject:
   m_ObjectHideFlags: 0

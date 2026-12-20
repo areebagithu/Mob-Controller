@@ -3,27 +3,42 @@ using UnityEngine;
 namespace EcoSwarm
 {
     /// <summary>
-    /// Drives a Humanoid Animator (Idle, Walk, Run, CombatIdle, Attack, Hit, Death) when a rigged
-    /// character model & AnimationClips are attached, while degrading safely when clips are not yet imported.
+    /// Drives the unit Animator Controller (Idle, Run, Jump, Punch, Jab, Hit, Defeat)
+    /// and receives AnimationEvents from combat/defeat clips for synced UnitAgent execution.
     /// </summary>
     public class CharacterAnimatorDriver : MonoBehaviour
     {
         [SerializeField] private Animator animator;
+        [SerializeField] private UnitAgent ownerUnit;
 
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
         private static readonly int CombatModeHash = Animator.StringToHash("CombatMode");
+        private static readonly int AttackIndexHash = Animator.StringToHash("AttackIndex");
         private static readonly int AttackHash = Animator.StringToHash("Attack");
+        private static readonly int JumpHash = Animator.StringToHash("Jump");
         private static readonly int HitHash = Animator.StringToHash("Hit");
         private static readonly int DieHash = Animator.StringToHash("Die");
 
-        public bool HasValidHumanoidRig => animator != null && animator.runtimeAnimatorController != null && animator.avatar != null && animator.avatar.isValid;
+        private int _nextAttackVariant;
+
+        public bool IsControllerReady => animator != null && animator.runtimeAnimatorController != null;
+        public bool HasValidHumanoidRig => IsControllerReady && animator.avatar != null && animator.avatar.isValid;
 
         private void Awake()
         {
             if (animator == null)
             {
-                animator = GetComponentInChildren<Animator>(true);
+                animator = GetComponent<Animator>();
+                if (animator == null) animator = GetComponentInChildren<Animator>(true);
+            }
+            if (ownerUnit == null)
+            {
+                ownerUnit = GetComponentInParent<UnitAgent>();
+            }
+            if (animator != null)
+            {
+                animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             }
         }
 
@@ -34,36 +49,59 @@ namespace EcoSwarm
 
         public void UpdateLocomotion(float worldSpeed, bool inCombatRange)
         {
-            if (animator == null || animator.runtimeAnimatorController == null) return;
+            if (!IsControllerReady) return;
 
             animator.SetFloat(SpeedHash, worldSpeed);
             animator.SetBool(IsMovingHash, worldSpeed > 0.15f);
             animator.SetBool(CombatModeHash, inCombatRange);
         }
 
+        public void TriggerJump()
+        {
+            if (!IsControllerReady) return;
+            animator.SetTrigger(JumpHash);
+        }
+
         public void TriggerAttack()
         {
-            if (animator == null || animator.runtimeAnimatorController == null) return;
+            if (!IsControllerReady) return;
+            animator.SetInteger(AttackIndexHash, _nextAttackVariant);
+            _nextAttackVariant = 1 - _nextAttackVariant; // Alternate Punch (0) and Jab (1)
             animator.SetTrigger(AttackHash);
         }
 
         public void TriggerHit()
         {
-            if (animator == null || animator.runtimeAnimatorController == null) return;
+            if (!IsControllerReady) return;
             animator.SetTrigger(HitHash);
         }
 
         public void TriggerDeath()
         {
-            if (animator == null || animator.runtimeAnimatorController == null) return;
+            if (!IsControllerReady) return;
+            animator.ResetTrigger(AttackHash);
+            animator.ResetTrigger(HitHash);
             animator.SetTrigger(DieHash);
         }
 
         public void ResetForPool()
         {
-            if (animator == null || animator.runtimeAnimatorController == null) return;
+            if (!IsControllerReady) return;
+            _nextAttackVariant = 0;
             animator.Rebind();
             animator.Update(0f);
+        }
+
+        // Called via AnimationEvent in Anim_Unit_Punch / Anim_Unit_Jab
+        public void OnAnimationAttackHit()
+        {
+            ownerUnit?.HandleAnimationAttackImpact();
+        }
+
+        // Called via AnimationEvent in Anim_Unit_Defeat
+        public void OnAnimationDefeatComplete()
+        {
+            ownerUnit?.HandleAnimationDefeatComplete();
         }
     }
 }
