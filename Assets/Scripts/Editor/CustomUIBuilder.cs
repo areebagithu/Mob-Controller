@@ -27,10 +27,19 @@ namespace EcoSwarm.EditorTools
             public Sprite MainMenuBackground, HeroPlayBtn, HeroLevelsBtn, HeroShopBtn, HeroDailyBtn, HeroTitanBtn;
             public Sprite PillBrownStone, PillGreyStone, CircleGearRef, IconEmerald, IconTopCoin;
             public Sprite UpgIconRate, UpgIconStrength, UpgIconRestore, UpgIconDefense;
+            public Sprite CuteCreamPanel, CuteWhiteCard, CuteBlueBanner, CuteGoldBanner, CuteCoralBanner, CuteGreenBanner;
+            public Sprite CuteGoldPill, CuteCyanPill, CuteGem, CuteGiftBox, CuteCrown, CuteBandageCrown;
+            public Sprite CuteRateIcon, CutePowerIcon, CuteRestoreIcon, CuteDefenseIcon;
             public Sprite DarkBevelPanel, CardBevel, BarTrack, BarFill, RadialGlow;
             public Sprite CirclePause, CircleSettings, CircleSfx, CircleMusic, CircleShop, CircleHome;
             public Sprite IconCoin, IconLeaf, IconSkull, IconShieldBlue, IconShieldDark, StarGold, StarEmpty, CrownBroken;
             public Sprite IconPlayTriangle, IconMapFlag, IconCartWhite;
+            public Sprite MuPlayGreen, MuTealGold, MuRivetsBar, MuPillTeal, MuSettingsOct, MuBackOct;
+            public Sprite MuPanelShop, MuCardShopSlot, MuPanelDaily, MuCardDayCream, MuCardDay7;
+            public Sprite MuTabActive, MuTabInactive, MuCrestWood;
+            public Sprite MuCoinIcon, MuGemIcon, MuCastleIcon, MuCartIcon, MuRewardsTabIcon, MuUpgradesTabIcon;
+            public Sprite MuStarGold, MuStarEmpty, MuCheckGreen, MuLockIcon;
+            public Sprite MuIllusCoins, MuIllusGems, MuIllusChestGems, MuIllusShield, MuIllusLockedChest, MuIllusDay7Chest;
             public Sprite DefaultUiSprite;
             public TMP_FontAsset Font;
         }
@@ -67,6 +76,22 @@ namespace EcoSwarm.EditorTools
                 UpgIconStrength = LoadSprite("UI_Icon_UpgStrength.png"),
                 UpgIconRestore = LoadSprite("UI_Icon_UpgRestore.png"),
                 UpgIconDefense = LoadSprite("UI_Icon_UpgDefense.png"),
+                CuteCreamPanel = LoadSprite("UI_Panel_CuteCream.png"),
+                CuteWhiteCard = LoadSprite("UI_Card_CuteWhite.png"),
+                CuteBlueBanner = LoadSprite("UI_Banner_CuteBlue.png"),
+                CuteGoldBanner = LoadSprite("UI_Banner_CuteGold.png"),
+                CuteCoralBanner = LoadSprite("UI_Banner_CuteCoral.png"),
+                CuteGreenBanner = LoadSprite("UI_Banner_CuteGreen.png"),
+                CuteGoldPill = LoadSprite("UI_Pill_CuteGold.png"),
+                CuteCyanPill = LoadSprite("UI_Pill_CuteCyan.png"),
+                CuteGem = LoadSprite("UI_Icon_CuteGem.png"),
+                CuteGiftBox = LoadSprite("UI_Icon_GiftBox.png"),
+                CuteCrown = LoadSprite("UI_Icon_CuteCrown.png"),
+                CuteBandageCrown = LoadSprite("UI_Icon_CuteBandageCrown.png"),
+                CuteRateIcon = LoadSprite("UI_Icon_CuteRate.png"),
+                CutePowerIcon = LoadSprite("UI_Icon_CutePower.png"),
+                CuteRestoreIcon = LoadSprite("UI_Icon_CuteRestore.png"),
+                CuteDefenseIcon = LoadSprite("UI_Icon_CuteDefense.png"),
                 GreenBtn = LoadSprite("UI_Btn_GreenPill_Blank.png"),
                 TealBtn = LoadSprite("UI_Btn_TealPill_Blank.png"),
                 AmberBtn = LoadSprite("UI_Btn_AmberPill_Blank.png"),
@@ -96,6 +121,36 @@ namespace EcoSwarm.EditorTools
                 IconPlayTriangle = LoadSprite("UI_Icon_PlayTriangle.png"),
                 IconMapFlag = LoadSprite("UI_Icon_MapFlag.png"),
                 IconCartWhite = LoadSprite("UI_Icon_CartWhite.png"),
+                MuPlayGreen = LoadSprite("MU_Btn_PlayGreen.png"),
+                MuTealGold = LoadSprite("MU_Btn_TealGold.png"),
+                MuRivetsBar = LoadSprite("MU_Bar_TealGoldRivets.png"),
+                MuPillTeal = LoadSprite("MU_Pill_TealGold.png"),
+                MuSettingsOct = LoadSprite("MU_Btn_SettingsOct.png"),
+                MuBackOct = LoadSprite("MU_Btn_BackOct.png"),
+                MuPanelShop = LoadSprite("MU_Panel_ShopTealFrame.png"),
+                MuCardShopSlot = LoadSprite("MU_Card_ShopMintSlot.png"),
+                MuPanelDaily = LoadSprite("MU_Panel_DailyGoldFrame.png"),
+                MuCardDayCream = LoadSprite("MU_Card_DayCream.png"),
+                MuCardDay7 = LoadSprite("MU_Card_Day7Coral.png"),
+                MuTabActive = LoadSprite("MU_Tab_ActiveTeal.png"),
+                MuTabInactive = LoadSprite("MU_Tab_InactiveTeal.png"),
+                MuCrestWood = LoadSprite("MU_Crest_WoodenShield.png"),
+                MuCoinIcon = LoadSprite("MU_Icon_Coin.png"),
+                MuGemIcon = LoadSprite("MU_Icon_Gem.png"),
+                MuCastleIcon = LoadSprite("MU_Icon_Castle.png"),
+                MuCartIcon = LoadSprite("MU_Icon_Cart.png"),
+                MuRewardsTabIcon = LoadSprite("MU_Icon_TabRewards.png"),
+                MuUpgradesTabIcon = LoadSprite("MU_Icon_TabUpgrades.png"),
+                MuStarGold = LoadSprite("MU_Star_Gold.png"),
+                MuStarEmpty = LoadSprite("MU_Star_Empty.png"),
+                MuCheckGreen = LoadSprite("MU_Icon_CheckGreen.png"),
+                MuLockIcon = LoadSprite("MU_Icon_Lock.png"),
+                MuIllusCoins = LoadSprite("MU_Illus_CoinsTray.png"),
+                MuIllusGems = LoadSprite("MU_Illus_GemCluster.png"),
+                MuIllusChestGems = LoadSprite("MU_Illus_ChestGems.png"),
+                MuIllusShield = LoadSprite("MU_Illus_SludgeShield.png"),
+                MuIllusLockedChest = LoadSprite("MU_Illus_LockedChest.png"),
+                MuIllusDay7Chest = LoadSprite("MU_Illus_Day7Chest.png"),
                 DefaultUiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"),
                 Font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset")
             };
@@ -160,6 +215,8 @@ namespace EcoSwarm.EditorTools
             if (mm == null || canvasObj == null) return;
 
             var scaler = canvasObj.GetComponent<CanvasScaler>();
+            var hudCanvas = canvasObj.GetComponent<Canvas>();
+            if (hudCanvas != null) hudCanvas.sortingOrder = 10;
             if (scaler != null)
             {
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -173,147 +230,103 @@ namespace EcoSwarm.EditorTools
             var safeRoot = CreateStretchObj("SafeAreaRoot", canvasObj.transform);
             safeRoot.AddComponent<SafeAreaContainer>();
 
-            // 1. SPLASH SCREEN (Translucent over live 3D rotating Cannon)
-            var splash = CreateOverlayPanel("SplashPanel", safeRoot.transform, new Color(0.06f, 0.14f, 0.21f, 0.86f), addTransition: true);
-            var splashLogo = AddSpriteIcon(splash.transform, "SplashLogo", kit.HeroLogoCrest != null ? kit.HeroLogoCrest : kit.Logo, new Vector2(0f, 255f), new Vector2(780f, 460f));
-            splashLogo.gameObject.AddComponent<UIFloatPulse>();
+            EnsureCuteMainMenuDiorama();
 
-            var splashTagBanner = CreateAnchoredRect("TagBanner", splash.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -15f), new Vector2(780f, 112f));
+            // 1. SPLASH SCREEN
+            var splash = CreateOverlayPanel("SplashPanel", safeRoot.transform, new Color(0.08f, 0.22f, 0.25f, 0.88f), addTransition: true);
+            var splashCard = CreateAnchoredRect("SplashCard", splash.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 340f), new Vector2(620f, 470f));
+            var scImg = splashCard.AddComponent<Image>();
+            scImg.sprite = kit.MuCrestWood ?? kit.CuteCreamPanel ?? kit.CardBevel;
+            scImg.preserveAspect = true;
+            CreateSwarmKingdomLogoText(splashCard.transform, kit.Font, 64f, new Vector2(0f, 22f));
+
+            var splashTagBanner = CreateAnchoredRect("TagBanner", splash.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -45f), new Vector2(720f, 108f));
             var stbImg = splashTagBanner.AddComponent<Image>();
-            stbImg.sprite = kit.WoodFrame != null ? kit.WoodFrame : kit.DefaultUiSprite;
+            stbImg.sprite = kit.MuRivetsBar ?? kit.CuteBlueBanner ?? kit.TealBtn;
             stbImg.type = Image.Type.Sliced;
-            stbImg.pixelsPerUnitMultiplier = 1.45f;
-            CreateTmp(splashTagBanner.transform, "Tagline", "NATURE DEFENSE CROWD ARCADE", 28f, FontStyles.Bold, new Color(1f, 0.95f, 0.78f), kit.Font, Vector2.zero, new Vector2(640f, 64f));
+            CreateTmp(splashTagBanner.transform, "Tagline", "DEFEND & RESTORE THE KINGDOM!", 26f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(620f, 60f));
 
-            var splashBarGo = CreateAnchoredRect("SplashProgressBar", splash.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -135f), new Vector2(640f, 44f));
+            var splashBarGo = CreateAnchoredRect("SplashProgressBar", splash.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -165f), new Vector2(620f, 48f));
             var sbFrame = splashBarGo.AddComponent<Image>();
-            sbFrame.sprite = kit.GoldBar;
+            sbFrame.sprite = kit.MuPillTeal ?? kit.GoldBar;
             sbFrame.type = Image.Type.Sliced;
-            var splashProgWrap = CreateStretchObj("FillWrap", splashBarGo.transform, 14f, 10f);
-            var splashProgSlider = SetupFillBar(splashProgWrap.transform, kit.BarTrack, kit.BarFill, new Color(0.18f, 0.14f, 0.08f, 0.85f), new Color(0.28f, 0.92f, 0.48f));
+            var splashProgWrap = CreateStretchObj("FillWrap", splashBarGo.transform, 14f, 11f);
+            var splashProgSlider = SetupFillBar(splashProgWrap.transform, kit.BarTrack, kit.BarFill, new Color(0.06f, 0.14f, 0.16f, 0.90f), new Color(0.28f, 0.90f, 0.48f));
             splashProgSlider.maxValue = 1f;
             splashProgSlider.value = 0f;
 
-            var splashBtn = CreateSpriteButton("SplashContinueBtn", splash.transform, kit.GreenBtn, "TAP TO PLAY   ", 34f, new Vector2(0f, -275f), new Vector2(520f, 122f), kit.Font, AnchorPreset.Center, UISoundKind.NavTab);
+            var splashBtn = CreateSpriteButton("SplashContinueBtn", splash.transform, kit.MuPlayGreen ?? kit.GreenBtn, "TAP TO PLAY   ", 36f, new Vector2(0f, -310f), new Vector2(540f, 150f), kit.Font, AnchorPreset.Center, UISoundKind.NavTab);
             if (kit.IconPlayTriangle != null) AddSpriteIcon(splashBtn.transform, "PlayArrow", kit.IconPlayTriangle, new Vector2(180f, 2f), new Vector2(40f, 46f));
 
-            // 2. MAIN MENU HUB (Matches reference layout using imported Assets/UI art & background)
+            // 2. MAIN MENU HUB (Matches Assets/Menu Uis/Menu UIs (4).jpeg over Live 3D Cannon & Village Road!)
             var hub = CreateStretchObj("MainMenuPanel", safeRoot.transform);
             hub.AddComponent<CanvasGroup>();
             var hubTrans = hub.AddComponent<UIPanelTransition>();
             hubTrans.SetPlayAudio(false);
 
-            // Full-bleed castle/meadow/sludge background image matching UI elements.jpeg
-            if (kit.MainMenuBackground != null)
-            {
-                var bgGo = new GameObject("MainMenuBackdrop", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter));
-                bgGo.transform.SetParent(hub.transform, false);
-                var bgRt = bgGo.GetComponent<RectTransform>();
-                bgRt.anchorMin = Vector2.zero;
-                bgRt.anchorMax = Vector2.one;
-                bgRt.offsetMin = new Vector2(-140f, -140f);
-                bgRt.offsetMax = new Vector2(140f, 140f);
-                var bgImg = bgGo.GetComponent<Image>();
-                bgImg.sprite = kit.MainMenuBackground;
-                bgImg.raycastTarget = false;
-                var arf = bgGo.GetComponent<AspectRatioFitter>();
-                arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                arf.aspectRatio = 1512f / 2688f;
-            }
-
-            // Top Resource Bar: Coin Pill (left), Emerald Gem/Star Pill (middle), Settings Gear (right)
-            var hubCoinGo = CreateAnchoredRect("CurrencyCounter", hub.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(26f, -32f), new Vector2(288f, 84f), AnchorPreset.TopLeft);
-            var hPillBg = CreateAnchoredRect("PillBg", hubCoinGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(14f, 0f), new Vector2(256f, 70f));
-            var hPillImg = hPillBg.AddComponent<Image>();
-            hPillImg.sprite = kit.PillBrownStone != null ? kit.PillBrownStone : kit.AmberBtn;
-            hPillImg.type = Image.Type.Sliced;
-            hPillImg.pixelsPerUnitMultiplier = 1.65f;
-            var hCoinIcon = AddSpriteIcon(hubCoinGo.transform, "CoinIcon", kit.IconTopCoin != null ? kit.IconTopCoin : kit.IconCoin, new Vector2(-102f, 2f), new Vector2(92f, 92f));
-            var menuEnergyTxt = CreateTmp(hPillBg.transform, "AmountText", "0", 32f, FontStyles.Bold, Color.white, kit.Font, new Vector2(20f, 0f), new Vector2(188f, 56f));
-            var menuEnergyCounter = menuEnergyTxt.gameObject.AddComponent<UIAnimatedCounter>();
-            menuEnergyCounter.SetIconToPunch(hCoinIcon.rectTransform);
-
-            var starCounterPill = CreateAnchoredRect("StarCountPill", hub.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(334f, -32f), new Vector2(210f, 84f), AnchorPreset.TopLeft);
-            var gPillBg = CreateAnchoredRect("PillBg", starCounterPill.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(14f, 0f), new Vector2(180f, 70f));
-            var gPillImg = gPillBg.AddComponent<Image>();
-            gPillImg.sprite = kit.PillGreyStone != null ? kit.PillGreyStone : kit.TealBtn;
-            gPillImg.type = Image.Type.Sliced;
-            gPillImg.pixelsPerUnitMultiplier = 1.65f;
-            AddSpriteIcon(starCounterPill.transform, "EmeraldIcon", kit.IconEmerald != null ? kit.IconEmerald : kit.StarGold, new Vector2(-72f, 2f), new Vector2(78f, 88f));
-            var menuStarsTxt = CreateTmp(gPillBg.transform, "StarsAmountText", "0", 32f, FontStyles.Bold, Color.white, kit.Font, new Vector2(16f, 0f), new Vector2(120f, 56f));
+            var hubCoinGo = CreateCoinBadge(hub.transform, "CurrencyCounter", kit, AnchorPreset.TopLeft, new Vector2(24f, -26f), new Vector2(268f, 78f), out var menuEnergyTxt, out var menuEnergyCounter);
+            CreateGemBadge(hub.transform, "GemCounter", kit, AnchorPreset.TopLeft, new Vector2(310f, -26f), new Vector2(226f, 78f), out var menuGemsTxt);
 
             var settingsCircleBtn = CreateCircleSpriteButton("SettingsCircleBtn", hub.transform,
-                kit.CircleGearRef != null ? kit.CircleGearRef : kit.CircleSettings,
-                AnchorPreset.TopRight, new Vector2(-24f, -22f), 120f, UISoundKind.NavTab);
+                kit.MuSettingsOct ?? kit.CircleGearRef ?? kit.CircleSettings,
+                AnchorPreset.TopRight, new Vector2(-24f, -20f), 112f, UISoundKind.NavTab);
 
-            // Hero Floating Game Logo (840x840 fits 2048x2048 -> ~775x574 opaque crest in sky)
-            var heroLogo = AddSpriteIcon(hub.transform, "GameLogo", kit.HeroLogoCrest != null ? kit.HeroLogoCrest : kit.Logo, new Vector2(0f, -52f), new Vector2(840f, 840f), AnchorPreset.TopCenter);
-            var logoPulse = heroLogo.gameObject.AddComponent<UIFloatPulse>();
+            var titleCard = CreateAnchoredRect("GameLogo", hub.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -124f), new Vector2(560f, 415f), AnchorPreset.TopCenter);
+            var tcBg = titleCard.AddComponent<Image>();
+            tcBg.sprite = kit.MuCrestWood ?? kit.WoodFrame ?? kit.CardBevel;
+            tcBg.preserveAspect = true;
+            CreateSwarmKingdomLogoText(titleCard.transform, kit.Font, 58f, new Vector2(0f, 18f));
 
-            // Hidden/subtle refs still kept cleanly wired for stage badge & star chest state
-            TMP_Text curLvlText = null;
-            TMP_Text tierText = null;
+            var stageBadge = CreateAnchoredRect("StageRibbon", titleCard.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, -24f), new Vector2(520f, 66f));
+            var sbImg = stageBadge.AddComponent<Image>();
+            sbImg.sprite = kit.MuTealGold ?? kit.TealBtn;
+            sbImg.type = Image.Type.Sliced;
+            var curLvlText = CreateTmp(stageBadge.transform, "CurrentStageText", "STAGE 1: GREEN MEADOW", 22f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(460f, 46f));
+            var tierText = CreateTmp(stageBadge.transform, "CannonTierText", "Tier 1: Sprout Launcher", 19f, FontStyles.Bold, new Color(0.98f, 0.90f, 0.56f), kit.Font, new Vector2(0f, -46f), new Vector2(540f, 34f));
+            titleCard.AddComponent<UIFloatPulse>();
+
             Button starChestBtn = null;
             Slider scSlider = null;
             TMP_Text starChestTxt = null;
+            TMP_Text menuStarsTxt = null;
 
-            // Hero PLAY Button (~684px opaque width matching reference column)
-            Button quickPlayBtn = CreateArtButton("PlayMainBtn", hub.transform,
-                kit.HeroPlayBtn != null ? kit.HeroPlayBtn : kit.GreenBtn,
-                new Vector2(0f, 545f), new Vector2(1040f, 260f), AnchorPreset.BottomCenter, UISoundKind.LevelSelect);
+            Button quickPlayBtn = CreateSpriteButton("PlayMainBtn", hub.transform, kit.MuPlayGreen ?? kit.GreenBtn, "PLAY   ", 56f, new Vector2(0f, 520f), new Vector2(610f, 196f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.LevelSelect);
+            if (kit.IconPlayTriangle != null) AddSpriteIcon(quickPlayBtn.transform, "PlayTri", kit.IconPlayTriangle, new Vector2(142f, 2f), new Vector2(48f, 54f));
             quickPlayBtn.gameObject.AddComponent<UIFloatPulse>();
 
-            // Middle Action Row: LEVELS & SHOP (matched visual size, ~684px total span directly below PLAY)
-            Button levelsBtn = CreateArtButton("LevelsBtn", hub.transform,
-                kit.HeroLevelsBtn != null ? kit.HeroLevelsBtn : kit.TealBtn,
-                new Vector2(-178f, 392f), new Vector2(560f, 165f), AnchorPreset.BottomCenter, UISoundKind.NavTab);
+            Button levelsBtn = CreateSpriteButton("LevelsBtn", hub.transform, kit.MuTealGold ?? kit.TealBtn, "     LEVELS", 30f, new Vector2(-176f, 368f), new Vector2(328f, 128f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.NavTab);
+            AddSpriteIcon(levelsBtn.transform, "MapIcon", kit.MuCastleIcon ?? kit.IconMapFlag, new Vector2(-98f, 2f), new Vector2(64f, 64f));
 
-            Button shopBtn = CreateArtButton("ShopBtn", hub.transform,
-                kit.HeroShopBtn != null ? kit.HeroShopBtn : kit.AmberBtn,
-                new Vector2(178f, 390f), new Vector2(560f, 165f), AnchorPreset.BottomCenter, UISoundKind.NavTab);
+            Button shopBtn = CreateSpriteButton("ShopBtn", hub.transform, kit.MuTealGold ?? kit.AmberBtn, "     SHOP", 30f, new Vector2(176f, 368f), new Vector2(328f, 128f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.NavTab);
+            AddSpriteIcon(shopBtn.transform, "CartIcon", kit.MuCartIcon ?? kit.IconCartWhite, new Vector2(-96f, 2f), new Vector2(64f, 64f));
 
-            var badgeGo = CreateAnchoredRect("ShopBadgeDot", shopBtn.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -24f), new Vector2(36f, 36f));
+            var badgeGo = CreateAnchoredRect("ShopBadgeDot", shopBtn.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -14f), new Vector2(38f, 38f));
             var bdImg = badgeGo.AddComponent<Image>();
             bdImg.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             bdImg.color = new Color(0.22f, 0.92f, 0.36f);
-            CreateTmp(badgeGo.transform, "Bang", "!", 22f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(32f, 32f));
+            CreateTmp(badgeGo.transform, "Bang", "!", 24f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(34f, 34f));
             badgeGo.AddComponent<UIFloatPulse>();
             badgeGo.SetActive(false);
 
-            // Daily Rewards Wooden Banner ("DAILY REWARDS / TAP TO START", ~690px opaque width)
-            Button dailyBtn = CreateArtButton("DailyRewardsBtn", hub.transform,
-                kit.HeroDailyBtn != null ? kit.HeroDailyBtn : kit.WoodFrame,
-                new Vector2(0f, 182f), new Vector2(720f, 180f), AnchorPreset.BottomCenter, UISoundKind.None);
+            Button dailyBtn = CreateSpriteButton("DailyRewardsBtn", hub.transform, kit.MuRivetsBar ?? kit.AmberBtn, "DAILY REWARDS", 31f, new Vector2(0f, 232f), new Vector2(656f, 124f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.None);
+            Button titanBtn = CreateSpriteButton("TitanBtn", hub.transform, kit.MuRivetsBar ?? kit.TealBtn, "TITAN", 33f, new Vector2(0f, 100f), new Vector2(656f, 124f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.NavTab);
 
-            // Bottom TITAN Plaque (~667px opaque width, resting flush near bottom margin)
-            Button titanBtn = CreateArtButton("TitanBtn", hub.transform,
-                kit.HeroTitanBtn != null ? kit.HeroTitanBtn : kit.WoodFrame,
-                new Vector2(0f, -18f), new Vector2(880f, 220f), AnchorPreset.BottomCenter, UISoundKind.NavTab);
+            hubTrans.SetStaggerItems(new[] { titleCard.transform, quickPlayBtn.transform, levelsBtn.transform, shopBtn.transform, dailyBtn.transform, titanBtn.transform });
 
-            var menuBurstGo = CreateStretchObj("MenuCoinBurst", hub.transform);
-            var menuBurst = menuBurstGo.AddComponent<UICoinBurstEffect>();
-            menuBurst.ConfigureSprites(kit.IconCoin, kit.StarGold);
-            hubTrans.SetStaggerItems(new[] { quickPlayBtn.transform, levelsBtn.transform, shopBtn.transform, dailyBtn.transform, titanBtn.transform });
-
-            // 3. LEVEL SELECT PANEL (Frosted modal preserving subtle 3D motion behind + proper Stage Cards with Star Sprites!)
-            var lvlPanel = CreateOverlayPanel("LevelSelectPanel", safeRoot.transform, new Color(0.04f, 0.09f, 0.14f, 0.84f), addTransition: true);
+            // 3. LEVEL SELECT PANEL (Matches Assets/Menu Uis/Menu UIs (2).jpeg — Staggered Village Road Stage Plates!)
+            var lvlPanel = CreateOverlayPanel("LevelSelectPanel", safeRoot.transform, new Color(0.06f, 0.14f, 0.15f, 0.30f), addTransition: true);
             var lvlTrans = lvlPanel.GetComponent<UIPanelTransition>();
 
-            CreateCoinBadge(lvlPanel.transform, "LevelCurrencyPill", kit, AnchorPreset.TopLeft, new Vector2(28f, -24f), new Vector2(256f, 72f), out var lvlEnergyTxt, out var lvlEnergyCounter);
-            CreateTmp(lvlPanel.transform, "Header", "SELECT STAGE", 42f, FontStyles.Bold, new Color(0.45f, 0.98f, 0.62f), kit.Font, new Vector2(0f, -135f), new Vector2(760f, 68f), AnchorPreset.TopCenter);
-            var lvlTotalStarPill = CreateAnchoredRect("TotalStarsPill", lvlPanel.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -24f), new Vector2(204f, 72f), AnchorPreset.TopRight);
-            var ltsImg = lvlTotalStarPill.AddComponent<Image>();
-            ltsImg.sprite = kit.AmberBtn;
-            ltsImg.type = Image.Type.Sliced;
-            ltsImg.color = new Color(0.20f, 0.24f, 0.30f, 0.95f);
-            AddSpriteIcon(lvlTotalStarPill.transform, "StarIcon", kit.StarGold, new Vector2(-58f, 0f), new Vector2(46f, 46f));
-            var lvlTotalStarsTxt = CreateTmp(lvlTotalStarPill.transform, "TotalStarsText", "0 / 15", 26f, FontStyles.Bold, new Color(1f, 0.92f, 0.42f), kit.Font, new Vector2(26f, 0f), new Vector2(124f, 54f));
+            var lvlBackBtn = CreateCircleSpriteButton("LevelSelectBackBtn", lvlPanel.transform, kit.MuBackOct ?? kit.CircleHome, AnchorPreset.TopLeft, new Vector2(26f, -26f), 112f, UISoundKind.Back);
+            var lvlLogoCrest = CreateAnchoredRect("LvlCrest", lvlPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(380f, 285f), AnchorPreset.TopCenter);
+            var llcImg = lvlLogoCrest.AddComponent<Image>();
+            llcImg.sprite = kit.MuCrestWood ?? kit.WoodFrame;
+            llcImg.preserveAspect = true;
+            CreateSwarmKingdomLogoText(lvlLogoCrest.transform, kit.Font, 40f, new Vector2(0f, 12f));
 
-            var lvlModal = CreateAnchoredRect("StagesModalFrame", lvlPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -12f), new Vector2(960f, 1250f));
-            var lmImg = lvlModal.AddComponent<Image>();
-            lmImg.sprite = kit.DarkBevelPanel != null ? kit.DarkBevelPanel : kit.DefaultUiSprite;
-            lmImg.type = Image.Type.Sliced;
-            lmImg.color = Color.white;
+            CreateCoinBadge(lvlPanel.transform, "LevelCurrencyPill", kit, AnchorPreset.TopRight, new Vector2(-24f, -26f), new Vector2(256f, 74f), out var lvlEnergyTxt, out var lvlEnergyCounter);
+            CreateGemBadge(lvlPanel.transform, "LevelGemPill", kit, AnchorPreset.TopRight, new Vector2(-24f, -110f), new Vector2(256f, 74f), out var lvlGemsTxt);
+            var lvlTotalStarsTxt = CreateTmp(lvlPanel.transform, "TotalStarsText", "0 / 15 STARS", 22f, FontStyles.Bold, new Color(1f, 0.92f, 0.45f), kit.Font, new Vector2(0f, -326f), new Vector2(320f, 40f), AnchorPreset.TopCenter);
 
             var levelButtons = new Button[5];
             var levelLabels = new TMP_Text[5];
@@ -325,168 +338,266 @@ namespace EcoSwarm.EditorTools
             var levelPlays = new GameObject[5];
             var levelCardTransforms = new Transform[5];
 
+            Vector2[] roadOffsets =
+            {
+                new Vector2(-20f, -595f),
+                new Vector2(185f, -355f),
+                new Vector2(-185f, -115f),
+                new Vector2(185f, 125f),
+                new Vector2(-105f, 365f)
+            };
+
             for (int i = 0; i < 5; i++)
             {
-                float cardY = 472f - i * 236f;
-                var cardGo = CreateAnchoredRect($"StageCard_{i + 1}", lvlModal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, cardY), new Vector2(892f, 212f));
+                var cardGo = CreateAnchoredRect($"StageCard_{i + 1}", lvlPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), roadOffsets[i], new Vector2(490f, 198f));
                 levelCardTransforms[i] = cardGo.transform;
                 var cardImg = cardGo.AddComponent<Image>();
-                cardImg.sprite = kit.CardBevel != null ? kit.CardBevel : kit.DefaultUiSprite;
+                cardImg.sprite = kit.MuTealGold ?? kit.TealBtn ?? kit.DefaultUiSprite;
                 cardImg.type = Image.Type.Sliced;
-                cardImg.color = i == 4 ? new Color(0.28f, 0.14f, 0.28f, 0.96f) : new Color(0.11f, 0.28f, 0.34f, 0.96f);
-                var outline = cardGo.AddComponent<Outline>();
-                outline.effectColor = i == 4 ? new Color(0.95f, 0.44f, 0.58f, 0.78f) : new Color(0.32f, 0.85f, 0.56f, 0.68f);
-                outline.effectDistance = new Vector2(2f, -2f);
-                levelButtons[i] = cardGo.AddComponent<Button>();
+                var lvlBtn = cardGo.AddComponent<Button>();
+                var cb = lvlBtn.colors;
+                cb.disabledColor = new Color(0.84f, 0.88f, 0.88f, 1f);
+                lvlBtn.colors = cb;
+                levelButtons[i] = lvlBtn;
                 cardGo.AddComponent<UIButtonJuice>().ConfigureSound(UISoundKind.LevelSelect);
 
-                // Left Stage Number / Boss Badge
-                var badgeBox = CreateAnchoredRect("BadgeBox", cardGo.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(78f, 0f), new Vector2(114f, 114f));
-                var bbImg = badgeBox.AddComponent<Image>();
-                bbImg.sprite = kit.AmberBtn;
-                bbImg.type = Image.Type.Sliced;
-                bbImg.color = i == 4 ? new Color(0.84f, 0.24f, 0.36f) : new Color(0.20f, 0.72f, 0.48f);
-                levelBadges[i] = CreateTmp(badgeBox.transform, "Num", i == 4 ? "BOSS" : (i + 1).ToString(), i == 4 ? 26f : 44f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(104f, 80f));
+                var titleTxt = CreateTmp(cardGo.transform, "Title", $"Lv {i + 1}\nStage", 27f, FontStyles.Bold, Color.white, kit.Font, new Vector2(0f, 26f), new Vector2(410f, 82f));
+                levelLabels[i] = titleTxt;
+                levelBadges[i] = null;
+                levelSubs[i] = null;
+                levelBests[i] = null;
 
-                var lockOverlay = CreateAnchoredRect("LockOverlay", badgeBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(116f, 116f));
-                var loImg = lockOverlay.AddComponent<Image>();
-                loImg.sprite = kit.CardBevel != null ? kit.CardBevel : kit.DefaultUiSprite;
-                loImg.type = Image.Type.Sliced;
-                loImg.color = new Color(0.10f, 0.12f, 0.16f, 0.94f);
-                AddSpriteIcon(lockOverlay.transform, "ShieldLock", kit.IconShieldDark != null ? kit.IconShieldDark : kit.IconShieldBlue, Vector2.zero, new Vector2(68f, 76f));
+                for (int s = 0; s < 3; s++)
+                {
+                    float sx = (s - 1) * 52f - 18f;
+                    levelStars[i * 3 + s] = AddSpriteIcon(cardGo.transform, $"Star_{s + 1}", kit.StarGold, new Vector2(sx, -46f), new Vector2(44f, 44f));
+                }
+
+                var lockOverlay = CreateAnchoredRect("LockOverlay", cardGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(150f, -44f), new Vector2(54f, 54f));
+                var lockImg = lockOverlay.AddComponent<Image>();
+                lockImg.sprite = kit.MuLockIcon ?? kit.IconShieldDark;
+                lockImg.preserveAspect = true;
                 lockOverlay.SetActive(false);
                 levelLocks[i] = lockOverlay;
 
-                // Center Title, Subtitle & Best Score Pill
-                var titleTxt = CreateTmp(cardGo.transform, "Title", $"STAGE {i + 1}", 25f, FontStyles.Bold, Color.white, kit.Font, new Vector2(-34f, 44f), new Vector2(420f, 44f));
-                titleTxt.alignment = TextAlignmentOptions.Left;
-                levelLabels[i] = titleTxt;
-
-                var subTxt = CreateTmp(cardGo.transform, "Goal", "Goal summary", 20f, FontStyles.Normal, new Color(0.76f, 0.92f, 0.86f), kit.Font, new Vector2(-34f, 0f), new Vector2(420f, 40f));
-                subTxt.alignment = TextAlignmentOptions.Left;
-                levelSubs[i] = subTxt;
-
-                var bestTxt = CreateTmp(cardGo.transform, "Best", "BEST 0", 20f, FontStyles.Bold, new Color(1f, 0.88f, 0.38f), kit.Font, new Vector2(-34f, -46f), new Vector2(420f, 36f));
-                bestTxt.alignment = TextAlignmentOptions.Left;
-                levelBests[i] = bestTxt;
-
-                // Right 3 Star Sprites + Play Pill
-                for (int s = 0; s < 3; s++)
-                {
-                    float sx = 285f + (s - 1) * 48f;
-                    levelStars[i * 3 + s] = AddSpriteIcon(cardGo.transform, $"Star_{s + 1}", kit.StarGold, new Vector2(sx, 36f), new Vector2(44f, 44f));
-                }
-
-                var playTag = CreateAnchoredRect("PlayTag", cardGo.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-118f, -38f), new Vector2(168f, 60f));
+                var playTag = CreateAnchoredRect("PlayTag", cardGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(150f, -44f), new Vector2(52f, 52f));
                 var ptImg = playTag.AddComponent<Image>();
-                ptImg.sprite = kit.GreenBtn;
-                ptImg.type = Image.Type.Sliced;
-                CreateTmp(playTag.transform, "Txt", "PLAY  ", 24f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(140f, 46f));
-                if (kit.IconPlayTriangle != null) AddSpriteIcon(playTag.transform, "Tri", kit.IconPlayTriangle, new Vector2(48f, 1f), new Vector2(22f, 26f));
+                ptImg.sprite = kit.MuCheckGreen ?? kit.IconPlayTriangle;
+                ptImg.preserveAspect = true;
                 levelPlays[i] = playTag;
             }
             lvlTrans.SetStaggerItems(levelCardTransforms);
-            var lvlBackBtn = CreateSpriteButton("LevelSelectBackBtn", lvlPanel.transform, kit.TealBtn, "    BACK", 34f, new Vector2(0f, 76f), new Vector2(420f, 108f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.Back);
-            AddSpriteIcon(lvlBackBtn.transform, "HomeIcon", kit.CircleHome, new Vector2(-110f, 0f), new Vector2(58f, 58f));
 
-            // 4. SHOP / ARMORY PANEL (Top showcase leaves Live 3D Cannon 100% unobstructed; bottom 2x2 Upgrade Cards cleanly arranged!)
+            // 4. SHOP & UPGRADES PANEL (Matches Assets/Menu Uis/Menu UIs (1).jpeg Coral-Rivet Teal Frame + Bottom 4-Tab Nav!)
             var shopPanel = CreateStretchObj("ShopPanel", safeRoot.transform);
             shopPanel.AddComponent<CanvasGroup>();
             var shopTrans = shopPanel.AddComponent<UIPanelTransition>();
 
-            var shopCoinGo = CreateCoinBadge(shopPanel.transform, "ShopCurrency", kit, AnchorPreset.TopLeft, new Vector2(28f, -24f), new Vector2(276f, 74f), out var shopEnergyTxt, out var shopEnergyCounter);
-            var armoryHeaderBanner = CreateAnchoredRect("ArmoryHeaderBanner", shopPanel.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -14f), new Vector2(520f, 106f), AnchorPreset.TopRight);
-            var ahImg = armoryHeaderBanner.AddComponent<Image>();
-            ahImg.sprite = kit.WoodFrame != null ? kit.WoodFrame : kit.DarkBevelPanel;
-            ahImg.type = Image.Type.Sliced;
-            ahImg.pixelsPerUnitMultiplier = 1.55f;
-            CreateTmp(armoryHeaderBanner.transform, "ArmoryHeader", "CANNON ARMORY", 28f, FontStyles.Bold, new Color(1f, 0.92f, 0.42f), kit.Font, Vector2.zero, new Vector2(400f, 56f));
+            var shopCoinGo = CreateCoinBadge(shopPanel.transform, "ShopCurrency", kit, AnchorPreset.TopLeft, new Vector2(24f, -24f), new Vector2(256f, 74f), out var shopEnergyTxt, out var shopEnergyCounter);
+            CreateGemBadge(shopPanel.transform, "ShopGemPill", kit, AnchorPreset.TopLeft, new Vector2(296f, -24f), new Vector2(218f, 74f), out var shopGemsTxt);
+            var shopBackBtn = CreateCircleSpriteButton("ShopBackBtn", shopPanel.transform, kit.MuBackOct ?? kit.CircleHome, AnchorPreset.TopRight, new Vector2(-24f, -20f), 104f, UISoundKind.Back);
 
-            var shopTierPill = CreateAnchoredRect("ShopTierPill", shopPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -134f), new Vector2(840f, 54f), AnchorPreset.TopCenter);
+            var shopCrest = CreateAnchoredRect("ShopLogoCrest", shopPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(310f, 232f), AnchorPreset.TopCenter);
+            var shcImg = shopCrest.AddComponent<Image>();
+            shcImg.sprite = kit.MuCrestWood ?? kit.WoodFrame;
+            shcImg.preserveAspect = true;
+            CreateSwarmKingdomLogoText(shopCrest.transform, kit.Font, 34f, new Vector2(0f, 10f));
+
+            var shopFrame = CreateAnchoredRect("ShopMainFrame", shopPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -45f), new Vector2(960f, 1220f));
+            var sfImg = shopFrame.AddComponent<Image>();
+            sfImg.sprite = kit.MuPanelShop ?? kit.DarkBevelPanel;
+            sfImg.type = Image.Type.Sliced;
+
+            var shopHeaderBar = CreateAnchoredRect("ArmoryHeaderBanner", shopFrame.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 4f), new Vector2(540f, 114f));
+            var ahImg = shopHeaderBar.AddComponent<Image>();
+            ahImg.sprite = kit.MuRivetsBar ?? kit.TealBtn;
+            ahImg.type = Image.Type.Sliced;
+            var shopBannerHeaderTxt = CreateTmp(shopHeaderBar.transform, "ArmoryHeader", "SHOP", 38f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(440f, 64f));
+
+            // 4A. PACKS GRID
+            var shopPacksGrid = CreateStretchObj("ShopPacksGrid", shopFrame.transform);
+            string[] packTitles = { "COIN PACKS", "GEM BUNDLES", "STARTER CRATE", "SLUDGE SHIELD" };
+            Sprite[] packArt = { kit.MuIllusCoins, kit.MuIllusGems, kit.MuIllusChestGems, kit.MuIllusShield };
+            var packButtons = new Button[4];
+            var packLabels = new TMP_Text[4];
+            for (int i = 0; i < 4; i++)
+            {
+                int col = i % 2;
+                int row = i / 2;
+                float px = col == 0 ? -206f : 206f;
+                float py = row == 0 ? 225f : -270f;
+                var slotGo = CreateAnchoredRect($"PackCard_{i + 1}", shopPacksGrid.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(px, py), new Vector2(396f, 466f));
+                var sImg = slotGo.AddComponent<Image>();
+                sImg.sprite = kit.MuCardShopSlot ?? kit.CardBevel;
+                sImg.type = Image.Type.Sliced;
+                packButtons[i] = slotGo.AddComponent<Button>();
+                slotGo.AddComponent<UIButtonJuice>().ConfigureSound(UISoundKind.NavTab);
+
+                AddSpriteIcon(slotGo.transform, "PackArt", packArt[i] ?? kit.IconCoin, new Vector2(0f, 42f), new Vector2(305f, 295f));
+                packLabels[i] = CreateTmp(slotGo.transform, "PackLabel", packTitles[i], 23f, FontStyles.Bold, Color.white, kit.Font, new Vector2(0f, -168f), new Vector2(290f, 52f));
+            }
+
+            // 4B. FUNCTIONAL UPGRADES GRID
+            var shopUpgradesGrid = CreateStretchObj("ShopUpgradesGrid", shopFrame.transform);
+            var shopTierPill = CreateAnchoredRect("ShopTierPill", shopUpgradesGrid.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -104f), new Vector2(780f, 58f));
             var stpImg = shopTierPill.AddComponent<Image>();
-            stpImg.sprite = kit.CardBevel != null ? kit.CardBevel : kit.DefaultUiSprite;
+            stpImg.sprite = kit.MuPillTeal ?? kit.TealBtn;
             stpImg.type = Image.Type.Sliced;
-            stpImg.color = new Color(0.08f, 0.24f, 0.30f, 0.94f);
-            var stpOut = shopTierPill.AddComponent<Outline>();
-            stpOut.effectColor = new Color(0.35f, 0.90f, 0.65f, 0.55f);
-            stpOut.effectDistance = new Vector2(2f, -2f);
-            var shopEvoTxt = CreateTmp(shopTierPill.transform, "ShopEvoText", "Tier 1: Sprout Launcher  •  Total Lv 0", 24f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(800f, 44f));
+            var shopEvoTxt = CreateTmp(shopTierPill.transform, "ShopEvoText", "Tier 1: Sprout Launcher  -  Total Lv 0", 23f, FontStyles.Bold, new Color(0.88f, 0.98f, 0.72f), kit.Font, Vector2.zero, new Vector2(720f, 44f));
 
             var upgTitle = new TMP_Text[4];
             var upgDetail = new TMP_Text[4];
             var upgSliders = new Slider[4];
             var upgCost = new TMP_Text[4];
             var upgBtns = new Button[4];
-            var shopCardTransforms = new Transform[4];
-            Color[] cardAccents =
+            Sprite[] upgIcons =
             {
-                new Color(0.16f, 0.62f, 0.92f),
-                new Color(0.92f, 0.44f, 0.20f),
-                new Color(0.20f, 0.78f, 0.42f),
-                new Color(0.58f, 0.42f, 0.90f)
+                kit.CuteRateIcon ?? kit.UpgIconRate,
+                kit.CutePowerIcon ?? kit.UpgIconStrength,
+                kit.CuteRestoreIcon ?? kit.UpgIconRestore,
+                kit.CuteDefenseIcon ?? kit.UpgIconDefense
             };
-
-            Sprite[] upgIcons = { kit.UpgIconRate, kit.UpgIconStrength, kit.UpgIconRestore, kit.UpgIconDefense };
+            Color[] barAccents =
+            {
+                new Color(0.26f, 0.78f, 1.00f),
+                new Color(1.00f, 0.56f, 0.24f),
+                new Color(0.28f, 0.88f, 0.46f),
+                new Color(0.68f, 0.52f, 1.00f)
+            };
 
             for (int i = 0; i < 4; i++)
             {
                 int col = i % 2;
                 int row = i / 2;
-                float cx = col == 0 ? -246f : 246f;
-                float cy = row == 0 ? 696f : 362f;
+                float cx = col == 0 ? -206f : 206f;
+                float cy = row == 0 ? 190f : -280f;
 
-                var cardGo = CreateAnchoredRect($"UpgradeCard_{i + 1}", shopPanel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(cx, cy), new Vector2(470f, 314f));
-                shopCardTransforms[i] = cardGo.transform;
+                var cardGo = CreateAnchoredRect($"UpgradeCard_{i + 1}", shopUpgradesGrid.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(cx, cy), new Vector2(396f, 446f));
                 var cImg = cardGo.AddComponent<Image>();
-                cImg.sprite = kit.CardBevel != null ? kit.CardBevel : kit.DefaultUiSprite;
+                cImg.sprite = kit.MuCardShopSlot ?? kit.CardBevel;
                 cImg.type = Image.Type.Sliced;
-                cImg.color = new Color(0.08f, 0.14f, 0.19f, 0.95f);
-                var cardOutline = cardGo.AddComponent<Outline>();
-                cardOutline.effectColor = cardAccents[i];
-                cardOutline.effectDistance = new Vector2(2f, -2f);
 
-                var bannerGo = CreateAnchoredRect("Header", cardGo.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(444f, 56f));
-                var bImg = bannerGo.AddComponent<Image>();
-                bImg.sprite = kit.CardBevel != null ? kit.CardBevel : kit.DefaultUiSprite;
-                bImg.type = Image.Type.Sliced;
-                bImg.color = cardAccents[i];
+                upgTitle[i] = CreateTmp(cardGo.transform, "Title", $"UPGRADE {i + 1}", 22f, FontStyles.Bold, new Color(0.98f, 0.92f, 0.58f), kit.Font, new Vector2(0f, 168f), new Vector2(330f, 48f));
+                AddSpriteIcon(cardGo.transform, "UpgIcon", upgIcons[i] ?? kit.IconCoin, new Vector2(0f, 76f), new Vector2(106f, 106f));
+                upgDetail[i] = CreateTmp(cardGo.transform, "Detail", "Effect", 19f, FontStyles.Bold, Color.white, kit.Font, new Vector2(0f, -24f), new Vector2(328f, 92f));
 
-                upgTitle[i] = CreateTmp(bannerGo.transform, "Title", $"UPGRADE {i + 1}", 22f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(420f, 48f));
-
-                if (upgIcons[i] != null)
-                {
-                    AddSpriteIcon(cardGo.transform, "UpgIcon", upgIcons[i], new Vector2(-162f, 24f), new Vector2(78f, 78f));
-                    upgDetail[i] = CreateTmp(cardGo.transform, "Detail", "Effect", 19f, FontStyles.Bold, new Color(0.92f, 0.96f, 0.98f), kit.Font, new Vector2(44f, 26f), new Vector2(318f, 92f));
-                    upgDetail[i].alignment = TextAlignmentOptions.Left;
-                }
-                else
-                {
-                    upgDetail[i] = CreateTmp(cardGo.transform, "Detail", "Effect", 21f, FontStyles.Bold, new Color(0.92f, 0.96f, 0.98f), kit.Font, new Vector2(0f, 24f), new Vector2(424f, 92f));
-                }
-
-                var progGo = CreateAnchoredRect("LevelProgress", cardGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -26f), new Vector2(400f, 20f));
-                upgSliders[i] = SetupFillBar(progGo.transform, kit.BarTrack, kit.BarFill, new Color(0.14f, 0.19f, 0.24f), cardAccents[i]);
+                var progGo = CreateAnchoredRect("LevelProgress", cardGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -86f), new Vector2(310f, 20f));
+                upgSliders[i] = SetupFillBar(progGo.transform, kit.BarTrack, kit.BarFill, new Color(0.05f, 0.14f, 0.16f), barAccents[i]);
                 upgSliders[i].maxValue = 5f;
 
-                var buyBtn = CreateSpriteButton("BuyBtn", cardGo.transform, kit.GreenBtn, "50", 28f, new Vector2(0f, 48f), new Vector2(414f, 80f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.None);
-                AddSpriteIcon(buyBtn.transform, "CostCoin", kit.IconCoin, new Vector2(-125f, 0f), new Vector2(40f, 40f));
+                var buyBtn = CreateSpriteButton("BuyBtn", cardGo.transform, kit.GreenBtn, "50", 26f, new Vector2(0f, 52f), new Vector2(280f, 70f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.None);
+                buyBtn.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.01f);
+                AddSpriteIcon(buyBtn.transform, "CostCoin", kit.MuCoinIcon ?? kit.IconCoin, new Vector2(-88f, 0f), new Vector2(36f, 36f));
                 upgBtns[i] = buyBtn;
                 upgCost[i] = buyBtn.GetComponentInChildren<TMP_Text>();
             }
-            shopTrans.SetStaggerItems(shopCardTransforms);
+            shopUpgradesGrid.SetActive(false);
+            shopTrans.SetStaggerItems(new[] { shopFrame.transform });
 
             var shopBurstGo = CreateStretchObj("ShopCoinBurst", shopPanel.transform);
             var shopBurst = shopBurstGo.AddComponent<UICoinBurstEffect>();
-            shopBurst.ConfigureSprites(kit.IconCoin, kit.StarGold);
+            shopBurst.ConfigureSprites(kit.MuCoinIcon ?? kit.IconCoin, kit.MuStarGold ?? kit.StarGold);
 
-            var shopBackBtn = CreateSpriteButton("ShopBackBtn", shopPanel.transform, kit.TealBtn, "    BACK", 34f, new Vector2(0f, 54f), new Vector2(420f, 98f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.Back);
-            AddSpriteIcon(shopBackBtn.transform, "HomeIcon", kit.CircleHome, new Vector2(-110f, 0f), new Vector2(56f, 56f));
+            Button CreateBottomNavTab(string name, string label, Sprite icon, float xPos, bool active)
+            {
+                var tabGo = CreateAnchoredRect(name, shopPanel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(xPos, 0f), new Vector2(268f, 174f), AnchorPreset.BottomCenter);
+                var tImg = tabGo.AddComponent<Image>();
+                tImg.sprite = active ? (kit.MuTabActive ?? kit.TealBtn) : (kit.MuTabInactive ?? kit.TealBtn);
+                tImg.type = Image.Type.Sliced;
+                var btn = tabGo.AddComponent<Button>();
+                tabGo.AddComponent<UIButtonJuice>().ConfigureSound(UISoundKind.NavTab);
+                AddSpriteIcon(tabGo.transform, "TabIcon", icon, new Vector2(0f, 18f), new Vector2(72f, 72f));
+                CreateTmp(tabGo.transform, "TabLabel", label, 22f, FontStyles.Bold, active ? Color.white : new Color(0.72f, 0.85f, 0.86f), kit.Font, new Vector2(0f, -52f), new Vector2(240f, 40f));
+                return btn;
+            }
+            var navShopBtn = CreateBottomNavTab("NavTab_Shop", "SHOP", kit.MuCartIcon ?? kit.IconCartWhite, -404f, true);
+            var navLevelsBtn = CreateBottomNavTab("NavTab_Levels", "LEVELS", kit.MuCastleIcon ?? kit.IconMapFlag, -135f, false);
+            var navRewardsBtn = CreateBottomNavTab("NavTab_Rewards", "REWARDS", kit.MuRewardsTabIcon ?? kit.CuteGiftBox, 135f, false);
+            var navUpgradesBtn = CreateBottomNavTab("NavTab_Upgrades", "UPGRADES", kit.MuUpgradesTabIcon ?? kit.CutePowerIcon, 404f, false);
 
-            // 5. SETTINGS PANEL (Sliders + Audio/Vibration Toggles + Reset)
+            // 5. SETTINGS PANEL
             var settingsPanel = BuildSettingsOverlay(safeRoot.transform, kit, includeResetButton: true,
                 out var masterSlider, out var musicSlider, out var sfxSlider,
                 out var musicToggle, out var sfxToggle, out var vibToggle,
                 out var resetBtn, out var settingsBackBtn);
+
+            // 6. DAILY REWARDS PANEL (Matches Assets/Menu Uis/Menu UIs (5).jpeg — Chest + 7-Day Grid + CLAIM!)
+            var surprisePanel = CreateOverlayPanel("SurpriseRewardPanel", safeRoot.transform, new Color(0.06f, 0.14f, 0.15f, 0.56f), addTransition: false);
+            var surpriseBgCg = surprisePanel.AddComponent<CanvasGroup>();
+            var dailyBackBtn = CreateCircleSpriteButton("SurpriseBackBtn", surprisePanel.transform, kit.MuBackOct ?? kit.CircleHome, AnchorPreset.TopLeft, new Vector2(26f, -26f), 110f, UISoundKind.Back);
+
+            var dailyCrest = CreateAnchoredRect("DailyCrest", surprisePanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -38f), new Vector2(400f, 295f), AnchorPreset.TopCenter);
+            var dcCrestImg = dailyCrest.AddComponent<Image>();
+            dcCrestImg.sprite = kit.MuCrestWood ?? kit.WoodFrame;
+            dcCrestImg.preserveAspect = true;
+            CreateSwarmKingdomLogoText(dailyCrest.transform, kit.Font, 42f, new Vector2(0f, 12f));
+
+            var scBanner = CreateAnchoredRect("SurpriseBanner", surprisePanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -342f), new Vector2(560f, 108f), AnchorPreset.TopCenter);
+            var scBanImg = scBanner.AddComponent<Image>();
+            scBanImg.sprite = kit.MuRivetsBar ?? kit.AmberBtn;
+            scBanImg.type = Image.Type.Sliced;
+            var surpriseHeadingTxt = CreateTmp(scBanner.transform, "SurpriseHeading", "DAILY REWARDS", 34f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(480f, 62f));
+
+            var surpriseGlowImg = AddSpriteIcon(surprisePanel.transform, "SurpriseRadialGlow", kit.RadialGlow, new Vector2(0f, 285f), new Vector2(460f, 460f));
+            surpriseGlowImg.color = new Color(0.55f, 0.98f, 0.64f, 0.55f);
+            surpriseGlowImg.gameObject.AddComponent<UIFloatPulse>();
+
+            var surpriseGiftIcon = AddSpriteIcon(surprisePanel.transform, "SurpriseGiftIcon", kit.MuIllusLockedChest ?? kit.CuteGiftBox, new Vector2(0f, 295f), new Vector2(360f, 360f));
+            surpriseGiftIcon.gameObject.AddComponent<UIFloatPulse>();
+
+            var surpriseCard = CreateAnchoredRect("DailyGridCard", surprisePanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -210f), new Vector2(972f, 680f));
+            var scCardImg = surpriseCard.AddComponent<Image>();
+            scCardImg.sprite = kit.MuPanelDaily ?? kit.DarkBevelPanel;
+            scCardImg.type = Image.Type.Sliced;
+            surpriseCard.AddComponent<CanvasGroup>();
+            var scTrans = surpriseCard.AddComponent<UIPanelTransition>();
+            scTrans.SetBackdrop(surpriseBgCg);
+            scTrans.SetPlayAudio(true);
+
+            var dayImages = new Image[7];
+            var dayChecks = new GameObject[7];
+            string[] dayTitles = { "DAY 1", "DAY 2", "DAY 3", "DAY 4", "DAY 5", "DAY 6", "DAY 7" };
+            string[] dayRewards = { "+200", "+10", "+1 LEAF", "+1 ROCK", "+1 WATER", "+1 VINE", "+500\n+25" };
+            Sprite[] daySprites =
+            {
+                kit.MuIllusCoins ?? kit.IconCoin,
+                kit.MuIllusGems ?? kit.MuGemIcon,
+                kit.IconLeaf,
+                kit.CutePowerIcon ?? kit.UpgIconStrength,
+                kit.CuteRateIcon ?? kit.UpgIconRate,
+                kit.CuteRestoreIcon ?? kit.UpgIconRestore,
+                kit.MuIllusDay7Chest ?? kit.CuteGiftBox
+            };
+
+            for (int d = 0; d < 7; d++)
+            {
+                bool row1 = d < 4;
+                float dx = row1 ? (-339f + d * 226f) : (d == 6 ? 255f : -260f + (d - 4) * 234f);
+                float dy = row1 ? 148f : -162f;
+                Vector2 sz = d == 6 ? new Vector2(262f, 290f) : new Vector2(210f, 282f);
+
+                var dGo = CreateAnchoredRect($"DayCard_{d + 1}", surpriseCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(dx, dy), sz);
+                dayImages[d] = dGo.AddComponent<Image>();
+                dayImages[d].sprite = d == 6 ? (kit.MuCardDay7 ?? kit.CuteGoldBanner) : (kit.MuCardDayCream ?? kit.CuteWhiteCard);
+                dayImages[d].type = Image.Type.Sliced;
+
+                CreateTmp(dGo.transform, "DayNum", dayTitles[d], 21f, FontStyles.Bold, Color.white, kit.Font, new Vector2(0f, sz.y * 0.405f), new Vector2(sz.x * 0.72f, 36f));
+                AddSpriteIcon(dGo.transform, "Art", daySprites[d], new Vector2(0f, 18f), d == 6 ? new Vector2(128f, 114f) : new Vector2(96f, 96f));
+                var amtTxt = CreateTmp(dGo.transform, "Amt", dayRewards[d], (d >= 2 && d <= 5) ? 21f : (d == 6 ? 23f : 27f), FontStyles.Bold, d == 6 ? new Color(1f, 0.94f, 0.58f) : new Color(0.14f, 0.22f, 0.26f), kit.Font, new Vector2(0f, -86f), new Vector2(sz.x - 20f, 64f));
+                if (d < 6) amtTxt.outlineWidth = 0f;
+
+                var chk = AddSpriteIcon(dGo.transform, "ClaimedCheck", kit.MuCheckGreen ?? kit.IconPlayTriangle, new Vector2(sz.x * 0.32f, -sz.y * 0.34f), new Vector2(46f, 46f));
+                chk.gameObject.SetActive(false);
+                dayChecks[d] = chk.gameObject;
+            }
+
+            var dailyClaimBtn = CreateSpriteButton("SurpriseOpenBtn", surprisePanel.transform, kit.MuPlayGreen ?? kit.GreenBtn, "CLAIM", 38f, new Vector2(0f, 96f), new Vector2(460f, 136f), kit.Font, AnchorPreset.BottomCenter, UISoundKind.RewardConfirm);
+            var dailyClaimTxt = dailyClaimBtn.GetComponentInChildren<TMP_Text>();
+            scTrans.SetStaggerItems(new[] { surpriseGiftIcon.transform, surpriseCard.transform, dailyClaimBtn.transform });
+
+            var menuBurstGo = CreateStretchObj("MenuCoinBurst", safeRoot.transform);
+            var menuBurst = menuBurstGo.AddComponent<UICoinBurstEffect>();
+            menuBurst.ConfigureSprites(kit.MuCoinIcon ?? kit.IconCoin, kit.MuStarGold ?? kit.StarGold);
 
             // Wire MenuManager fields
             var so = new SerializedObject(mm);
@@ -495,11 +606,13 @@ namespace EcoSwarm.EditorTools
             so.FindProperty("levelSelectPanel").objectReferenceValue = lvlPanel;
             so.FindProperty("shopPanel").objectReferenceValue = shopPanel;
             so.FindProperty("settingsPanel").objectReferenceValue = settingsPanel;
+            so.FindProperty("surprisePanel").objectReferenceValue = surprisePanel;
 
             so.FindProperty("splashContinueButton").objectReferenceValue = splashBtn;
             so.FindProperty("splashProgressSlider").objectReferenceValue = splashProgSlider;
             so.FindProperty("menuEnergyText").objectReferenceValue = menuEnergyTxt;
             so.FindProperty("menuEnergyCounter").objectReferenceValue = menuEnergyCounter;
+            so.FindProperty("menuGemsText").objectReferenceValue = menuGemsTxt;
             so.FindProperty("menuStarsText").objectReferenceValue = menuStarsTxt;
             so.FindProperty("menuTierText").objectReferenceValue = tierText;
             so.FindProperty("currentLevelBadgeText").objectReferenceValue = curLvlText;
@@ -516,6 +629,7 @@ namespace EcoSwarm.EditorTools
 
             so.FindProperty("levelSelectEnergyText").objectReferenceValue = lvlEnergyTxt;
             so.FindProperty("levelSelectEnergyCounter").objectReferenceValue = lvlEnergyCounter;
+            so.FindProperty("levelSelectGemsText").objectReferenceValue = lvlGemsTxt;
             so.FindProperty("levelSelectTotalStarsText").objectReferenceValue = lvlTotalStarsTxt;
             AssignArray(so.FindProperty("levelButtons"), levelButtons);
             AssignArray(so.FindProperty("levelButtonLabels"), levelLabels);
@@ -531,7 +645,21 @@ namespace EcoSwarm.EditorTools
 
             so.FindProperty("shopEnergyText").objectReferenceValue = shopEnergyTxt;
             so.FindProperty("shopEnergyCounter").objectReferenceValue = shopEnergyCounter;
+            so.FindProperty("shopGemsText").objectReferenceValue = shopGemsTxt;
             so.FindProperty("shopEvolutionText").objectReferenceValue = shopEvoTxt;
+            so.FindProperty("shopPacksGrid").objectReferenceValue = shopPacksGrid;
+            so.FindProperty("shopUpgradesGrid").objectReferenceValue = shopUpgradesGrid;
+            so.FindProperty("shopBannerHeaderText").objectReferenceValue = shopBannerHeaderTxt;
+            AssignArray(so.FindProperty("shopPackButtons"), packButtons);
+            AssignArray(so.FindProperty("shopPackLabels"), packLabels);
+            so.FindProperty("navShopTabButton").objectReferenceValue = navShopBtn;
+            so.FindProperty("navLevelsTabButton").objectReferenceValue = navLevelsBtn;
+            so.FindProperty("navRewardsTabButton").objectReferenceValue = navRewardsBtn;
+            so.FindProperty("navUpgradesTabButton").objectReferenceValue = navUpgradesBtn;
+            so.FindProperty("navShopTabImg").objectReferenceValue = navShopBtn.GetComponent<Image>();
+            so.FindProperty("navUpgradesTabImg").objectReferenceValue = navUpgradesBtn.GetComponent<Image>();
+            so.FindProperty("navTabActiveSprite").objectReferenceValue = kit.MuTabActive ?? kit.TealBtn;
+            so.FindProperty("navTabInactiveSprite").objectReferenceValue = kit.MuTabInactive ?? kit.TealBtn;
             AssignArray(so.FindProperty("upgradeTitleTexts"), upgTitle);
             AssignArray(so.FindProperty("upgradeDetailTexts"), upgDetail);
             AssignArray(so.FindProperty("upgradeProgressSliders"), upgSliders);
@@ -551,8 +679,22 @@ namespace EcoSwarm.EditorTools
             so.FindProperty("vibrationToggle").objectReferenceValue = vibToggle;
             so.FindProperty("resetSaveButton").objectReferenceValue = resetBtn;
             so.FindProperty("settingsBackButton").objectReferenceValue = settingsBackBtn;
+
+            so.FindProperty("surpriseOpenButton").objectReferenceValue = null;
+            so.FindProperty("surpriseCollectButton").objectReferenceValue = null;
+            so.FindProperty("surpriseBackButton").objectReferenceValue = dailyBackBtn;
+            so.FindProperty("surpriseHeadingText").objectReferenceValue = surpriseHeadingTxt;
+            so.FindProperty("surpriseRewardText").objectReferenceValue = null;
+            so.FindProperty("surpriseSubText").objectReferenceValue = null;
+            so.FindProperty("surpriseGiftIcon").objectReferenceValue = surpriseGiftIcon;
+            so.FindProperty("surpriseRadialGlow").objectReferenceValue = surpriseGlowImg;
+            AssignArray(so.FindProperty("dailyDayCardImages"), dayImages);
+            AssignArray(so.FindProperty("dailyDayChecks"), dayChecks);
+            so.FindProperty("dailyClaimButton").objectReferenceValue = dailyClaimBtn;
+            so.FindProperty("dailyClaimButtonText").objectReferenceValue = dailyClaimTxt;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            EnsureCuteMainMenuDiorama();
             EnsureMainMenuAmbientParticles(kit);
             WireOrCreateUIAudioManager();
 
@@ -561,8 +703,13 @@ namespace EcoSwarm.EditorTools
             lvlPanel.SetActive(false);
             shopPanel.SetActive(false);
             settingsPanel.SetActive(false);
+            surprisePanel.SetActive(false);
             var previewStage = GameObject.Find("PreviewCannonStage");
-            if (previewStage != null) previewStage.SetActive(false);
+            if (previewStage != null)
+            {
+                previewStage.transform.position = new Vector3(0f, 1.85f, 0f);
+                previewStage.SetActive(true);
+            }
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -576,6 +723,8 @@ namespace EcoSwarm.EditorTools
             if (gm == null || canvasObj == null) return;
 
             var scaler = canvasObj.GetComponent<CanvasScaler>();
+            var hudCanvas = canvasObj.GetComponent<Canvas>();
+            if (hudCanvas != null) hudCanvas.sortingOrder = 10;
             if (scaler != null)
             {
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -595,7 +744,7 @@ namespace EcoSwarm.EditorTools
 
             var crowdPill = CreateAnchoredRect("CrowdPill", safeRoot.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(22f, -88f), new Vector2(246f, 60f), AnchorPreset.TopLeft);
             var cpImg = crowdPill.AddComponent<Image>();
-            cpImg.sprite = kit.TealBtn;
+            cpImg.sprite = kit.CuteCyanPill ?? kit.TealBtn;
             cpImg.type = Image.Type.Sliced;
             var crowdIconImg = AddSpriteIcon(crowdPill.transform, "LeafIcon", kit.IconLeaf, new Vector2(-80f, 0f), new Vector2(42f, 42f));
             var crowdTxt = CreateTmp(crowdPill.transform, "CrowdText", "0 / 120", 28f, FontStyles.Bold, Color.white, kit.Font, new Vector2(22f, 0f), new Vector2(158f, 50f));
@@ -604,37 +753,40 @@ namespace EcoSwarm.EditorTools
             var rpImg = patchPill.AddComponent<Image>();
             rpImg.sprite = kit.CardBevel != null ? kit.CardBevel : kit.DefaultUiSprite;
             rpImg.type = Image.Type.Sliced;
-            rpImg.color = new Color(0.10f, 0.36f, 0.24f, 0.94f);
-            AddSpriteDot(patchPill.transform, "PatchDot", new Color(0.32f, 0.96f, 0.50f), new Vector2(-90f, 0f), 20f);
+            rpImg.color = new Color(0.20f, 0.80f, 0.44f, 0.96f);
+            var rpOut = patchPill.AddComponent<Outline>();
+            rpOut.effectColor = new Color(1f, 1f, 1f, 0.88f);
+            rpOut.effectDistance = new Vector2(2f, -2f);
+            AddSpriteDot(patchPill.transform, "PatchDot", new Color(0.95f, 0.98f, 0.45f), new Vector2(-90f, 0f), 20f);
             var restoredTxt = CreateTmp(patchPill.transform, "RestoredText", "PATCH 0", 22f, FontStyles.Bold, Color.white, kit.Font, new Vector2(16f, 0f), new Vector2(166f, 42f));
 
-            // Center Level Card (Level Name | Timer + Completion Bar + Base HP Bar + Defense Bar) — TopCenter pivot cleanly framed between left pills & right Pause button
+            // Center Level Card (Menu Uis dark-teal & gold theme + high-contrast white/mint text)
             var centerCard = CreateAnchoredRect("TopBattleCard", safeRoot.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(62f, -16f), new Vector2(540f, 174f), AnchorPreset.TopCenter);
             var ccImg = centerCard.AddComponent<Image>();
-            ccImg.sprite = kit.DarkBevelPanel != null ? kit.DarkBevelPanel : kit.DefaultUiSprite;
+            ccImg.sprite = kit.MuPanelDaily ?? kit.CuteCreamPanel ?? kit.DarkBevelPanel ?? kit.DefaultUiSprite;
             ccImg.type = Image.Type.Sliced;
-            ccImg.color = new Color(0.95f, 0.98f, 1f, 0.94f);
+            ccImg.color = Color.white;
 
-            var lvlTitleTxt = CreateTmp(centerCard.transform, "LevelTitleText", "Lv 1: Dry Meadow", 23f, FontStyles.Bold, new Color(0.54f, 0.96f, 0.62f), kit.Font, new Vector2(-62f, 60f), new Vector2(310f, 34f));
+            var lvlTitleTxt = CreateTmp(centerCard.transform, "LevelTitleText", "Lv 1: Green Meadow", 23f, FontStyles.Bold, new Color(0.56f, 0.98f, 0.68f), kit.Font, new Vector2(-62f, 60f), new Vector2(310f, 34f));
             lvlTitleTxt.alignment = TextAlignmentOptions.Left;
-            var timerTxt = CreateTmp(centerCard.transform, "TimerText", "00:00", 23f, FontStyles.Bold, new Color(1f, 0.88f, 0.42f), kit.Font, new Vector2(162f, 60f), new Vector2(105f, 34f));
+            var timerTxt = CreateTmp(centerCard.transform, "TimerText", "00:00", 23f, FontStyles.Bold, new Color(1f, 0.88f, 0.44f), kit.Font, new Vector2(162f, 60f), new Vector2(105f, 34f));
             timerTxt.alignment = TextAlignmentOptions.Right;
 
             // Level completion progress bar
             var progObj = CreateAnchoredRect("LevelProgressBar", centerCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 30f), new Vector2(425f, 15f));
-            var lvlProgSlider = SetupFillBar(progObj.transform, kit.BarTrack, kit.BarFill, new Color(0.16f, 0.20f, 0.26f, 0.95f), new Color(0.32f, 0.95f, 0.56f));
+            var lvlProgSlider = SetupFillBar(progObj.transform, kit.BarTrack, kit.BarFill, new Color(0.06f, 0.14f, 0.16f, 0.95f), new Color(0.28f, 0.92f, 0.50f));
             lvlProgSlider.maxValue = 1f;
             lvlProgSlider.value = 0f;
 
             // Polluter Base HP bar with Skull icon
             var enemyBarObj = CreateAnchoredRect("EnemyHpBar", centerCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(14f, -4f), new Vector2(396f, 32f));
-            var enemyHpSlider = SetupFillBar(enemyBarObj.transform, kit.BarTrack, kit.BarFill, new Color(0.24f, 0.12f, 0.14f, 0.96f), new Color(0.92f, 0.24f, 0.26f));
+            var enemyHpSlider = SetupFillBar(enemyBarObj.transform, kit.BarTrack, kit.BarFill, new Color(0.18f, 0.08f, 0.10f, 0.95f), new Color(0.96f, 0.30f, 0.40f));
             AddSpriteIcon(centerCard.transform, "SkullIcon", kit.IconSkull, new Vector2(-196f, -4f), new Vector2(42f, 42f));
             var enemyHpTxt = CreateTmp(enemyBarObj.transform, "EnemyHpText", "Base: 35/35", 20f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(360f, 28f));
 
             // Defense Line HP bar with Blue Shield icon
             var playerBarObj = CreateAnchoredRect("PlayerHpBar", centerCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(14f, -48f), new Vector2(396f, 32f));
-            var playerHpSlider = SetupFillBar(playerBarObj.transform, kit.BarTrack, kit.BarFill, new Color(0.12f, 0.18f, 0.26f, 0.96f), new Color(0.22f, 0.66f, 0.98f));
+            var playerHpSlider = SetupFillBar(playerBarObj.transform, kit.BarTrack, kit.BarFill, new Color(0.08f, 0.14f, 0.20f, 0.95f), new Color(0.20f, 0.72f, 0.98f));
             AddSpriteIcon(centerCard.transform, "ShieldIcon", kit.IconShieldBlue, new Vector2(-196f, -48f), new Vector2(42f, 42f));
             var playerHpTxt = CreateTmp(playerBarObj.transform, "PlayerHpText", "DEF 5/5", 20f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(360f, 28f));
 
@@ -644,45 +796,41 @@ namespace EcoSwarm.EditorTools
             // Boss Shield / Victory Surge Banner
             var bannerGo = CreateAnchoredRect("BossShieldBanner", safeRoot.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(680f, 58f));
             var banImg = bannerGo.AddComponent<Image>();
-            banImg.sprite = kit.CardBevel != null ? kit.CardBevel : kit.DefaultUiSprite;
+            banImg.sprite = kit.MuRivetsBar ?? kit.CuteCoralBanner ?? kit.DefaultUiSprite;
             banImg.type = Image.Type.Sliced;
-            banImg.color = new Color(0.70f, 0.14f, 0.24f, 0.96f);
-            var banOutline = bannerGo.AddComponent<Outline>();
-            banOutline.effectColor = new Color(1f, 0.80f, 0.28f);
-            banOutline.effectDistance = new Vector2(2f, -2f);
+            banImg.color = Color.white;
             CreateTmp(bannerGo.transform, "BannerText", "SMOG SHIELD ACTIVE! HIT RESTORE GATES!", 23f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(650f, 48f));
             bannerGo.SetActive(false);
 
             // --- 2. BOTTOM ACTION BAR ---
-            var hintGo = CreateAnchoredRect("ControlsHint", safeRoot.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 134f), new Vector2(840f, 52f));
+            var hintGo = CreateAnchoredRect("ControlsHint", safeRoot.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 134f), new Vector2(900f, 56f));
             var hImg = hintGo.AddComponent<Image>();
-            hImg.sprite = kit.CardBevel != null ? kit.CardBevel : kit.DefaultUiSprite;
+            hImg.sprite = kit.MuPillTeal ?? kit.CuteWhiteCard ?? kit.DefaultUiSprite;
             hImg.type = Image.Type.Sliced;
-            hImg.color = new Color(0.08f, 0.30f, 0.24f, 0.92f);
-            var hintTxt = CreateTmp(hintGo.transform, "HintText", "DRAG BOTTOM TO AIM & HOLD TO FIRE  |  HIT x2 & RESTORE GATES!", 22f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(810f, 44f));
+            var hintTxt = CreateTmp(hintGo.transform, "HintText", "DRAG BOTTOM TO AIM & FIRE  |  HIT x2 & RESTORE GATES!", 20f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(860f, 44f));
 
             // Formation Toggle Button (Bottom-Left)
-            var formBtn = CreateSpriteButton("FormationButton", safeRoot.transform, kit.TealBtn, "COMPACT", 28f, new Vector2(28f, 22f), new Vector2(290f, 94f), kit.Font, AnchorPreset.BottomLeft, UISoundKind.NavTab);
+            var formBtn = CreateSpriteButton("FormationButton", safeRoot.transform, kit.MuTealGold ?? kit.TealBtn, "COMPACT", 26f, new Vector2(28f, 22f), new Vector2(290f, 98f), kit.Font, AnchorPreset.BottomLeft, UISoundKind.NavTab);
             var formTxt = formBtn.GetComponentInChildren<TMP_Text>();
 
-            // Titan Supercharge Gauge (Bottom-Right) — explicit BottomRight pivot
-            var champGo = CreateAnchoredRect("ChampionButton", safeRoot.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 22f), new Vector2(560f, 94f), AnchorPreset.BottomRight);
+            // Titan Supercharge Gauge (Bottom-Right)
+            var champGo = CreateAnchoredRect("ChampionButton", safeRoot.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 22f), new Vector2(560f, 98f), AnchorPreset.BottomRight);
             var cgImg = champGo.AddComponent<Image>();
-            cgImg.sprite = kit.GoldBar;
+            cgImg.sprite = kit.MuPillTeal ?? kit.GoldBar;
             cgImg.type = Image.Type.Sliced;
             var champBtn = champGo.AddComponent<Button>();
             champGo.AddComponent<UIButtonJuice>().ConfigureSound(UISoundKind.UpgradeSuccess);
             var champSliderObj = CreateStretchObj("ChampionChargeSlider", champGo.transform, 14f, 14f);
-            var champSlider = SetupFillBar(champSliderObj.transform, kit.BarTrack, kit.BarFill, new Color(0.24f, 0.16f, 0.06f, 0.86f), new Color(1f, 0.82f, 0.20f));
-            AddSpriteIcon(champGo.transform, "TitanStar", kit.StarGold, new Vector2(-228f, 2f), new Vector2(56f, 56f));
+            var champSlider = SetupFillBar(champSliderObj.transform, kit.BarTrack, kit.BarFill, new Color(0.06f, 0.14f, 0.16f, 0.80f), new Color(1f, 0.82f, 0.24f));
+            AddSpriteIcon(champGo.transform, "TitanStar", kit.MuStarGold ?? kit.StarGold, new Vector2(-228f, 2f), new Vector2(54f, 54f));
             var champTxt = CreateTmp(champGo.transform, "ChampionText", "TITAN 0%", 28f, FontStyles.Bold, Color.white, kit.Font, new Vector2(18f, 0f), new Vector2(450f, 64f));
 
             // --- 3. PAUSE PANEL ---
-            var pausePanel = CreateOverlayPanel("PausePanel", safeRoot.transform, new Color(0.04f, 0.08f, 0.12f, 0.80f), addTransition: false);
+            var pausePanel = CreateOverlayPanel("PausePanel", safeRoot.transform, new Color(0.06f, 0.14f, 0.16f, 0.78f), addTransition: false);
             var pauseBgCg = pausePanel.AddComponent<CanvasGroup>();
-            var pauseCard = CreateAnchoredRect("PauseCard", pausePanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(740f, 840f));
+            var pauseCard = CreateAnchoredRect("PauseCard", pausePanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 860f));
             var pcImg = pauseCard.AddComponent<Image>();
-            pcImg.sprite = kit.DarkBevelPanel != null ? kit.DarkBevelPanel : kit.DefaultUiSprite;
+            pcImg.sprite = kit.MuPanelShop ?? kit.DarkBevelPanel ?? kit.DefaultUiSprite;
             pcImg.type = Image.Type.Sliced;
             pcImg.color = Color.white;
             pauseCard.AddComponent<CanvasGroup>();
@@ -690,18 +838,17 @@ namespace EcoSwarm.EditorTools
             pauseTrans.SetBackdrop(pauseBgCg);
             pauseTrans.SetPlayAudio(false);
 
-            var pauseTitleBanner = CreateAnchoredRect("PauseBanner", pauseCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 305f), new Vector2(560f, 112f));
+            var pauseTitleBanner = CreateAnchoredRect("PauseBanner", pauseCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 345f), new Vector2(560f, 118f));
             var ptbImg = pauseTitleBanner.AddComponent<Image>();
-            ptbImg.sprite = kit.WoodFrame != null ? kit.WoodFrame : kit.DarkBevelPanel;
+            ptbImg.sprite = kit.MuRivetsBar ?? kit.WoodFrame ?? kit.DarkBevelPanel;
             ptbImg.type = Image.Type.Sliced;
-            ptbImg.pixelsPerUnitMultiplier = 1.55f;
-            CreateTmp(pauseTitleBanner.transform, "PauseTitle", "GAME PAUSED", 34f, FontStyles.Bold, new Color(1f, 0.95f, 0.78f), kit.Font, Vector2.zero, new Vector2(440f, 70f));
+            CreateTmp(pauseTitleBanner.transform, "PauseTitle", "GAME PAUSED", 34f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(460f, 70f));
 
-            var resumeBtn = CreateSpriteButton("ResumeButton", pauseCard.transform, kit.GreenBtn, "RESUME", 36f, new Vector2(0f, 145f), new Vector2(500f, 110f), kit.Font, AnchorPreset.Center, UISoundKind.None);
-            var pauseRestartBtn = CreateSpriteButton("PauseRestartButton", pauseCard.transform, kit.TealBtn, "RESTART", 34f, new Vector2(0f, 10f), new Vector2(500f, 102f), kit.Font);
-            var pauseSettingsBtn = CreateSpriteButton("PauseSettingsButton", pauseCard.transform, kit.AmberBtn, "   SETTINGS", 32f, new Vector2(0f, -125f), new Vector2(500f, 102f), kit.Font, AnchorPreset.Center, UISoundKind.NavTab);
+            var resumeBtn = CreateSpriteButton("ResumeButton", pauseCard.transform, kit.MuPlayGreen ?? kit.GreenBtn, "RESUME", 36f, new Vector2(0f, 155f), new Vector2(510f, 130f), kit.Font, AnchorPreset.Center, UISoundKind.None);
+            var pauseRestartBtn = CreateSpriteButton("PauseRestartButton", pauseCard.transform, kit.MuTealGold ?? kit.TealBtn, "RESTART", 34f, new Vector2(0f, 10f), new Vector2(510f, 120f), kit.Font);
+            var pauseSettingsBtn = CreateSpriteButton("PauseSettingsButton", pauseCard.transform, kit.MuTealGold ?? kit.AmberBtn, "   SETTINGS", 30f, new Vector2(0f, -135f), new Vector2(510f, 120f), kit.Font, AnchorPreset.Center, UISoundKind.NavTab);
             AddSpriteIcon(pauseSettingsBtn.transform, "GearIcon", kit.CircleSettings, new Vector2(-175f, 0f), new Vector2(62f, 62f));
-            var pauseMenuBtn = CreateSpriteButton("PauseMenuButton", pauseCard.transform, kit.TealBtn, "   MAIN MENU", 32f, new Vector2(0f, -260f), new Vector2(500f, 102f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
+            var pauseMenuBtn = CreateSpriteButton("PauseMenuButton", pauseCard.transform, kit.MuTealGold ?? kit.TealBtn, "   MAIN MENU", 30f, new Vector2(0f, -280f), new Vector2(510f, 120f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
             AddSpriteIcon(pauseMenuBtn.transform, "HomeIcon", kit.CircleHome, new Vector2(-175f, 0f), new Vector2(62f, 62f));
             pauseTrans.SetStaggerItems(new[] { resumeBtn.transform, pauseRestartBtn.transform, pauseSettingsBtn.transform, pauseMenuBtn.transform });
 
@@ -712,88 +859,109 @@ namespace EcoSwarm.EditorTools
                 out _, out var settingsBackBtn);
 
             // --- 5. VICTORY & DEFEAT RESULT PANEL ---
-            var resultPanel = CreateOverlayPanel("ResultPanel", safeRoot.transform, new Color(0.03f, 0.06f, 0.09f, 0.82f), addTransition: false);
+            var resultPanel = CreateOverlayPanel("ResultPanel", safeRoot.transform, new Color(0.06f, 0.14f, 0.16f, 0.78f), addTransition: false);
             var resultBgCg = resultPanel.AddComponent<CanvasGroup>();
 
-            // 5A. VICTORY WOODEN-VINE PARCHMENT CARD
-            var victoryCard = CreateAnchoredRect("VictoryCard", resultPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880f, 1040f));
+            // 5A. VICTORY CARD (Matching Menu Uis dark-teal coral-rivet style!)
+            var victoryCard = CreateAnchoredRect("VictoryCard", resultPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860f, 1080f));
             if (kit.RadialGlow != null)
             {
-                var glowImg = AddSpriteIcon(victoryCard.transform, "VictoryRadialGlow", kit.RadialGlow, new Vector2(0f, 240f), new Vector2(620f, 620f));
+                var glowImg = AddSpriteIcon(victoryCard.transform, "VictoryRadialGlow", kit.RadialGlow, new Vector2(0f, 275f), new Vector2(560f, 560f));
+                glowImg.color = new Color(1f, 0.90f, 0.36f, 0.78f);
                 glowImg.gameObject.AddComponent<UIFloatPulse>();
             }
             var vcImg = victoryCard.AddComponent<Image>();
-            vcImg.sprite = kit.VictoryFrame;
-            vcImg.type = Image.Type.Simple;
-            vcImg.preserveAspect = true;
+            vcImg.sprite = kit.MuPanelShop ?? kit.VictoryFrame;
+            vcImg.type = Image.Type.Sliced;
+            vcImg.color = Color.white;
             victoryCard.AddComponent<CanvasGroup>();
             var vcTrans = victoryCard.AddComponent<UIPanelTransition>();
             vcTrans.SetBackdrop(resultBgCg);
             vcTrans.SetPlayAudio(false);
 
-            // 3 Animated Stars row cleanly inside upper parchment
+            var vicBanner = CreateAnchoredRect("VictoryBanner", victoryCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 455f), new Vector2(620f, 128f));
+            var vbImg = vicBanner.AddComponent<Image>();
+            vbImg.sprite = kit.MuRivetsBar ?? kit.AmberBtn;
+            vbImg.type = Image.Type.Sliced;
+            CreateTmp(vicBanner.transform, "VictoryBannerLabel", "VICTORY!", 44f, FontStyles.Bold, new Color(1f, 0.92f, 0.44f), kit.Font, Vector2.zero, new Vector2(500f, 76f));
+            AddSpriteIcon(vicBanner.transform, "VictoryCrown", kit.CuteCrown ?? kit.StarGold, new Vector2(0f, 84f), new Vector2(126f, 106f)).gameObject.AddComponent<UIFloatPulse>();
+
             var victoryStars = new Image[3];
             for (int i = 0; i < 3; i++)
             {
                 float sx = (i - 1) * 168f;
-                float sy = i == 1 ? 265f : 240f;
-                float size = i == 1 ? 154f : 132f;
-                victoryStars[i] = AddSpriteIcon(victoryCard.transform, $"Star_{i + 1}", kit.StarGold, new Vector2(sx, sy), new Vector2(size, size));
+                float sy = i == 1 ? 305f : 275f;
+                float size = i == 1 ? 156f : 132f;
+                victoryStars[i] = AddSpriteIcon(victoryCard.transform, $"Star_{i + 1}", kit.MuStarGold ?? kit.StarGold, new Vector2(sx, sy), new Vector2(size, size));
             }
-            var resTitleTxt = CreateTmp(victoryCard.transform, "VictoryHeading", "ZONE RESTORED!", 36f, FontStyles.Bold, new Color(0.24f, 0.54f, 0.20f), kit.Font, new Vector2(0f, 130f), new Vector2(680f, 60f));
-            resTitleTxt.outlineWidth = 0f;
+            var resTitleTxt = CreateTmp(victoryCard.transform, "VictoryHeading", "ZONE RESTORED!", 34f, FontStyles.Bold, new Color(0.42f, 0.96f, 0.58f), kit.Font, new Vector2(0f, 155f), new Vector2(700f, 56f));
 
-            // Coin + Leaf animated reward display
-            var rewardCoinIcon = AddSpriteIcon(victoryCard.transform, "RewardCoin", kit.IconCoin, new Vector2(-155f, 52f), new Vector2(84f, 84f));
-            AddSpriteIcon(victoryCard.transform, "RewardLeaf", kit.IconLeaf, new Vector2(180f, 52f), new Vector2(74f, 74f));
-            var rewTxt = CreateTmp(victoryCard.transform, "RewardCounterText", "+0 COINS", 40f, FontStyles.Bold, new Color(0.76f, 0.44f, 0.04f), kit.Font, new Vector2(14f, 52f), new Vector2(360f, 68f));
+            var vicRewBox = CreateAnchoredRect("VictoryRewardBox", victoryCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 14f), new Vector2(720f, 206f));
+            var vrbImg = vicRewBox.AddComponent<Image>();
+            vrbImg.sprite = kit.CuteWhiteCard ?? kit.CardBevel ?? kit.DefaultUiSprite;
+            vrbImg.type = Image.Type.Sliced;
+
+            var rewardCoinIcon = AddSpriteIcon(vicRewBox.transform, "RewardCoin", kit.MuCoinIcon ?? kit.IconCoin, new Vector2(-175f, 44f), new Vector2(76f, 76f));
+            AddSpriteIcon(vicRewBox.transform, "RewardLeaf", kit.MuGemIcon ?? kit.IconLeaf, new Vector2(185f, 44f), new Vector2(68f, 68f));
+            var rewTxt = CreateTmp(vicRewBox.transform, "RewardCounterText", "+0 COINS", 36f, FontStyles.Bold, new Color(0.76f, 0.36f, 0.02f), kit.Font, new Vector2(8f, 44f), new Vector2(360f, 68f));
+            rewTxt.outlineWidth = 0f;
             var victoryRewardCounter = rewTxt.gameObject.AddComponent<UIAnimatedCounter>();
             victoryRewardCounter.SetIconToPunch(rewardCoinIcon.rectTransform);
 
-            var resStarsTxt = CreateTmp(victoryCard.transform, "ResultStarsText", "EARNED: 3 / 3 STARS", 24f, FontStyles.Bold, new Color(0.42f, 0.28f, 0.14f), kit.Font, new Vector2(0f, -15f), new Vector2(640f, 40f));
+            var resStarsTxt = CreateTmp(vicRewBox.transform, "ResultStarsText", "EARNED: 3 / 3 STARS", 22f, FontStyles.Bold, new Color(0.10f, 0.24f, 0.34f), kit.Font, new Vector2(0f, -14f), new Vector2(660f, 38f));
             resStarsTxt.outlineWidth = 0f;
-            var resStatsTxt = CreateTmp(victoryCard.transform, "ResultStatsText", "Run Energy: +0", 24f, FontStyles.Bold, new Color(0.24f, 0.20f, 0.16f), kit.Font, new Vector2(0f, -85f), new Vector2(680f, 110f));
+            var resStatsTxt = CreateTmp(vicRewBox.transform, "ResultStatsText", "Run Energy: +0", 21f, FontStyles.Bold, new Color(0.22f, 0.34f, 0.40f), kit.Font, new Vector2(0f, -58f), new Vector2(660f, 68f));
             resStatsTxt.outlineWidth = 0f;
 
-            var watchAdBtn = CreateSpriteButton("WatchAdBtn", victoryCard.transform, kit.AmberBtn, "WATCH AD FOR 2x COINS (3s)", 24f, new Vector2(0f, -182f), new Vector2(560f, 76f), kit.Font, AnchorPreset.Center, UISoundKind.NavTab);
-            var nextLvlBtn = CreateSpriteButton("NextLevelBtn", victoryCard.transform, kit.GreenBtn, "CONTINUE", 34f, new Vector2(148f, -278f), new Vector2(300f, 96f), kit.Font, AnchorPreset.Center, UISoundKind.LevelSelect);
-            var replayBtn = CreateSpriteButton("ReplayBtn", victoryCard.transform, kit.TealBtn, "REPLAY", 30f, new Vector2(-148f, -278f), new Vector2(270f, 92f), kit.Font, AnchorPreset.Center, UISoundKind.ButtonClick);
-            var vicShopBtn = CreateCircleSpriteButton("VictoryShopBtn", victoryCard.transform, kit.CircleShop, AnchorPreset.Center, new Vector2(-80f, -382f), 84f, UISoundKind.NavTab);
-            var vicMenuBtn = CreateCircleSpriteButton("VictoryMenuBtn", victoryCard.transform, kit.CircleHome, AnchorPreset.Center, new Vector2(80f, -382f), 84f, UISoundKind.Back);
+            var watchAdBtn = CreateSpriteButton("WatchAdBtn", victoryCard.transform, kit.MuTealGold ?? kit.AmberBtn, "WATCH AD FOR 2x COINS (3s)", 24f, new Vector2(0f, -162f), new Vector2(580f, 88f), kit.Font, AnchorPreset.Center, UISoundKind.NavTab);
+            var nextLvlBtn = CreateSpriteButton("NextLevelBtn", victoryCard.transform, kit.MuPlayGreen ?? kit.GreenBtn, "CONTINUE", 34f, new Vector2(158f, -278f), new Vector2(320f, 118f), kit.Font, AnchorPreset.Center, UISoundKind.LevelSelect);
+            var replayBtn = CreateSpriteButton("ReplayBtn", victoryCard.transform, kit.MuTealGold ?? kit.TealBtn, "REPLAY", 30f, new Vector2(-158f, -278f), new Vector2(285f, 112f), kit.Font, AnchorPreset.Center, UISoundKind.ButtonClick);
+            var vicShopBtn = CreateCircleSpriteButton("VictoryShopBtn", victoryCard.transform, kit.CircleShop, AnchorPreset.Center, new Vector2(-84f, -405f), 88f, UISoundKind.NavTab);
+            var vicMenuBtn = CreateCircleSpriteButton("VictoryMenuBtn", victoryCard.transform, kit.CircleHome, AnchorPreset.Center, new Vector2(84f, -405f), 88f, UISoundKind.Back);
             vcTrans.SetStaggerItems(new[] { resTitleTxt.transform, rewTxt.transform, watchAdBtn.transform, replayBtn.transform, nextLvlBtn.transform });
 
             var victoryBurstOverlay = CreateStretchObj("VictoryCoinBurstOverlay", safeRoot.transform);
             var victoryBurst = victoryBurstOverlay.AddComponent<UICoinBurstEffect>();
-            victoryBurst.ConfigureSprites(kit.IconCoin, kit.StarGold);
+            victoryBurst.ConfigureSprites(kit.MuCoinIcon ?? kit.IconCoin, kit.MuStarGold ?? kit.StarGold);
 
-            // 5B. DEFEAT CRACKED STONE SLUDGE CARD
-            var defeatCard = CreateAnchoredRect("DefeatCard", resultPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880f, 760f));
+            // 5B. DEFEAT CARD
+            var defeatCard = CreateAnchoredRect("DefeatCard", resultPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 840f));
             var dcImg = defeatCard.AddComponent<Image>();
-            dcImg.sprite = kit.DefeatFrame;
-            dcImg.type = Image.Type.Simple;
-            dcImg.preserveAspect = true;
+            dcImg.sprite = kit.MuPanelDaily ?? kit.DefeatFrame;
+            dcImg.type = Image.Type.Sliced;
+            dcImg.color = Color.white;
             defeatCard.AddComponent<CanvasGroup>();
             var dcTrans = defeatCard.AddComponent<UIPanelTransition>();
             dcTrans.SetBackdrop(resultBgCg);
             dcTrans.SetPlayAudio(false);
 
-            AddSpriteIcon(defeatCard.transform, "BrokenCrown", kit.CrownBroken, new Vector2(0f, 95f), new Vector2(240f, 198f));
-            var defeatStatsTxt = CreateTmp(defeatCard.transform, "DefeatStatsText", "Line Overrun! Upgrade Cannon or try x2/x3!", 25f, FontStyles.Bold, new Color(0.24f, 0.20f, 0.22f), kit.Font, new Vector2(0f, -55f), new Vector2(660f, 115f));
+            var defBanner = CreateAnchoredRect("DefeatBanner", defeatCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 342f), new Vector2(580f, 122f));
+            var dbImg = defBanner.AddComponent<Image>();
+            dbImg.sprite = kit.MuRivetsBar ?? kit.AmberBtn;
+            dbImg.type = Image.Type.Sliced;
+            CreateTmp(defBanner.transform, "DefeatHeading", "TRY AGAIN!", 40f, FontStyles.Bold, new Color(1f, 0.62f, 0.58f), kit.Font, Vector2.zero, new Vector2(480f, 70f));
+
+            AddSpriteIcon(defeatCard.transform, "BrokenCrown", kit.CuteBandageCrown ?? kit.CrownBroken, new Vector2(0f, 145f), new Vector2(236f, 198f)).gameObject.AddComponent<UIFloatPulse>();
+            var defTipBox = CreateAnchoredRect("DefeatTipBox", defeatCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -45f), new Vector2(680f, 146f));
+            var dtbImg = defTipBox.AddComponent<Image>();
+            dtbImg.sprite = kit.CuteWhiteCard ?? kit.CardBevel ?? kit.DefaultUiSprite;
+            dtbImg.type = Image.Type.Sliced;
+            var defeatStatsTxt = CreateTmp(defTipBox.transform, "DefeatStatsText", "Almost had 'em! Upgrade Cannon or aim for x2 gates!", 24f, FontStyles.Bold, new Color(0.14f, 0.24f, 0.30f), kit.Font, Vector2.zero, new Vector2(620f, 116f));
             defeatStatsTxt.outlineWidth = 0f;
 
-            var defRetryBtn = CreateSpriteButton("DefeatRetryBtn", defeatCard.transform, kit.GreenBtn, "RESTART", 34f, new Vector2(-150f, -205f), new Vector2(290f, 98f), kit.Font, AnchorPreset.Center, UISoundKind.ButtonClick);
-            var defMenuBtn = CreateSpriteButton("DefeatMenuBtn", defeatCard.transform, kit.TealBtn, "MAIN MENU", 30f, new Vector2(150f, -205f), new Vector2(290f, 98f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
+            var defRetryBtn = CreateSpriteButton("DefeatRetryBtn", defeatCard.transform, kit.MuPlayGreen ?? kit.GreenBtn, "RESTART", 34f, new Vector2(-158f, -242f), new Vector2(304f, 118f), kit.Font, AnchorPreset.Center, UISoundKind.ButtonClick);
+            var defMenuBtn = CreateSpriteButton("DefeatMenuBtn", defeatCard.transform, kit.MuTealGold ?? kit.TealBtn, "MAIN MENU", 30f, new Vector2(158f, -242f), new Vector2(304f, 114f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
             dcTrans.SetStaggerItems(new[] { defRetryBtn.transform, defMenuBtn.transform });
 
             // 6. MOCK 3s AD OVERLAY
-            var mockAdPanel = CreateOverlayPanel("MockAdPanel", safeRoot.transform, new Color(0.03f, 0.05f, 0.08f, 0.90f), addTransition: true);
+            var mockAdPanel = CreateOverlayPanel("MockAdPanel", safeRoot.transform, new Color(0.06f, 0.14f, 0.16f, 0.84f), addTransition: true);
             var adCard = CreateAnchoredRect("AdCard", mockAdPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, 440f));
             var acImg = adCard.AddComponent<Image>();
-            acImg.sprite = kit.DarkBevelPanel != null ? kit.DarkBevelPanel : kit.DefaultUiSprite;
+            acImg.sprite = kit.MuPanelDaily ?? kit.DarkBevelPanel ?? kit.DefaultUiSprite;
             acImg.type = Image.Type.Sliced;
             acImg.color = Color.white;
-            var adTxt = CreateTmp(adCard.transform, "MockAdTimerText", "ECO PARTNER MESSAGE\n2x Energy Reward in 3s...", 30f, FontStyles.Bold, new Color(1f, 0.88f, 0.35f), kit.Font, new Vector2(0f, 55f), new Vector2(700f, 160f));
-            var adCloseBtn = CreateSpriteButton("MockAdCloseBtn", adCard.transform, kit.TealBtn, "CANCEL", 28f, new Vector2(0f, -125f), new Vector2(320f, 88f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
+            var adTxt = CreateTmp(adCard.transform, "MockAdTimerText", "ECO PARTNER MESSAGE\n2x Energy Reward in 3s...", 30f, FontStyles.Bold, new Color(1f, 0.90f, 0.42f), kit.Font, new Vector2(0f, 55f), new Vector2(700f, 160f));
+            var adCloseBtn = CreateSpriteButton("MockAdCloseBtn", adCard.transform, kit.MuTealGold ?? kit.TealBtn, "CANCEL", 28f, new Vector2(0f, -125f), new Vector2(320f, 94f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
 
             // Wire GameManager fields
             var so = new SerializedObject(gm);
@@ -877,11 +1045,11 @@ namespace EcoSwarm.EditorTools
             out Toggle musicToggle, out Toggle sfxToggle, out Toggle vibToggle,
             out Button resetBtn, out Button backBtn)
         {
-            var panel = CreateOverlayPanel("SettingsPanel", parent, new Color(0.04f, 0.08f, 0.13f, 0.80f), addTransition: false);
+            var panel = CreateOverlayPanel("SettingsPanel", parent, new Color(0.06f, 0.14f, 0.16f, 0.78f), addTransition: false);
             var bgCg = panel.AddComponent<CanvasGroup>();
             var card = CreateAnchoredRect("SettingsCard", panel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860f, 1080f));
             var cImg = card.AddComponent<Image>();
-            cImg.sprite = kit.DarkBevelPanel != null ? kit.DarkBevelPanel : kit.DefaultUiSprite;
+            cImg.sprite = kit.MuPanelDaily ?? kit.CuteCreamPanel ?? kit.DarkBevelPanel;
             cImg.type = Image.Type.Sliced;
             cImg.color = Color.white;
             card.AddComponent<CanvasGroup>();
@@ -889,12 +1057,11 @@ namespace EcoSwarm.EditorTools
             cardTrans.SetBackdrop(bgCg);
             cardTrans.SetPlayAudio(true);
 
-            var titleBanner = CreateAnchoredRect("TitleBanner", card.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 446f), new Vector2(580f, 112f));
+            var titleBanner = CreateAnchoredRect("TitleBanner", card.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 452f), new Vector2(580f, 118f));
             var tbImg = titleBanner.AddComponent<Image>();
-            tbImg.sprite = kit.WoodFrame != null ? kit.WoodFrame : kit.DarkBevelPanel;
+            tbImg.sprite = kit.MuRivetsBar ?? kit.WoodFrame ?? kit.DarkBevelPanel;
             tbImg.type = Image.Type.Sliced;
-            tbImg.pixelsPerUnitMultiplier = 1.55f;
-            CreateTmp(titleBanner.transform, "Title", "SETTINGS", 38f, FontStyles.Bold, new Color(1f, 0.95f, 0.78f), kit.Font, Vector2.zero, new Vector2(440f, 70f));
+            CreateTmp(titleBanner.transform, "Title", "SETTINGS", 38f, FontStyles.Bold, Color.white, kit.Font, Vector2.zero, new Vector2(440f, 70f));
 
             masterSlider = CreateLabeledSlider(card.transform, "MasterSlider", "MASTER VOLUME", new Vector2(0f, 310f), kit);
             musicSlider = CreateLabeledSlider(card.transform, "MusicSlider", "MUSIC VOLUME", new Vector2(0f, 180f), kit);
@@ -908,11 +1075,11 @@ namespace EcoSwarm.EditorTools
             if (includeResetButton)
             {
                 resetBtn = CreateSpriteButton("ResetSaveBtn", card.transform, kit.AmberBtn, "RESET PROGRESS", 23f, new Vector2(-175f, -425f), new Vector2(320f, 94f), kit.Font, AnchorPreset.Center, UISoundKind.Locked);
-                backBtn = CreateSpriteButton("SettingsBackBtn", card.transform, kit.TealBtn, "BACK", 32f, new Vector2(175f, -425f), new Vector2(320f, 94f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
+                backBtn = CreateSpriteButton("SettingsBackBtn", card.transform, kit.MuTealGold ?? kit.TealBtn, "BACK", 32f, new Vector2(175f, -425f), new Vector2(320f, 108f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
             }
             else
             {
-                backBtn = CreateSpriteButton("SettingsBackBtn", card.transform, kit.TealBtn, "BACK", 34f, new Vector2(0f, -425f), new Vector2(400f, 98f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
+                backBtn = CreateSpriteButton("SettingsBackBtn", card.transform, kit.MuTealGold ?? kit.TealBtn, "BACK", 34f, new Vector2(0f, -425f), new Vector2(400f, 108f), kit.Font, AnchorPreset.Center, UISoundKind.Back);
             }
 
             return panel;
@@ -921,19 +1088,19 @@ namespace EcoSwarm.EditorTools
         private static Slider CreateLabeledSlider(Transform parent, string name, string label, Vector2 pos, SpriteKit kit)
         {
             var row = CreateAnchoredRect(name + "_Row", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, new Vector2(740f, 96f));
-            var txt = CreateTmp(row.transform, "Label", label, 26f, FontStyles.Bold, Color.white, kit.Font, new Vector2(0f, 26f), new Vector2(720f, 36f));
+            var txt = CreateTmp(row.transform, "Label", label, 26f, FontStyles.Bold, new Color(0.86f, 0.96f, 0.88f), kit.Font, new Vector2(0f, 26f), new Vector2(720f, 36f));
             txt.alignment = TextAlignmentOptions.Left;
 
             var sObj = CreateAnchoredRect(name, row.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(720f, 34f));
-            var slider = SetupFillBar(sObj.transform, kit.BarTrack, kit.BarFill, new Color(0.08f, 0.12f, 0.16f), new Color(0.24f, 0.86f, 0.58f));
+            var slider = SetupFillBar(sObj.transform, kit.BarTrack, kit.BarFill, new Color(0.06f, 0.14f, 0.16f), new Color(0.28f, 0.88f, 0.46f));
             slider.minValue = 0.001f;
             slider.maxValue = 1f;
             slider.interactable = true;
 
             var handleArea = CreateStretchObj("Handle Slide Area", sObj.transform, 10f, 0f);
-            var handleObj = CreateAnchoredRect("Handle", handleArea.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(42f, 42f));
+            var handleObj = CreateAnchoredRect("Handle", handleArea.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(44f, 44f));
             var hImg = handleObj.AddComponent<Image>();
-            hImg.sprite = kit.IconCoin != null ? kit.IconCoin : kit.DefaultUiSprite;
+            hImg.sprite = kit.MuCoinIcon ?? kit.IconCoin ?? kit.DefaultUiSprite;
             hImg.preserveAspect = true;
             hImg.color = Color.white;
             slider.handleRect = handleObj.GetComponent<RectTransform>();
@@ -944,9 +1111,9 @@ namespace EcoSwarm.EditorTools
         {
             var row = CreateAnchoredRect(name + "_Row", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, new Vector2(740f, 84f));
             var bg = row.AddComponent<Image>();
-            bg.sprite = kit.CardBevel != null ? kit.CardBevel : kit.DefaultUiSprite;
+            bg.sprite = kit.MuPillTeal ?? kit.CardBevel ?? kit.DefaultUiSprite;
             bg.type = Image.Type.Sliced;
-            bg.color = new Color(0.08f, 0.16f, 0.21f, 0.94f);
+            bg.color = Color.white;
 
             AddSpriteIcon(row.transform, "Icon", iconSprite, new Vector2(-315f, 0f), new Vector2(56f, 56f));
             var txt = CreateTmp(row.transform, "Label", label, 26f, FontStyles.Bold, Color.white, kit.Font, new Vector2(-45f, 0f), new Vector2(430f, 60f));
@@ -957,7 +1124,7 @@ namespace EcoSwarm.EditorTools
             var tBg = togObj.AddComponent<Image>();
             tBg.sprite = kit.BarTrack != null ? kit.BarTrack : kit.DefaultUiSprite;
             tBg.type = Image.Type.Sliced;
-            tBg.color = new Color(0.28f, 0.30f, 0.34f);
+            tBg.color = new Color(0.24f, 0.30f, 0.34f);
 
             var checkObj = CreateStretchObj("Checkmark", togObj.transform, 4f, 4f);
             var checkImg = checkObj.AddComponent<Image>();
@@ -981,14 +1148,39 @@ namespace EcoSwarm.EditorTools
             var rt = go.GetComponent<RectTransform>();
             rt.pivot = GetPivot(anchor);
             var img = go.AddComponent<Image>();
-            img.sprite = kit.AmberBtn;
+            img.sprite = kit.MuPillTeal ?? kit.CuteGoldPill ?? kit.AmberBtn;
             img.type = Image.Type.Sliced;
-            img.color = new Color(0.28f, 0.22f, 0.12f, 0.94f);
-            var coinImg = AddSpriteIcon(go.transform, "CoinIcon", kit.IconCoin, new Vector2(-size.x * 0.33f, 0f), new Vector2(size.y * 0.78f, size.y * 0.78f));
-            countText = CreateTmp(go.transform, "AmountText", "0", 30f, FontStyles.Bold, new Color(1f, 0.90f, 0.34f), kit.Font, new Vector2(22f, 0f), new Vector2(size.x * 0.62f, size.y * 0.82f));
+            img.color = Color.white;
+            var coinImg = AddSpriteIcon(go.transform, "CoinIcon", kit.MuCoinIcon ?? kit.IconCoin, new Vector2(-size.x * 0.33f, 0f), new Vector2(size.y * 0.78f, size.y * 0.78f));
+            countText = CreateTmp(go.transform, "AmountText", "0", 30f, FontStyles.Bold, Color.white, kit.Font, new Vector2(22f, 0f), new Vector2(size.x * 0.62f, size.y * 0.82f));
             counter = countText.gameObject.AddComponent<UIAnimatedCounter>();
             counter.SetIconToPunch(coinImg.rectTransform);
             return go;
+        }
+
+        private static GameObject CreateGemBadge(Transform parent, string name, SpriteKit kit, AnchorPreset anchor, Vector2 pos, Vector2 size, out TMP_Text countText)
+        {
+            var go = CreateAnchoredRect(name, parent, GetMinMax(anchor).min, GetMinMax(anchor).max, pos, size);
+            var rt = go.GetComponent<RectTransform>();
+            rt.pivot = GetPivot(anchor);
+            var img = go.AddComponent<Image>();
+            img.sprite = kit.MuPillTeal ?? kit.CuteCyanPill ?? kit.TealBtn;
+            img.type = Image.Type.Sliced;
+            img.color = Color.white;
+            AddSpriteIcon(go.transform, "GemIcon", kit.MuGemIcon ?? kit.CuteGem, new Vector2(-size.x * 0.32f, 0f), new Vector2(size.y * 0.72f, size.y * 0.72f));
+            countText = CreateTmp(go.transform, "GemText", "0", 30f, FontStyles.Bold, Color.white, kit.Font, new Vector2(20f, 0f), new Vector2(size.x * 0.58f, size.y * 0.82f));
+            return go;
+        }
+
+        private static void CreateSwarmKingdomLogoText(Transform parent, TMP_FontAsset font, float size, Vector2 pos)
+        {
+            var topWord = CreateTmp(parent, "LogoLine1", "SWARM", size, FontStyles.Bold, new Color(0.32f, 0.94f, 0.44f), font, pos + new Vector2(0f, size * 0.44f), new Vector2(560f, size * 1.25f));
+            topWord.outlineWidth = 0.28f;
+            topWord.outlineColor = new Color32(18, 42, 16, 255);
+
+            var botWord = CreateTmp(parent, "LogoLine2", "KINGDOM", size * 0.92f, FontStyles.Bold, new Color(0.74f, 0.42f, 1.00f), font, pos - new Vector2(0f, size * 0.44f), new Vector2(600f, size * 1.25f));
+            botWord.outlineWidth = 0.28f;
+            botWord.outlineColor = new Color32(34, 14, 58, 255);
         }
 
         private static Button CreateArtButton(string name, Transform parent, Sprite sprite, Vector2 pos, Vector2 size, AnchorPreset anchor, UISoundKind soundKind)
@@ -1136,6 +1328,171 @@ namespace EcoSwarm.EditorTools
         private static AudioClip LoadUiClip(string fileName)
         {
             return AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/UI/{fileName}");
+        }
+
+        private static void EnsureCuteMainMenuDiorama()
+        {
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.49f, 0.80f, 0.98f, 1f);
+            }
+            var sun = Object.FindFirstObjectByType<Light>();
+            if (sun != null)
+            {
+                sun.color = new Color(1f, 0.97f, 0.90f);
+                sun.intensity = 1.28f;
+            }
+            RenderSettings.ambientLight = new Color(0.78f, 0.88f, 0.98f);
+
+            var old = GameObject.Find("CuteMenuDiorama");
+            if (old != null) Object.DestroyImmediate(old);
+
+            var root = new GameObject("CuteMenuDiorama");
+            Material grassMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuGrass.mat", new Color(0.42f, 0.80f, 0.34f), 0.15f);
+            Material mintTreeMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuTreeMint.mat", new Color(0.28f, 0.76f, 0.42f), 0.15f);
+            Material trunkMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuTrunk.mat", new Color(0.60f, 0.40f, 0.24f), 0.1f);
+            Material stoneMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuTowerStone.mat", new Color(0.95f, 0.90f, 0.80f), 0.15f);
+            Material roofMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuTowerRoof.mat", new Color(0.94f, 0.46f, 0.32f), 0.2f);
+            Material hillMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuHill.mat", new Color(0.46f, 0.78f, 0.46f), 0.1f);
+            Material cloudMat = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard"));
+            cloudMat.color = new Color(0.99f, 0.99f, 1f, 1f);
+            if (cloudMat.HasProperty("_BaseColor")) cloudMat.SetColor("_BaseColor", new Color(0.99f, 0.99f, 1f, 1f));
+            AssetDatabase.DeleteAsset("Assets/Materials/MainMenu/MenuCloud.mat");
+            AssetDatabase.CreateAsset(cloudMat, "Assets/Materials/MainMenu/MenuCloud.mat");
+            Material pathMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuPath.mat", new Color(0.86f, 0.76f, 0.56f), 0.1f);
+            Material wallTrimMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuWallTrim.mat", new Color(0.64f, 0.42f, 0.24f), 0.1f);
+            Material factoryMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuFactory.mat", new Color(0.24f, 0.26f, 0.32f), 0.2f);
+            Material goldMat = LowPolyEnvFactory.EnsureLitMaterial("Assets/Materials/MainMenu/MenuGoldTrim.mat", new Color(0.96f, 0.80f, 0.24f), 0.3f);
+
+            Mesh crownMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Environments/Meshes/GreenValley/LP_Crown.asset");
+            Mesh coneMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Environments/Meshes/GreenValley/LP_Cone7.asset");
+            Mesh hillMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Environments/Meshes/GreenValley/LP_Mountain.asset");
+
+            // Lush meadow base below cannon preview
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ground.name = "MeadowBase";
+            ground.transform.SetParent(root.transform, false);
+            ground.transform.position = new Vector3(0f, -0.35f, 5.5f);
+            ground.transform.localScale = new Vector3(28f, 0.5f, 24f);
+            ground.GetComponent<Renderer>().sharedMaterial = grassMat;
+
+            var road = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            road.name = "CobblePath";
+            road.transform.SetParent(root.transform, false);
+            road.transform.position = new Vector3(0f, 0.16f, 4.5f);
+            road.transform.localScale = new Vector3(3.4f, 0.06f, 15f);
+            road.GetComponent<Renderer>().sharedMaterial = pathMat;
+
+            // Road stone/wood fences framing the lane (matches Menu UIs village road)
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var curb = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                curb.name = side < 0 ? "RoadCurbL" : "RoadCurbR";
+                curb.transform.SetParent(root.transform, false);
+                curb.transform.position = new Vector3(side * 1.85f, 0.26f, 4.8f);
+                curb.transform.localScale = new Vector3(0.24f, 0.24f, 14.5f);
+                curb.GetComponent<Renderer>().sharedMaterial = wallTrimMat;
+            }
+
+            // Distant Factory silhouette at road end (pushed gently into distance so cannon pops)
+            var fac = new GameObject("DistantFactory");
+            fac.transform.SetParent(root.transform, false);
+            fac.transform.position = new Vector3(0f, 0.18f, 13.5f);
+            var facBody = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            facBody.transform.SetParent(fac.transform, false);
+            facBody.transform.localPosition = new Vector3(0f, 0.72f, 0f);
+            facBody.transform.localScale = new Vector3(2.4f, 1.44f, 1.2f);
+            facBody.GetComponent<Renderer>().sharedMaterial = factoryMat;
+            for (int s = -1; s <= 1; s++)
+            {
+                var stk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                stk.transform.SetParent(fac.transform, false);
+                stk.transform.localPosition = new Vector3(s * 0.62f, 1.80f, 0f);
+                stk.transform.localScale = new Vector3(0.24f, 0.6f, 0.24f);
+                stk.GetComponent<Renderer>().sharedMaterial = factoryMat;
+                var rim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                rim.transform.SetParent(fac.transform, false);
+                rim.transform.localPosition = new Vector3(s * 0.62f, 2.38f, 0f);
+                rim.transform.localScale = new Vector3(0.30f, 0.07f, 0.30f);
+                rim.GetComponent<Renderer>().sharedMaterial = goldMat;
+            }
+
+            // Cute flanking cottages along both sides of the road
+            float[] towerXs = { -3.8f, 3.8f, -4.6f, 4.6f };
+            float[] towerZs = { 4.8f, 4.8f, 8.6f, 8.6f };
+            for (int i = 0; i < towerXs.Length; i++)
+            {
+                var tRoot = new GameObject($"CuteCottage_{i + 1}");
+                tRoot.transform.SetParent(root.transform, false);
+                tRoot.transform.position = new Vector3(towerXs[i], 0.15f, towerZs[i]);
+
+                var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                body.transform.SetParent(tRoot.transform, false);
+                body.transform.localPosition = new Vector3(0f, 0.95f, 0f);
+                body.transform.localScale = new Vector3(1.85f, 1.9f, 1.85f);
+                body.GetComponent<Renderer>().sharedMaterial = stoneMat;
+
+                var roof = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                roof.transform.SetParent(tRoot.transform, false);
+                if (coneMesh != null) roof.GetComponent<MeshFilter>().sharedMesh = coneMesh;
+                roof.transform.localPosition = new Vector3(0f, 2.35f, 0f);
+                roof.transform.localScale = new Vector3(2.45f, 1.55f, 2.45f);
+                roof.GetComponent<Renderer>().sharedMaterial = roofMat;
+            }
+
+            // Puffy trees framing sides
+            Vector3[] treePos =
+            {
+                new Vector3(-3.1f, 0.15f, 3.8f), new Vector3(3.1f, 0.15f, 4.1f),
+                new Vector3(-5.6f, 0.15f, 5.4f), new Vector3(5.6f, 0.15f, 5.5f),
+                new Vector3(-2.6f, 0.15f, 8.8f), new Vector3(2.6f, 0.15f, 9.0f)
+            };
+            for (int i = 0; i < treePos.Length; i++)
+            {
+                var tree = new GameObject($"CuteTree_{i + 1}");
+                tree.transform.SetParent(root.transform, false);
+                tree.transform.position = treePos[i];
+
+                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                trunk.transform.SetParent(tree.transform, false);
+                trunk.transform.localPosition = new Vector3(0f, 0.65f, 0f);
+                trunk.transform.localScale = new Vector3(0.32f, 0.65f, 0.32f);
+                trunk.GetComponent<Renderer>().sharedMaterial = trunkMat;
+
+                var foliage = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                foliage.transform.SetParent(tree.transform, false);
+                if (crownMesh != null) foliage.GetComponent<MeshFilter>().sharedMesh = crownMesh;
+                foliage.transform.localPosition = new Vector3(0f, 1.65f, 0f);
+                foliage.transform.localScale = new Vector3(1.55f, 1.45f, 1.55f);
+                foliage.GetComponent<Renderer>().sharedMaterial = mintTreeMat;
+            }
+
+            // Soft rolling pastel hills & low-poly sky clouds
+            Vector3[] hillPos = { new Vector3(-7.5f, 0.1f, 13.5f), new Vector3(0f, 0.1f, 15.2f), new Vector3(7.5f, 0.1f, 13.5f) };
+            for (int i = 0; i < hillPos.Length; i++)
+            {
+                var hill = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                hill.name = $"SoftHill_{i + 1}";
+                hill.transform.SetParent(root.transform, false);
+                if (hillMesh != null) hill.GetComponent<MeshFilter>().sharedMesh = hillMesh;
+                hill.transform.position = hillPos[i];
+                hill.transform.localScale = new Vector3(6.5f, 3.8f, 4.5f);
+                hill.GetComponent<Renderer>().sharedMaterial = hillMat;
+            }
+
+            Vector3[] cloudPos = { new Vector3(-4.5f, 6.2f, 13.5f), new Vector3(4.3f, 6.6f, 14.5f), new Vector3(0.1f, 7.2f, 16.5f) };
+            for (int i = 0; i < cloudPos.Length; i++)
+            {
+                var cloud = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                cloud.name = $"SkyCloud_{i + 1}";
+                cloud.transform.SetParent(root.transform, false);
+                if (crownMesh != null) cloud.GetComponent<MeshFilter>().sharedMesh = crownMesh;
+                cloud.transform.position = cloudPos[i];
+                cloud.transform.localScale = new Vector3(2.8f, 1.15f, 1.4f);
+                cloud.GetComponent<Renderer>().sharedMaterial = cloudMat;
+            }
         }
 
         private static void EnsureMainMenuAmbientParticles(SpriteKit kit)

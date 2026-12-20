@@ -84,7 +84,7 @@ namespace EcoSwarm
             var canvasGo = new GameObject("GuardianHandCanvas");
             _canvas = canvasGo.AddComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _canvas.sortingOrder = 15;
+            _canvas.sortingOrder = 4;
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080f, 1920f);
@@ -131,12 +131,12 @@ namespace EcoSwarm
             slot.root = root;
 
             // Selection ring (shows when this type is active)
-            var ringImg = MakeImage("Ring", root, circle, new Color(1f, 0.92f, 0.35f, 0f), new Vector2(172f, 172f));
+            var ringImg = MakeImage("Ring", root, circle, new Color(1f, 0.92f, 0.35f, 0f), new Vector2(174f, 174f));
             slot.ring = ringImg;
 
-            var bg = MakeImage("Back", root, circle, new Color(0.08f, 0.1f, 0.12f, 0.85f), new Vector2(150f, 150f));
+            var bg = MakeImage("Back", root, circle, new Color(0.98f, 0.96f, 0.90f, 0.96f), new Vector2(154f, 154f));
 
-            var fill = MakeImage("Charge", root, circle, color, new Vector2(150f, 150f));
+            var fill = MakeImage("Charge", root, circle, color, new Vector2(142f, 142f));
             fill.type = Image.Type.Filled;
             fill.fillMethod = Image.FillMethod.Radial360;
             fill.fillOrigin = (int)Image.Origin360.Top;

@@ -151,8 +151,265 @@ namespace EcoSwarm.EditorTools
                 new Vector4(20, 14, 20, 14));
             GenerateRadialGlow("UI_Glow_Radial.png", 256);
 
+            // 8. Cute Pastel-Arcade Kit matching the cute 3D game levels
+            GenerateCuteArcadeKit();
+
+            // 9. High-res beveled & illustrated assets extracted from Assets/Menu Uis/
+            ExtractMenuUisAssets();
+
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            return "OK: Extracted all polished UI sprites and beveled panel kits into Assets/UI/Sprites/";
+            return "OK: Extracted all polished UI sprites and Menu Uis assets into Assets/UI/Sprites/";
+        }
+
+        private static void GenerateCuteArcadeKit()
+        {
+            // Chunky warm-cream card with glossy sky-blue outline (matches cute game style)
+            GenerateBeveledRoundedPanel("UI_Panel_CuteCream.png", 160, 160, 32f, 6f,
+                new Color(1.00f, 0.99f, 0.95f, 1.00f),
+                new Color(0.95f, 0.91f, 0.82f, 1.00f),
+                new Color(0.22f, 0.64f, 1.00f, 1.00f),
+                new Vector4(40, 40, 40, 40));
+
+            // Light soft-white item card with pastel blue trim
+            GenerateBeveledRoundedPanel("UI_Card_CuteWhite.png", 128, 128, 24f, 4f,
+                new Color(1.00f, 1.00f, 1.00f, 1.00f),
+                new Color(0.91f, 0.96f, 1.00f, 1.00f),
+                new Color(0.55f, 0.80f, 1.00f, 1.00f),
+                new Vector4(30, 30, 30, 30));
+
+            // Glossy colorful ribbon banners
+            GenerateBeveledRoundedPanel("UI_Banner_CuteBlue.png", 160, 72, 24f, 4f,
+                new Color(0.28f, 0.72f, 1.00f, 1.00f),
+                new Color(0.10f, 0.48f, 0.92f, 1.00f),
+                new Color(0.08f, 0.24f, 0.48f, 1.00f),
+                new Vector4(30, 26, 30, 26));
+            GenerateBeveledRoundedPanel("UI_Banner_CuteGold.png", 160, 72, 24f, 4f,
+                new Color(1.00f, 0.84f, 0.24f, 1.00f),
+                new Color(0.96f, 0.58f, 0.08f, 1.00f),
+                new Color(0.45f, 0.22f, 0.04f, 1.00f),
+                new Vector4(30, 26, 30, 26));
+            GenerateBeveledRoundedPanel("UI_Banner_CuteCoral.png", 160, 72, 24f, 4f,
+                new Color(1.00f, 0.48f, 0.54f, 1.00f),
+                new Color(0.88f, 0.24f, 0.34f, 1.00f),
+                new Color(0.42f, 0.08f, 0.16f, 1.00f),
+                new Vector4(30, 26, 30, 26));
+            GenerateBeveledRoundedPanel("UI_Banner_CuteGreen.png", 160, 72, 24f, 4f,
+                new Color(0.36f, 0.88f, 0.42f, 1.00f),
+                new Color(0.16f, 0.68f, 0.24f, 1.00f),
+                new Color(0.08f, 0.34f, 0.12f, 1.00f),
+                new Vector4(30, 26, 30, 26));
+
+            // Glossy HUD gold & cyan pills matching game reference HUD
+            GenerateBeveledRoundedPanel("UI_Pill_CuteGold.png", 160, 64, 28f, 4f,
+                new Color(1.00f, 0.86f, 0.20f, 1.00f),
+                new Color(0.96f, 0.66f, 0.06f, 1.00f),
+                new Color(0.14f, 0.18f, 0.28f, 1.00f),
+                new Vector4(32, 20, 32, 20));
+            GenerateBeveledRoundedPanel("UI_Pill_CuteCyan.png", 160, 64, 28f, 4f,
+                new Color(0.28f, 0.84f, 1.00f, 1.00f),
+                new Color(0.08f, 0.58f, 0.94f, 1.00f),
+                new Color(0.14f, 0.18f, 0.28f, 1.00f),
+                new Vector4(32, 20, 32, 20));
+
+            // Cute illustrated arcade icons
+            GenerateCuteGemIcon("UI_Icon_CuteGem.png", 128);
+            GenerateCuteGiftBoxIcon("UI_Icon_GiftBox.png", 160);
+            GenerateCuteCrownIcon("UI_Icon_CuteCrown.png", 160, withBandage: false);
+            GenerateCuteCrownIcon("UI_Icon_CuteBandageCrown.png", 160, withBandage: true);
+            GenerateCuteUpgradeBadge("UI_Icon_CuteRate.png", 128, new Color(0.24f, 0.72f, 1.00f), 0);
+            GenerateCuteUpgradeBadge("UI_Icon_CutePower.png", 128, new Color(1.00f, 0.48f, 0.24f), 1);
+            GenerateCuteUpgradeBadge("UI_Icon_CuteRestore.png", 128, new Color(0.28f, 0.84f, 0.44f), 2);
+            GenerateCuteUpgradeBadge("UI_Icon_CuteDefense.png", 128, new Color(0.62f, 0.46f, 0.98f), 3);
+        }
+
+        private static void PaintSdf(Color32[] px, int w, int h, System.Func<int, int, Color> shader)
+        {
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    Color c = shader(x, y);
+                    if (c.a > 0.002f)
+                    {
+                        Color dst = px[y * w + x];
+                        float outA = c.a + dst.a * (1f - c.a);
+                        if (outA > 0.001f)
+                        {
+                            Color blended = (c * c.a + dst * dst.a * (1f - c.a)) / outA;
+                            blended.a = outA;
+                            px[y * w + x] = blended;
+                        }
+                    }
+                }
+            }
+        }
+
+        private static float SdfBox(Vector2 p, Vector2 b, float r)
+        {
+            Vector2 q = new Vector2(Mathf.Abs(p.x), Mathf.Abs(p.y)) - b + new Vector2(r, r);
+            return new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f)).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - r;
+        }
+
+        private static float SdfSegment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 pa = p - a, ba = b - a;
+            float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(0.0001f, Vector2.Dot(ba, ba)));
+            return (pa - ba * h).magnitude;
+        }
+
+        private static void GenerateCuteGemIcon(string fileName, int s)
+        {
+            var px = new Color32[s * s];
+            float half = s * 0.5f;
+            PaintSdf(px, s, s, (x, y) =>
+            {
+                Vector2 p = new Vector2(x + 0.5f - half, y + 0.5f - half) / (s * 0.38f);
+                // Rounded hexagonal/diamond gem silhouette
+                float d = Mathf.Max(Mathf.Abs(p.x) * 0.92f + Mathf.Abs(p.y) * 0.36f - 1.0f, Mathf.Abs(p.y) - 0.96f);
+                d = Mathf.Max(d, SdfBox(p, new Vector2(0.95f, 0.92f), 0.28f));
+                float pixelD = d * (s * 0.38f);
+                if (pixelD > 1.5f) return Color.clear;
+                Color outline = new Color(0.08f, 0.22f, 0.44f, 1f);
+                Color body = p.y > 0.15f
+                    ? new Color(0.55f, 0.94f, 1.00f, 1f)
+                    : (p.x < 0f ? new Color(0.18f, 0.72f, 0.98f, 1f) : new Color(0.10f, 0.52f, 0.88f, 1f));
+                // Inner bevel highlight facet
+                if (Mathf.Abs(p.x) < 0.45f && Mathf.Abs(p.y) < 0.50f)
+                    body = Color.Lerp(body, Color.white, p.y > 0f ? 0.38f : 0.12f);
+                Color col = pixelD > -4.5f ? outline : body;
+                col.a *= Mathf.Clamp01(1.2f - pixelD);
+                return col;
+            });
+            SaveSpritePng($"{SpriteOutDir}/{fileName}", px, s, s, null);
+        }
+
+        private static void GenerateCuteGiftBoxIcon(string fileName, int s)
+        {
+            var px = new Color32[s * s];
+            float half = s * 0.5f;
+            PaintSdf(px, s, s, (x, y) =>
+            {
+                Vector2 p = new Vector2(x + 0.5f - half, y + 0.5f - half);
+                // Gift base box (lower), lid (upper), ribbon bow (top)
+                float dBox = SdfBox(p - new Vector2(0f, -14f), new Vector2(46f, 36f), 10f);
+                float dLid = SdfBox(p - new Vector2(0f, 22f), new Vector2(52f, 14f), 8f);
+                float dBowL = (new Vector2((p.x + 16f) * 0.85f, (p.y - 44f) * 1.2f)).magnitude - 15f;
+                float dBowR = (new Vector2((p.x - 16f) * 0.85f, (p.y - 44f) * 1.2f)).magnitude - 15f;
+                float dKnot = p.y > 26f ? (p - new Vector2(0f, 39f)).magnitude - 10f : 99f;
+                float dAll = Mathf.Min(Mathf.Min(dBox, dLid), Mathf.Min(Mathf.Min(dBowL, dBowR), dKnot));
+                if (dAll > 1.5f) return Color.clear;
+
+                Color outline = new Color(0.24f, 0.10f, 0.22f, 1f);
+                bool inBow = Mathf.Min(Mathf.Min(dBowL, dBowR), dKnot) < 0f;
+                bool inRibbon = Mathf.Abs(p.x) < 10f && p.y < 36f && p.y > -50f;
+                Color coral = new Color(1.00f, 0.36f, 0.48f);
+                Color coralShade = new Color(0.86f, 0.20f, 0.36f);
+                Color gold = new Color(1.00f, 0.84f, 0.20f);
+                Color goldShade = new Color(0.95f, 0.62f, 0.08f);
+
+                Color body = (inBow || inRibbon)
+                    ? (p.y > 20f ? gold : goldShade)
+                    : (dLid < 0f ? Color.Lerp(coral, Color.white, 0.14f) : (p.y < -28f ? coralShade : coral));
+                if (dLid < 0f && p.y > 27f && !inRibbon) body = Color.Lerp(body, Color.white, 0.28f);
+                if (dLid >= 0f && dBox < 0f && p.y > 2f && p.y < 9f) body = Color.Lerp(body, Color.black, 0.22f);
+
+                Color col = dAll > -4.2f ? outline : body;
+                col.a *= Mathf.Clamp01(1.2f - dAll);
+                return col;
+            });
+            SaveSpritePng($"{SpriteOutDir}/{fileName}", px, s, s, null);
+        }
+
+        private static void GenerateCuteCrownIcon(string fileName, int s, bool withBandage)
+        {
+            var px = new Color32[s * s];
+            float half = s * 0.5f;
+            PaintSdf(px, s, s, (x, y) =>
+            {
+                Vector2 raw = new Vector2(x + 0.5f - half, y + 0.5f - half);
+                float ang = withBandage ? 0.18f : 0f;
+                float cs = Mathf.Cos(ang), sn = Mathf.Sin(ang);
+                Vector2 p = new Vector2(raw.x * cs - raw.y * sn, raw.x * sn + raw.y * cs);
+
+                float dBand = SdfBox(p - new Vector2(0f, -24f), new Vector2(46f, 15f), 8f);
+                // 3 Rounded crown peaks
+                float dMid = SdfSegment(p, new Vector2(0f, -14f), new Vector2(0f, 34f)) - 13f;
+                float dL = SdfSegment(p, new Vector2(-28f, -14f), new Vector2(-42f, 24f)) - 11f;
+                float dR = SdfSegment(p, new Vector2(28f, -14f), new Vector2(42f, 24f)) - 11f;
+                float dFill = SdfBox(p - new Vector2(0f, -2f), new Vector2(34f, 16f), 6f);
+                float dBalls = Mathf.Min((p - new Vector2(0f, 38f)).magnitude - 8f,
+                    Mathf.Min((p - new Vector2(-44f, 28f)).magnitude - 7f, (p - new Vector2(44f, 28f)).magnitude - 7f));
+                float dCrown = Mathf.Min(Mathf.Min(dBand, dFill), Mathf.Min(dBalls, Mathf.Min(dMid, Mathf.Min(dL, dR))));
+                if (dCrown > 1.5f) return Color.clear;
+
+                Color outline = new Color(0.32f, 0.16f, 0.04f);
+                Color goldTop = new Color(1.00f, 0.88f, 0.24f);
+                Color goldBot = new Color(0.95f, 0.62f, 0.08f);
+                Color body = p.y > -8f ? goldTop : goldBot;
+
+                // Center gem
+                if ((p - new Vector2(0f, -22f)).magnitude < 9f)
+                    body = withBandage ? new Color(0.55f, 0.72f, 0.96f) : new Color(0.98f, 0.24f, 0.42f);
+
+                if (withBandage)
+                {
+                    float dPatch = SdfBox(p - new Vector2(18f, 6f), new Vector2(22f, 9f), 4f);
+                    if (dPatch < 0f)
+                        body = dPatch > -2.2f ? new Color(0.55f, 0.34f, 0.36f) : new Color(1.00f, 0.86f, 0.86f);
+                }
+
+                Color col = dCrown > -4.0f ? outline : body;
+                col.a *= Mathf.Clamp01(1.2f - dCrown);
+                return col;
+            });
+            SaveSpritePng($"{SpriteOutDir}/{fileName}", px, s, s, null);
+        }
+
+        private static void GenerateCuteUpgradeBadge(string fileName, int s, Color accent, int kind)
+        {
+            var px = new Color32[s * s];
+            float half = s * 0.5f;
+            PaintSdf(px, s, s, (x, y) =>
+            {
+                Vector2 p = new Vector2(x + 0.5f - half, y + 0.5f - half);
+                float dCirc = p.magnitude - (s * 0.43f);
+                if (dCirc > 1.5f) return Color.clear;
+
+                Color outline = new Color(0.14f, 0.20f, 0.34f);
+                Color bg = p.y > 0f ? Color.Lerp(accent, Color.white, 0.22f) : accent;
+
+                float dSym = 99f;
+                if (kind == 0) // Fire Rate: Lightning Bolt / Double Chevrons
+                {
+                    dSym = Mathf.Min(
+                        SdfSegment(p, new Vector2(10f, 24f), new Vector2(-10f, 2f)) - 6f,
+                        Mathf.Min(
+                            SdfSegment(p, new Vector2(-10f, 2f), new Vector2(10f, 2f)) - 5f,
+                            SdfSegment(p, new Vector2(10f, 2f), new Vector2(-10f, -24f)) - 6f));
+                }
+                else if (kind == 1) // Power: Bold Star/Burst
+                {
+                    float r = p.magnitude;
+                    float a = Mathf.Atan2(p.y, p.x);
+                    dSym = r - (18f + 9f * Mathf.Cos(a * 5f - Mathf.PI * 0.5f));
+                }
+                else if (kind == 2) // Restore: Cute Leaf Sprout
+                {
+                    float dLeafL = (new Vector2((p.x + 12f) * 0.85f - p.y * 0.35f, (p.y - 4f) * 1.15f)).magnitude - 13f;
+                    float dLeafR = (new Vector2((p.x - 12f) * 0.85f + p.y * 0.35f, (p.y - 4f) * 1.15f)).magnitude - 13f;
+                    float dStem = SdfSegment(p, new Vector2(0f, -24f), new Vector2(0f, 8f)) - 4f;
+                    dSym = Mathf.Min(dStem, Mathf.Min(dLeafL, dLeafR));
+                }
+                else // Defense: Cute Shield
+                {
+                    dSym = Mathf.Max(SdfBox(p, new Vector2(20f, 24f), 8f), (p.y < -4f ? Mathf.Abs(p.x) * 1.2f - (p.y + 30f) : -10f));
+                }
+
+                Color col = dCirc > -4.0f ? outline : (dSym < 0f ? Color.white : (dSym < 3.0f ? Color.Lerp(bg, outline, 0.55f) : bg));
+                col.a *= Mathf.Clamp01(1.2f - dCirc);
+                return col;
+            });
+            SaveSpritePng($"{SpriteOutDir}/{fileName}", px, s, s, null);
         }
 
         private static void GenerateBeveledRoundedPanel(
@@ -715,6 +972,392 @@ namespace EcoSwarm.EditorTools
                 if (border.HasValue) ti.spriteBorder = border.Value;
                 ti.SaveAndReimport();
             }
+        }
+
+        private static void ExtractMenuUisAssets()
+        {
+            const string dir = "Assets/Menu Uis";
+            string p1 = $"{dir}/Menu UIs (1).jpeg";
+            string p2 = $"{dir}/Menu UIs (2).jpeg";
+            string p4 = $"{dir}/Menu UIs (4).jpeg";
+            string p5 = $"{dir}/Menu UIs (5).jpeg";
+
+            Texture2D LoadSheet(string path)
+            {
+                if (!File.Exists(path)) return null;
+                var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                if (!ImageConversion.LoadImage(tex, File.ReadAllBytes(path)))
+                {
+                    Object.DestroyImmediate(tex);
+                    return null;
+                }
+                return tex;
+            }
+
+            void SaveChamferedBlank(
+                Texture2D tex, string outName, int topX, int topY, int w, int h, int chamferPx,
+                int? blankX0, int? blankX1, int? blankY0, int? blankY1, bool sampleRowMode, int samplePos, Vector4 border)
+            {
+                if (tex == null) return;
+                int sw = tex.width, sh = tex.height;
+                Color32[] src = tex.GetPixels32();
+                int cw = Mathf.Min(sw - topX, w);
+                int ch = Mathf.Min(sh - topY, h);
+                int unityY0 = sh - (topY + ch);
+                Color32[] px = CopyRegion(src, sw, topX, unityY0, cw, ch);
+
+                for (int y = 0; y < ch; y++)
+                {
+                    for (int x = 0; x < cw; x++)
+                    {
+                        int dxEdge = Mathf.Min(x, cw - 1 - x);
+                        int dyEdge = Mathf.Min(y, ch - 1 - y);
+                        if (dxEdge + dyEdge < chamferPx)
+                        {
+                            px[y * cw + x] = new Color32(0, 0, 0, 0);
+                        }
+                    }
+                }
+
+                int scanDepth = Mathf.Max(6, chamferPx / 2);
+                for (int y = 0; y < ch; y++)
+                {
+                    for (int x = 0; x < cw; x++)
+                    {
+                        Color32 c = px[y * cw + x];
+                        if (c.a == 0) continue;
+                        if (c.r + c.g + c.b < 245) break;
+                        if (x < scanDepth) px[y * cw + x] = new Color32(0, 0, 0, 0);
+                        else break;
+                    }
+                    for (int x = cw - 1; x >= 0; x--)
+                    {
+                        Color32 c = px[y * cw + x];
+                        if (c.a == 0) continue;
+                        if (c.r + c.g + c.b < 245) break;
+                        if (cw - 1 - x < scanDepth) px[y * cw + x] = new Color32(0, 0, 0, 0);
+                        else break;
+                    }
+                }
+
+                if (blankX0.HasValue && blankX1.HasValue && blankY0.HasValue && blankY1.HasValue)
+                {
+                    int bx0 = Mathf.Clamp(blankX0.Value, 0, cw - 1);
+                    int bx1 = Mathf.Clamp(blankX1.Value, bx0, cw - 1);
+                    int by0 = Mathf.Clamp(blankY0.Value, 0, ch - 1);
+                    int by1 = Mathf.Clamp(blankY1.Value, by0, ch - 1);
+                    int sp = Mathf.Clamp(samplePos, 0, sampleRowMode ? ch - 1 : cw - 1);
+
+                    for (int y = by0; y <= by1; y++)
+                    {
+                        for (int x = bx0; x <= bx1; x++)
+                        {
+                            px[y * cw + x] = sampleRowMode ? px[sp * cw + x] : px[y * cw + sp];
+                        }
+                    }
+                }
+
+                SaveSpritePng($"{SpriteOutDir}/{outName}", px, cw, ch, border);
+            }
+
+            void ExtractCleanIcon(Texture2D tex, string outName, int topX, int topY, int w, int h, int tol = 46, bool ellipseTrim = false)
+            {
+                if (tex == null) return;
+                int sw = tex.width, sh = tex.height;
+                int cw = Mathf.Min(sw - topX, w);
+                int ch = Mathf.Min(sh - topY, h);
+                int unityY0 = sh - (topY + ch);
+                Color32[] px = CopyRegion(tex.GetPixels32(), sw, topX, unityY0, cw, ch);
+                FloodRemoveBackground(px, cw, ch, tol);
+                if (ellipseTrim)
+                {
+                    float rx = cw * 0.49f, ry = ch * 0.49f;
+                    for (int y = 0; y < ch; y++)
+                    {
+                        for (int x = 0; x < cw; x++)
+                        {
+                            float nx = (x - cw * 0.5f) / rx;
+                            float ny = (y - ch * 0.5f) / ry;
+                            if (nx * nx + ny * ny > 1.0f) px[y * cw + x] = new Color32(0, 0, 0, 0);
+                        }
+                    }
+                }
+                SaveSpritePng($"{SpriteOutDir}/{outName}", px, cw, ch, null);
+            }
+
+            void ExtractShopIllustration(Texture2D tex, string outName, int topX, int topY, int w, int h, float alphaFadeRadius = 0.80f)
+            {
+                if (tex == null) return;
+                int sw = tex.width, sh = tex.height;
+                int cw = Mathf.Min(sw - topX, w);
+                int ch = Mathf.Min(sh - topY, h);
+                int unityY0 = sh - (topY + ch);
+                Color32[] px = CopyRegion(tex.GetPixels32(), sw, topX, unityY0, cw, ch);
+                FloodRemoveBackground(px, cw, ch, 66);
+
+                // Smoothly fade outer dark-teal vignette pixels cleanly into transparency
+                float rx = cw * 0.5f, ry = ch * 0.5f;
+                for (int y = 0; y < ch; y++)
+                {
+                    for (int x = 0; x < cw; x++)
+                    {
+                        int idx = y * cw + x;
+                        Color32 c = px[idx];
+                        if (c.a == 0) continue;
+
+                        float nx = (x - rx) / rx;
+                        float ny = (y - ry) / ry;
+                        float rNorm = Mathf.Sqrt(nx * nx + ny * ny);
+                        bool isTealGlow = c.g > c.r + 8 && c.b > c.r + 4 && c.r < 72 && c.g < 120;
+                        if (isTealGlow)
+                        {
+                            float radialFade = 1f - Mathf.SmoothStep(alphaFadeRadius * 0.72f, alphaFadeRadius, rNorm);
+                            px[idx] = new Color32(c.r, c.g, c.b, (byte)(c.a * radialFade));
+                        }
+                    }
+                }
+                SaveSpritePng($"{SpriteOutDir}/{outName}", px, cw, ch, null);
+            }
+
+            void ExtractWarmBackdropIllus(Texture2D tex, string outName, int topX, int topY, int w, int h, int tol = 32)
+            {
+                if (tex == null) return;
+                int sw = tex.width, sh = tex.height;
+                int cw = Mathf.Min(sw - topX, w);
+                int ch = Mathf.Min(sh - topY, h);
+                int unityY0 = sh - (topY + ch);
+                Color32[] px = CopyRegion(tex.GetPixels32(), sw, topX, unityY0, cw, ch);
+                FloodRemoveBackground(px, cw, ch, tol);
+
+                // Smooth wide feather so chest sits softly without any harsh edge seam
+                float rx = cw * 0.5f, ry = ch * 0.5f;
+                for (int y = 0; y < ch; y++)
+                {
+                    for (int x = 0; x < cw; x++)
+                    {
+                        int idx = y * cw + x;
+                        Color32 c = px[idx];
+                        if (c.a == 0) continue;
+                        float nx = (x - rx) / rx;
+                        float ny = (y - ry) / ry;
+                        float rNorm = Mathf.Sqrt(nx * nx + ny * ny);
+                        if (rNorm > 0.68f)
+                        {
+                            float fade = 1f - Mathf.SmoothStep(0.68f, 0.96f, rNorm);
+                            px[idx] = new Color32(c.r, c.g, c.b, (byte)(c.a * fade));
+                        }
+                    }
+                }
+                SaveSpritePng($"{SpriteOutDir}/{outName}", px, cw, ch, null);
+            }
+
+            // --- Sheet 4: Main Menu Elements ---
+            var t4 = LoadSheet(p4);
+            if (t4 != null)
+            {
+                SaveChamferedBlank(t4, "MU_Btn_PlayGreen.png", 408, 1425, 696, 256, 36,
+                    92, 604, 44, 212, false, 70, new Vector4(104, 56, 104, 56));
+                SaveChamferedBlank(t4, "MU_Btn_TealGold.png", 222, 1812, 490, 180, 32,
+                    36, 448, 34, 146, false, 452, new Vector4(72, 44, 72, 44));
+                // Extract coral-rivet bar cleanly with zero outer red sliver lines
+                SaveChamferedBlank(t4, "MU_Bar_TealGoldRivets.png", 386, 2362, 740, 174, 34,
+                    132, 608, 34, 140, false, 120, new Vector4(136, 44, 136, 44));
+                SaveChamferedBlank(t4, "MU_Pill_TealGold.png", 494, 60, 370, 116, 26,
+                    36, 334, 22, 94, false, 315, new Vector4(48, 30, 48, 30));
+                SaveChamferedBlank(t4, "MU_Btn_SettingsOct.png", 1326, 50, 134, 138, 34,
+                    null, null, null, null, false, 0, Vector4.zero);
+                ExtractCleanIcon(t4, "MU_Icon_Coin.png", 56, 62, 98, 98, tol: 44, ellipseTrim: true);
+                ExtractCleanIcon(t4, "MU_Icon_Gem.png", 500, 62, 96, 98, tol: 42);
+                ExtractCleanIcon(t4, "MU_Icon_Castle.png", 268, 1844, 108, 104, tol: 62);
+                ExtractCleanIcon(t4, "MU_Icon_Cart.png", 848, 1844, 114, 104, tol: 62);
+                Object.DestroyImmediate(t4);
+            }
+
+            // --- Sheet 2: Levels Map Elements ---
+            var t2 = LoadSheet(p2);
+            if (t2 != null)
+            {
+                SaveChamferedBlank(t2, "MU_Btn_BackOct.png", 62, 64, 158, 156, 34,
+                    null, null, null, null, false, 0, Vector4.zero);
+                ExtractCleanIcon(t2, "MU_Icon_CheckGreen.png", 904, 2472, 68, 66, tol: 72);
+                ExtractCleanIcon(t2, "MU_Icon_Lock.png", 772, 896, 52, 64, tol: 72);
+                Object.DestroyImmediate(t2);
+            }
+
+            // --- Sheet 1: Shop Frame, Mint Cards, Bottom Nav & 4 Illustrations ---
+            var t1 = LoadSheet(p1);
+            if (t1 != null)
+            {
+                // Clean Shop Frame starting below top trees/tab keeping all 4 coral corners
+                int fw = 1300, fh = 1558;
+                Color32[] fPx = CopyRegion(t1.GetPixels32(), t1.width, 106, t1.height - (760 + fh), fw, fh);
+                for (int y = 0; y < fh; y++)
+                    for (int x = 0; x < fw; x++)
+                        if (Mathf.Min(x, fw - 1 - x) + Mathf.Min(y, fh - 1 - y) < 20)
+                            fPx[y * fw + x] = new Color32(0, 0, 0, 0);
+                for (int y = fh - 48; y < fh; y++)
+                    for (int x = 220; x < fw - 220; x++)
+                        fPx[y * fw + x] = fPx[y * fw + 160];
+                Color32 solidTeal = new Color32(22, 66, 69, 255);
+                for (int y = 86; y < fh - 86; y++)
+                    for (int x = 88; x < fw - 88; x++)
+                        fPx[y * fw + x] = solidTeal;
+                SaveSpritePng($"{SpriteOutDir}/MU_Panel_ShopTealFrame.png", fPx, fw, fh, new Vector4(130, 130, 130, 130));
+
+                int cardW = 546, cardH = 628;
+                Color32[] cPx = CopyRegion(t1.GetPixels32(), t1.width, 180, t1.height - (858 + cardH), cardW, cardH);
+                for (int y = 0; y < cardH; y++)
+                {
+                    for (int x = 0; x < cardW; x++)
+                    {
+                        if (Mathf.Min(x, cardW - 1 - x) + Mathf.Min(y, cardH - 1 - y) < 16)
+                            cPx[y * cardW + x] = new Color32(0, 0, 0, 0);
+                    }
+                }
+                for (int y = 145; y < 575; y++)
+                    for (int x = 44; x < cardW - 44; x++)
+                        cPx[y * cardW + x] = cPx[y * cardW + 50];
+                for (int y = 32; y < 106; y++)
+                    for (int x = 94; x < cardW - 94; x++)
+                        cPx[y * cardW + x] = cPx[y * cardW + 86];
+                SaveSpritePng($"{SpriteOutDir}/MU_Card_ShopMintSlot.png", cPx, cardW, cardH, new Vector4(104, 126, 104, 72));
+
+                SaveChamferedBlank(t1, "MU_Tab_ActiveTeal.png", 2, 2432, 374, 254, 12,
+                    28, 346, 18, 224, false, 20, new Vector4(44, 44, 44, 44));
+                SaveChamferedBlank(t1, "MU_Tab_InactiveTeal.png", 378, 2432, 374, 254, 12,
+                    28, 346, 18, 224, false, 20, new Vector4(44, 44, 44, 44));
+
+                ExtractShopIllustration(t1, "MU_Illus_CoinsTray.png", 232, 910, 440, 384, 0.88f);
+                ExtractShopIllustration(t1, "MU_Illus_GemCluster.png", 838, 910, 440, 384, 0.88f);
+                ExtractShopIllustration(t1, "MU_Illus_ChestGems.png", 232, 1592, 440, 380, 0.88f);
+                ExtractShopIllustration(t1, "MU_Illus_SludgeShield.png", 838, 1592, 440, 380, 0.88f);
+                ExtractCleanIcon(t1, "MU_Icon_TabRewards.png", 876, 2470, 120, 106, tol: 42);
+                ExtractCleanIcon(t1, "MU_Icon_TabUpgrades.png", 1254, 2470, 120, 106, tol: 42);
+                Object.DestroyImmediate(t1);
+            }
+
+            // --- Sheet 5: Daily Rewards Container, Day Cards & Treasure Chests ---
+            var t5 = LoadSheet(p5);
+            if (t5 != null)
+            {
+                int gw = 1358, gh = 898;
+                Color32[] gPx = CopyRegion(t5.GetPixels32(), t5.width, 60, t5.height - (1436 + gh), gw, gh);
+                for (int y = 0; y < gh; y++)
+                    for (int x = 0; x < gw; x++)
+                        if (Mathf.Min(x, gw - 1 - x) + Mathf.Min(y, gh - 1 - y) < 28)
+                            gPx[y * gw + x] = new Color32(0, 0, 0, 0);
+                // Solid teal interior clearing every DAY tab header completely out of 9-slice border zone!
+                Color32 gridTeal = new Color32(22, 66, 69, 255);
+                for (int y = 58; y < gh - 58; y++)
+                    for (int x = 58; x < gw - 58; x++)
+                        gPx[y * gw + x] = gridTeal;
+                SaveSpritePng($"{SpriteOutDir}/MU_Panel_DailyGoldFrame.png", gPx, gw, gh, new Vector4(74, 74, 74, 74));
+
+                // Day 1 Cream Card starting right at top dark-teal banner border
+                int dw = 290, dh = 376;
+                Color32[] dPx = CopyRegion(t5.GetPixels32(), t5.width, 129, t5.height - (1492 + dh), dw, dh);
+                for (int y = 0; y < dh; y++)
+                    for (int x = 0; x < dw; x++)
+                        if (Mathf.Min(x, dw - 1 - x) + Mathf.Min(y, dh - 1 - y) < 14)
+                            dPx[y * dw + x] = new Color32(0, 0, 0, 0);
+                for (int y = 316; y < 358; y++)
+                    for (int x = 70; x < dw - 70; x++)
+                        dPx[y * dw + x] = dPx[y * dw + 64];
+                Color32 dayCream = new Color32(239, 224, 198, 255);
+                for (int y = 26; y < 306; y++)
+                    for (int x = 32; x < dw - 32; x++)
+                        dPx[y * dw + x] = dayCream;
+                SaveSpritePng($"{SpriteOutDir}/MU_Card_DayCream.png", dPx, dw, dh, new Vector4(44, 48, 44, 88));
+
+                int d7w = 324, d7h = 414;
+                Color32[] d7Px = CopyRegion(t5.GetPixels32(), t5.width, 934, t5.height - (1896 + d7h), d7w, d7h);
+                for (int y = 0; y < d7h; y++)
+                    for (int x = 0; x < d7w; x++)
+                        if (Mathf.Min(x, d7w - 1 - x) + Mathf.Min(y, d7h - 1 - y) < 16)
+                            d7Px[y * d7w + x] = new Color32(0, 0, 0, 0);
+                for (int y = 340; y < 386; y++)
+                    for (int x = 78; x < d7w - 78; x++)
+                        d7Px[y * d7w + x] = d7Px[y * d7w + 68];
+                Color32 coralFill = d7Px[120 * d7w + 56];
+                for (int y = 34; y < 326; y++)
+                    for (int x = 42; x < d7w - 42; x++)
+                        d7Px[y * d7w + x] = coralFill;
+                SaveSpritePng($"{SpriteOutDir}/MU_Card_Day7Coral.png", d7Px, d7w, d7h, new Vector4(50, 50, 50, 94));
+
+                ExtractWarmBackdropIllus(t5, "MU_Illus_LockedChest.png", 536, 886, 450, 448, tol: 24);
+                ExtractCleanIcon(t5, "MU_Illus_Day7Chest.png", 988, 1972, 214, 188, tol: 58);
+                Object.DestroyImmediate(t5);
+            }
+
+            GenerateWoodenShieldCrest("MU_Crest_WoodenShield.png", 640, 540);
+        }
+
+        private static void GenerateWoodenShieldCrest(string fileName, int w, int h)
+        {
+            var px = new Color32[w * h];
+            float cx = w * 0.5f;
+            float cy = h * 0.56f;
+
+            for (int y = 36; y < h - 10; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float nx = Mathf.Abs(x - cx) / (w * 0.44f);
+                    float nyTop = (y - cy) / (h * 0.34f);
+                    float nyBot = (cy - y) / (h * 0.48f);
+
+                    float halfWidthAllowed;
+                    if (y >= cy)
+                    {
+                        float t = Mathf.Clamp01(nyTop);
+                        halfWidthAllowed = 1.0f - t * 0.42f;
+                        if (t > 1.0f) continue;
+                    }
+                    else
+                    {
+                        float t = Mathf.Clamp01(nyBot);
+                        if (t >= 0.99f) continue;
+                        halfWidthAllowed = Mathf.Pow(Mathf.Max(0f, 1f - t * 0.98f), 0.72f);
+                    }
+
+                    float edgeDist = halfWidthAllowed - nx;
+                    if (y > cy + h * 0.34f * (1f - nx * 0.52f)) continue;
+                    float topRimDist = (cy + h * 0.34f * (1f - nx * 0.52f)) - y;
+                    float minPx = Mathf.Min(edgeDist * (w * 0.44f), topRimDist);
+                    if (minPx < 0f) continue;
+
+                    Color c;
+                    if (minPx < 5f)
+                    {
+                        c = new Color(0.24f, 0.14f, 0.05f, Mathf.Clamp01(minPx * 0.45f));
+                    }
+                    else if (minPx < 30f)
+                    {
+                        float gShade = 0.75f + 0.25f * (float)y / h;
+                        float innerBevel = (minPx - 5f) / 25f;
+                        Color gLight = new Color(0.98f, 0.84f, 0.42f);
+                        Color gDark = new Color(0.72f, 0.48f, 0.14f);
+                        c = Color.Lerp(gLight, gDark, Mathf.Abs(innerBevel - 0.35f)) * gShade;
+                        c.a = 1f;
+                    }
+                    else if (minPx < 35f)
+                    {
+                        c = new Color(0.28f, 0.16f, 0.06f, 1f);
+                    }
+                    else
+                    {
+                        int plankIdx = Mathf.FloorToInt((x - cx) / 58f);
+                        float seamDist = Mathf.Abs(((x - cx) % 58f + 58f) % 58f - 29f);
+                        float plankTone = ((plankIdx & 1) == 0 ? 1.04f : 0.94f);
+                        float seam = seamDist > 26.5f ? 0.62f : 1f;
+                        float shade = (0.76f + 0.24f * (float)y / h) * plankTone * seam;
+                        c = new Color(0.56f * shade, 0.37f * shade, 0.20f * shade, 1f);
+                    }
+                    px[y * w + x] = c;
+                }
+            }
+
+            SaveSpritePng($"{SpriteOutDir}/{fileName}", px, w, h, null);
         }
     }
 }

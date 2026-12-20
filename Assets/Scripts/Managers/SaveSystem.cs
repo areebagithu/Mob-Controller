@@ -12,9 +12,12 @@ namespace EcoSwarm
     public class SaveData
     {
         public int totalEnergy = 0;
+        public int gems = 0;
         public int highestUnlockedLevel = 1;
         public int claimedStarChestCount = 0;
         public bool dailyBonusClaimed = false;
+        public bool starterCrateClaimed = false;
+        public int dailyRewardDay = 0;
         public int[] upgradeLevels = new int[4];
         public int[] levelStars = new int[5];
         public int[] levelBestScores = new int[5];
@@ -174,6 +177,37 @@ namespace EcoSwarm
             Data.claimedStarChestCount++;
             Save();
             return reward;
+        }
+
+        public static bool CanClaimDailyReward()
+        {
+            return !Data.dailyBonusClaimed;
+        }
+
+        public static (int coins, int gems, string desc) GetDailyRewardSpec(int dayIndex)
+        {
+            return dayIndex switch
+            {
+                0 => (200, 0, "+200"),
+                1 => (0, 10, "+10"),
+                2 => (120, 3, "+1 LEAF"),
+                3 => (140, 3, "+1 ROCK"),
+                4 => (160, 4, "+1 WATER"),
+                5 => (180, 5, "+1 VINE"),
+                _ => (500, 25, "+500\n+25")
+            };
+        }
+
+        public static (int coins, int gems) ClaimDailyReward()
+        {
+            int dayIdx = Mathf.Clamp(Data.dailyRewardDay, 0, 6);
+            var spec = GetDailyRewardSpec(dayIdx);
+            Data.totalEnergy += spec.coins;
+            Data.gems += spec.gems;
+            Data.dailyBonusClaimed = true;
+            Data.dailyRewardDay = (dayIdx + 1) % 7;
+            Save();
+            return (spec.coins, spec.gems);
         }
 
         private static void EnsureArrayLengths(SaveData data)
