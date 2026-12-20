@@ -246,8 +246,8 @@ namespace EcoSwarm.EditorTools
                 kit.CircleGearRef != null ? kit.CircleGearRef : kit.CircleSettings,
                 AnchorPreset.TopRight, new Vector2(-24f, -22f), 120f, UISoundKind.NavTab);
 
-            // Hero Floating Game Logo (matches exact size & position above castle walls)
-            var heroLogo = AddSpriteIcon(hub.transform, "GameLogo", kit.HeroLogoCrest != null ? kit.HeroLogoCrest : kit.Logo, new Vector2(0f, -138f), new Vector2(960f, 560f), AnchorPreset.TopCenter);
+            // Hero Floating Game Logo (840x840 fits 2048x2048 -> ~775x574 opaque crest in sky)
+            var heroLogo = AddSpriteIcon(hub.transform, "GameLogo", kit.HeroLogoCrest != null ? kit.HeroLogoCrest : kit.Logo, new Vector2(0f, -52f), new Vector2(840f, 840f), AnchorPreset.TopCenter);
             var logoPulse = heroLogo.gameObject.AddComponent<UIFloatPulse>();
 
             // Hidden/subtle refs still kept cleanly wired for stage badge & star chest state
@@ -257,22 +257,22 @@ namespace EcoSwarm.EditorTools
             Slider scSlider = null;
             TMP_Text starChestTxt = null;
 
-            // Hero PLAY Button — centered along stone path matching reference
+            // Hero PLAY Button (~684px opaque width matching reference column)
             Button quickPlayBtn = CreateArtButton("PlayMainBtn", hub.transform,
                 kit.HeroPlayBtn != null ? kit.HeroPlayBtn : kit.GreenBtn,
-                new Vector2(0f, 568f), new Vector2(830f, 224f), AnchorPreset.BottomCenter, UISoundKind.LevelSelect);
+                new Vector2(0f, 545f), new Vector2(1040f, 260f), AnchorPreset.BottomCenter, UISoundKind.LevelSelect);
             quickPlayBtn.gameObject.AddComponent<UIFloatPulse>();
 
-            // Middle Action Row: LEVELS & SHOP (directly below PLAY)
+            // Middle Action Row: LEVELS & SHOP (matched visual size, ~684px total span directly below PLAY)
             Button levelsBtn = CreateArtButton("LevelsBtn", hub.transform,
                 kit.HeroLevelsBtn != null ? kit.HeroLevelsBtn : kit.TealBtn,
-                new Vector2(-212f, 404f), new Vector2(455f, 144f), AnchorPreset.BottomCenter, UISoundKind.NavTab);
+                new Vector2(-178f, 392f), new Vector2(560f, 165f), AnchorPreset.BottomCenter, UISoundKind.NavTab);
 
             Button shopBtn = CreateArtButton("ShopBtn", hub.transform,
                 kit.HeroShopBtn != null ? kit.HeroShopBtn : kit.AmberBtn,
-                new Vector2(212f, 404f), new Vector2(455f, 144f), AnchorPreset.BottomCenter, UISoundKind.NavTab);
+                new Vector2(178f, 390f), new Vector2(560f, 165f), AnchorPreset.BottomCenter, UISoundKind.NavTab);
 
-            var badgeGo = CreateAnchoredRect("ShopBadgeDot", shopBtn.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-38f, -16f), new Vector2(36f, 36f));
+            var badgeGo = CreateAnchoredRect("ShopBadgeDot", shopBtn.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -24f), new Vector2(36f, 36f));
             var bdImg = badgeGo.AddComponent<Image>();
             bdImg.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             bdImg.color = new Color(0.22f, 0.92f, 0.36f);
@@ -280,15 +280,15 @@ namespace EcoSwarm.EditorTools
             badgeGo.AddComponent<UIFloatPulse>();
             badgeGo.SetActive(false);
 
-            // Daily Rewards Wooden Banner ("DAILY REWARDS / TAP TO START")
+            // Daily Rewards Wooden Banner ("DAILY REWARDS / TAP TO START", ~690px opaque width)
             Button dailyBtn = CreateArtButton("DailyRewardsBtn", hub.transform,
                 kit.HeroDailyBtn != null ? kit.HeroDailyBtn : kit.WoodFrame,
-                new Vector2(0f, 180f), new Vector2(800f, 198f), AnchorPreset.BottomCenter, UISoundKind.None);
+                new Vector2(0f, 182f), new Vector2(720f, 180f), AnchorPreset.BottomCenter, UISoundKind.None);
 
-            // Bottom TITAN Plaque
+            // Bottom TITAN Plaque (~667px opaque width, resting flush near bottom margin)
             Button titanBtn = CreateArtButton("TitanBtn", hub.transform,
                 kit.HeroTitanBtn != null ? kit.HeroTitanBtn : kit.WoodFrame,
-                new Vector2(0f, -12f), new Vector2(790f, 184f), AnchorPreset.BottomCenter, UISoundKind.NavTab);
+                new Vector2(0f, -18f), new Vector2(880f, 220f), AnchorPreset.BottomCenter, UISoundKind.NavTab);
 
             var menuBurstGo = CreateStretchObj("MenuCoinBurst", hub.transform);
             var menuBurst = menuBurstGo.AddComponent<UICoinBurstEffect>();

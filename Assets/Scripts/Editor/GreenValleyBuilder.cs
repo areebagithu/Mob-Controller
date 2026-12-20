@@ -70,6 +70,15 @@ namespace EcoSwarm.EditorTools
             // Save reusable biome prefab (note: Terrain references GreenValley_TerrainData.asset cleanly)
             PrefabUtility.SaveAsPrefabAssetAndConnect(biomeRoot, BiomePrefabPath, InteractionMode.AutomatedAction);
 
+            // Re-wire LevelManager.backdropGreenValley so level switching keeps the rebuilt biome
+            var lm = UnityEngine.Object.FindFirstObjectByType<LevelManager>();
+            if (lm != null)
+            {
+                var lmSo = new SerializedObject(lm);
+                lmSo.FindProperty("backdropGreenValley").objectReferenceValue = biomeRoot;
+                lmSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
             // Ensure Ground stays clean on Ground layer with crisp packed-earth road tint
             var groundGo = GameObject.Find("Ground");
             if (groundGo != null)
@@ -1077,15 +1086,11 @@ namespace EcoSwarm.EditorTools
             }
 
             if (!profile.TryGet<Bloom>(out var bloom)) bloom = profile.Add<Bloom>(true);
-            bloom.threshold.overrideState = true; bloom.threshold.value = 1.05f;
-            bloom.intensity.overrideState = true; bloom.intensity.value = 0.32f;
-
-            if (!profile.TryGet<Tonemapping>(out var tone)) tone = profile.Add<Tonemapping>(true);
-            tone.mode.overrideState = true; tone.mode.value = TonemappingMode.ACES;
-
-            if (!profile.TryGet<ColorAdjustments>(out var colAdj)) colAdj = profile.Add<ColorAdjustments>(true);
-            colAdj.saturation.overrideState = true; colAdj.saturation.value = 12f;
-            colAdj.contrast.overrideState = true; colAdj.contrast.value = 6f;
+            bloom.threshold.overrideState = true; bloom.threshold.value = 0.98f;
+            bloom.intensity.overrideState = true; bloom.intensity.value = 0.20f;
+            bloom.scatter.overrideState = true; bloom.scatter.value = 0.55f;
+            if (profile.TryGet<Tonemapping>(out _)) profile.Remove<Tonemapping>();
+            if (profile.TryGet<ColorAdjustments>(out _)) profile.Remove<ColorAdjustments>();
 
             EditorUtility.SetDirty(profile);
 
@@ -1099,11 +1104,13 @@ namespace EcoSwarm.EditorTools
             Camera cam = Camera.main;
             if (cam != null)
             {
+                cam.backgroundColor = new Color(0.68f, 0.86f, 0.96f);
                 var uac = cam.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
                 uac.renderPostProcessing = true;
                 uac.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
                 EditorUtility.SetDirty(cam.gameObject);
             }
         }
+
     }
 }
